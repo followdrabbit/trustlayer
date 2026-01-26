@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,6 +8,7 @@ import { ThemeProvider } from "next-themes";
 import { useAnswersStore } from "@/lib/stores";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { VoiceSettingsProvider } from "@/contexts/VoiceSettingsContext";
+import { initializeReferenceData } from "@/lib/initReferenceData";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import Assessment from "./pages/Assessment";
@@ -27,9 +28,20 @@ const queryClient = new QueryClient();
 
 function AppContent() {
   const loadAnswers = useAnswersStore(state => state.loadAnswers);
+  const initRef = useRef(false);
 
   useEffect(() => {
     loadAnswers();
+    
+    // Initialize reference data on first load
+    if (!initRef.current) {
+      initRef.current = true;
+      initializeReferenceData().then(result => {
+        if (!result.success) {
+          console.warn('Reference data initialization:', result.message);
+        }
+      });
+    }
   }, [loadAnswers]);
 
   return (
