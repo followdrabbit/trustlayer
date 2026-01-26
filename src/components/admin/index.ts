@@ -12,6 +12,8 @@ export { DashboardPreviewDraggable } from './DashboardPreviewDraggable';
 export { DashboardTemplateSelector } from './DashboardTemplateSelector';
 export { DashboardVisualGrid } from './DashboardVisualGrid';
 export { ComponentPalette } from './ComponentPalette';
+export { EnhancedComponentPalette } from './EnhancedComponentPalette';
+export { ComponentConfigPanel } from './ComponentConfigPanel';
 export { DashboardBuilderWizard, BuilderQuickTips, BuilderNavigation } from './DashboardBuilderWizard';
 export { TemplateGallery } from './TemplateGallery';
 export { EditorModeSelector, type EditorMode } from './EditorModeSelector';
@@ -31,3 +33,5 @@ export {
 } from './TemplateJsonExport';
 export { SaveTemplateDialog } from './SaveTemplateDialog';
 export { LoadTemplateDialog } from './LoadTemplateDialog';
+export { KeyboardShortcutsHelp, KeyboardShortcutsBadge } from './KeyboardShortcutsHelp';
+export { UnsavedChangesDialog, useUnsavedChanges } from './UnsavedChangesDialog';
