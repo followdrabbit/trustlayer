@@ -34,10 +34,57 @@ interface WindowSize {
   height: number;
 }
 
+interface WindowPreferences {
+  windowState: WindowState;
+  position: WindowPosition;
+  size: WindowSize;
+}
+
 const MIN_WIDTH = 600;
 const MIN_HEIGHT = 400;
-const SNAP_THRESHOLD = 20; // Distance in pixels to trigger snap preview
-const SNAP_EDGE_SIZE = 8; // Size of edge detection zone
+const SNAP_THRESHOLD = 20;
+const SNAP_EDGE_SIZE = 8;
+const STORAGE_KEY = 'dashboard-editor-window-preferences';
+
+// Load preferences from localStorage
+const loadWindowPreferences = (): WindowPreferences | null => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      const prefs = JSON.parse(stored) as WindowPreferences;
+      // Validate stored values are within current viewport
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      
+      // Ensure position is visible
+      if (prefs.position.x > vw - 100 || prefs.position.y > vh - 100) {
+        prefs.position = { x: 0, y: 0 };
+      }
+      
+      // Ensure size fits viewport
+      if (prefs.size.width > vw - 32) {
+        prefs.size.width = Math.max(MIN_WIDTH, vw - 128);
+      }
+      if (prefs.size.height > vh - 32) {
+        prefs.size.height = Math.max(MIN_HEIGHT, vh - 128);
+      }
+      
+      return prefs;
+    }
+  } catch (e) {
+    console.warn('Failed to load window preferences:', e);
+  }
+  return null;
+};
+
+// Save preferences to localStorage
+const saveWindowPreferences = (prefs: WindowPreferences): void => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+  } catch (e) {
+    console.warn('Failed to save window preferences:', e);
+  }
+};
 
 interface FullscreenEditorShellProps {
   open: boolean;
@@ -71,6 +118,7 @@ export function FullscreenEditorShell({
   onClose,
 }: FullscreenEditorShellProps) {
   const { t } = useTranslation();
+  const [isInitialized, setIsInitialized] = useState(false);
   const [windowState, setWindowState] = useState<WindowState>('fullscreen');
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -102,6 +150,43 @@ export function FullscreenEditorShell({
   } | null>(null);
   
   const windowRef = useRef<HTMLDivElement>(null);
+
+  // Load preferences on mount
+  useEffect(() => {
+    if (!open || isInitialized) return;
+    
+    const prefs = loadWindowPreferences();
+    if (prefs) {
+      setWindowState(prefs.windowState);
+      setPosition(prefs.position);
+      if (prefs.size.width > 0 && prefs.size.height > 0) {
+        setSize(prefs.size);
+      }
+    }
+    setIsInitialized(true);
+  }, [open, isInitialized]);
+
+  // Save preferences when they change (debounced)
+  useEffect(() => {
+    if (!isInitialized || isDragging || isResizing) return;
+    
+    const timeoutId = setTimeout(() => {
+      saveWindowPreferences({
+        windowState,
+        position,
+        size,
+      });
+    }, 300);
+    
+    return () => clearTimeout(timeoutId);
+  }, [windowState, position, size, isInitialized, isDragging, isResizing]);
+
+  // Reset initialization when closed
+  useEffect(() => {
+    if (!open) {
+      setIsInitialized(false);
+    }
+  }, [open]);
 
   // Initialize size when switching to normal mode
   useEffect(() => {
