@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
@@ -9,6 +9,7 @@ import {
   Square,
   LayoutDashboard,
   Keyboard,
+  GripHorizontal,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +22,11 @@ import { cn } from '@/lib/utils';
 import { KeyboardShortcutsHelp, KeyboardShortcutsBadge } from './KeyboardShortcutsHelp';
 
 type WindowState = 'fullscreen' | 'maximized' | 'normal' | 'minimized';
+
+interface WindowPosition {
+  x: number;
+  y: number;
+}
 
 interface FullscreenEditorShellProps {
   open: boolean;
@@ -57,6 +63,19 @@ export function FullscreenEditorShell({
   const [windowState, setWindowState] = useState<WindowState>('fullscreen');
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  
+  // Drag state
+  const [isDragging, setIsDragging] = useState(false);
+  const [position, setPosition] = useState<WindowPosition>({ x: 0, y: 0 });
+  const [dragStart, setDragStart] = useState<{ x: number; y: number; posX: number; posY: number } | null>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
+
+  // Reset position when changing window state
+  useEffect(() => {
+    if (windowState === 'fullscreen') {
+      setPosition({ x: 0, y: 0 });
+    }
+  }, [windowState]);
 
   // Handle escape key
   useEffect(() => {
@@ -88,6 +107,56 @@ export function FullscreenEditorShell({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, windowState]);
 
+  // Handle drag events
+  useEffect(() => {
+    if (!isDragging || !dragStart) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const deltaX = e.clientX - dragStart.x;
+      const deltaY = e.clientY - dragStart.y;
+      
+      // Calculate new position with bounds checking
+      const newX = dragStart.posX + deltaX;
+      const newY = dragStart.posY + deltaY;
+      
+      // Get window dimensions for bounds
+      const windowWidth = window.innerWidth;
+      const windowHeight = window.innerHeight;
+      const editorWidth = windowRef.current?.offsetWidth || 800;
+      const editorHeight = windowRef.current?.offsetHeight || 600;
+      
+      // Calculate bounds based on window state
+      let inset = 0;
+      if (windowState === 'maximized') inset = 8;
+      if (windowState === 'normal') inset = 64;
+      
+      // Ensure at least 100px of the title bar is visible
+      const minVisibleTitleBar = 100;
+      const maxX = windowWidth - minVisibleTitleBar - inset;
+      const minX = -editorWidth + minVisibleTitleBar + inset;
+      const maxY = windowHeight - 48 - inset; // 48px for title bar height
+      const minY = inset;
+      
+      setPosition({
+        x: Math.max(minX, Math.min(maxX, newX)),
+        y: Math.max(minY, Math.min(maxY, newY)),
+      });
+    };
+
+    const handleMouseUp = () => {
+      setIsDragging(false);
+      setDragStart(null);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging, dragStart, windowState]);
+
   // Prevent body scroll when open
   useEffect(() => {
     if (open && windowState !== 'minimized') {
@@ -110,6 +179,7 @@ export function FullscreenEditorShell({
 
   const toggleMaximize = useCallback(() => {
     setIsTransitioning(true);
+    setPosition({ x: 0, y: 0 }); // Reset position on state change
     setWindowState(prev => {
       if (prev === 'fullscreen') return 'maximized';
       if (prev === 'maximized') return 'normal';
@@ -126,9 +196,33 @@ export function FullscreenEditorShell({
 
   const handleRestore = useCallback(() => {
     setIsTransitioning(true);
+    setPosition({ x: 0, y: 0 });
     setWindowState('fullscreen');
     setTimeout(() => setIsTransitioning(false), 300);
   }, []);
+
+  const handleTitleBarMouseDown = useCallback((e: React.MouseEvent) => {
+    // Only allow dragging in maximized or normal mode
+    if (windowState === 'fullscreen' || windowState === 'minimized') return;
+    
+    // Don't start drag if clicking on buttons
+    if ((e.target as HTMLElement).closest('button')) return;
+    
+    e.preventDefault();
+    setIsDragging(true);
+    setDragStart({
+      x: e.clientX,
+      y: e.clientY,
+      posX: position.x,
+      posY: position.y,
+    });
+  }, [windowState, position]);
+
+  const handleTitleBarDoubleClick = useCallback((e: React.MouseEvent) => {
+    // Don't toggle if clicking on buttons
+    if ((e.target as HTMLElement).closest('button')) return;
+    toggleMaximize();
+  }, [toggleMaximize]);
 
   const getWindowStyles = (): string => {
     switch (windowState) {
@@ -137,7 +231,7 @@ export function FullscreenEditorShell({
       case 'maximized':
         return 'inset-2 rounded-xl shadow-2xl';
       case 'normal':
-        return 'inset-8 lg:inset-16 rounded-xl shadow-2xl';
+        return 'rounded-xl shadow-2xl';
       case 'minimized':
         return 'bottom-4 right-4 w-80 h-14 rounded-lg shadow-xl';
       default:
@@ -156,6 +250,29 @@ export function FullscreenEditorShell({
       default:
         return <Maximize2 className="h-3.5 w-3.5" />;
     }
+  };
+
+  const isDraggable = windowState === 'maximized' || windowState === 'normal';
+
+  // Calculate inline styles for positioned window
+  const getPositionStyles = (): React.CSSProperties => {
+    if (windowState === 'normal') {
+      return {
+        top: `calc(4rem + ${position.y}px)`,
+        left: `calc(4rem + ${position.x}px)`,
+        right: `calc(4rem - ${position.x}px)`,
+        bottom: `calc(4rem - ${position.y}px)`,
+      };
+    }
+    if (windowState === 'maximized') {
+      return {
+        top: `calc(0.5rem + ${position.y}px)`,
+        left: `calc(0.5rem + ${position.x}px)`,
+        right: `calc(0.5rem - ${position.x}px)`,
+        bottom: `calc(0.5rem - ${position.y}px)`,
+      };
+    }
+    return {};
   };
 
   if (!open) return null;
@@ -231,6 +348,7 @@ export function FullscreenEditorShell({
 
       {/* Editor Window */}
       <motion.div
+        ref={windowRef}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ 
           opacity: 1, 
@@ -238,17 +356,33 @@ export function FullscreenEditorShell({
           transition: { type: 'spring', damping: 25, stiffness: 300 }
         }}
         exit={{ opacity: 0, scale: 0.95 }}
+        style={getPositionStyles()}
         className={cn(
           'fixed z-50 bg-background border flex flex-col overflow-hidden',
           getWindowStyles(),
           isTransitioning && 'transition-all duration-300',
+          isDragging && 'cursor-grabbing select-none',
           className
         )}
       >
         {/* Window Title Bar */}
-        <div className="flex items-center justify-between h-12 px-4 border-b bg-muted/30 flex-shrink-0 select-none">
+        <div 
+          className={cn(
+            "flex items-center justify-between h-12 px-4 border-b bg-muted/30 flex-shrink-0 select-none",
+            isDraggable && !isDragging && "cursor-grab",
+            isDragging && "cursor-grabbing"
+          )}
+          onMouseDown={handleTitleBarMouseDown}
+          onDoubleClick={handleTitleBarDoubleClick}
+        >
           {/* Left - Title */}
           <div className="flex items-center gap-3 min-w-0">
+            {/* Drag Handle Indicator */}
+            {isDraggable && (
+              <div className="hidden sm:flex items-center text-muted-foreground/50 mr-1">
+                <GripHorizontal className="h-4 w-4" />
+              </div>
+            )}
             <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0">
               {icon || <LayoutDashboard className="h-4 w-4 text-primary" />}
             </div>
