@@ -6,9 +6,25 @@ import { UserMenu } from '@/components/auth/UserMenu';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSelector } from '@/components/LanguageSelector';
 import { AIAssistantPanel } from '@/components/ai-assistant';
+import { OnboardingFlow } from '@/components/onboarding';
+import { useOnboarding } from '@/hooks/useOnboarding';
+import { Loader2 } from 'lucide-react';
 
 export default function Layout() {
   const { t } = useTranslation();
+  const { isLoading, showOnboarding, onboardingStep, completeOnboarding } = useOnboarding();
+
+  // Show loading while checking onboarding status
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
   
   return (
     <SidebarProvider>
@@ -40,6 +56,14 @@ export default function Layout() {
           </footer>
         </SidebarInset>
       </div>
+
+      {/* Onboarding overlay */}
+      {showOnboarding && (
+        <OnboardingFlow 
+          onComplete={completeOnboarding} 
+          initialStep={onboardingStep}
+        />
+      )}
     </SidebarProvider>
   );
 }
