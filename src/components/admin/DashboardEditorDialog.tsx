@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   LayoutDashboard,
   Settings2,
@@ -9,14 +9,9 @@ import {
   Save,
   X,
   Plus,
-  Trash2,
-  GripVertical,
-  Eye,
-  EyeOff,
   Loader2,
-  ChevronDown,
-  ChevronUp,
 } from 'lucide-react';
+import { DashboardComponentGrid } from './DashboardComponentGrid';
 import {
   Dialog,
   DialogContent,
@@ -339,19 +334,7 @@ export function DashboardEditorDialog({
     ));
   };
 
-  const handleMoveComponent = (index: number, direction: 'up' | 'down') => {
-    const newComponents = [...components];
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    
-    if (targetIndex < 0 || targetIndex >= components.length) return;
-    
-    [newComponents[index], newComponents[targetIndex]] = [newComponents[targetIndex], newComponents[index]];
-    
-    // Update position_row
-    newComponents.forEach((c, i) => {
-      c.positionRow = i;
-    });
-    
+  const handleComponentsChange = (newComponents: DashboardComponent[]) => {
     setComponents(newComponents);
   };
 
@@ -659,73 +642,18 @@ export function DashboardEditorDialog({
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-2">
-                  {components.map((comp, index) => {
-                    const meta = COMPONENT_TYPE_METADATA[comp.componentType];
-                    return (
-                      <motion.div
-                        key={comp.id || index}
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className={`flex items-center gap-3 p-3 rounded-lg border bg-card ${!comp.isVisible ? 'opacity-50' : ''}`}
-                      >
-                        <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
-                        
-                        <Badge variant="outline" className="shrink-0">
-                          {meta.category}
-                        </Badge>
-                        
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate">
-                            {t(meta.labelKey, comp.componentType)}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {comp.width}x{comp.height} • Row {comp.positionRow}
-                          </p>
-                        </div>
-                        
-                        <div className="flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => handleMoveComponent(index, 'up')}
-                            disabled={index === 0}
-                          >
-                            <ChevronUp className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => handleMoveComponent(index, 'down')}
-                            disabled={index === components.length - 1}
-                          >
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => handleToggleComponentVisibility(index)}
-                          >
-                            {comp.isVisible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:text-destructive"
-                            onClick={() => handleRemoveComponent(index)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
+                <DashboardComponentGrid
+                  components={components}
+                  layoutColumns={formData.layoutConfig.columns}
+                  onComponentsChange={handleComponentsChange}
+                  onRemoveComponent={handleRemoveComponent}
+                  onToggleVisibility={handleToggleComponentVisibility}
+                />
               )}
+              
+              <p className="text-xs text-muted-foreground mt-4">
+                {t('admin.dashboards.dragHint', '💡 Arraste os componentes para reordenar. Use os controles de tamanho para ajustar largura e altura.')}
+              </p>
             </TabsContent>
             
             {/* Access Tab */}

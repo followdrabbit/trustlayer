@@ -5,3 +5,4 @@ export { AdminContentPanel } from './AdminContentPanel';
 export { UserActionTimeline } from './UserActionTimeline';
 export { TimelineTrendCharts } from './TimelineTrendCharts';
 export { ResetPasswordDialog } from './ResetPasswordDialog';
+export { DashboardComponentGrid } from './DashboardComponentGrid';
