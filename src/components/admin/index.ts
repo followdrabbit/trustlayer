@@ -7,6 +7,7 @@ export { TimelineTrendCharts } from './TimelineTrendCharts';
 export { ResetPasswordDialog } from './ResetPasswordDialog';
 export { DashboardComponentGrid } from './DashboardComponentGrid';
 export { DashboardPreview } from './DashboardPreview';
+export { DashboardPreviewDraggable } from './DashboardPreviewDraggable';
 export { DashboardTemplateSelector } from './DashboardTemplateSelector';
 export { DashboardVisualGrid } from './DashboardVisualGrid';
 export { ComponentPalette } from './ComponentPalette';

@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { DashboardVisualGrid } from './DashboardVisualGrid';
 import { ComponentPalette } from './ComponentPalette';
-import { DashboardPreview } from './DashboardPreview';
+import { DashboardPreviewDraggable } from './DashboardPreviewDraggable';
 import { DashboardTemplateSelector } from './DashboardTemplateSelector';
 import { DashboardBuilderWizard, BuilderQuickTips, BuilderNavigation } from './DashboardBuilderWizard';
 import { DashboardTemplate, getTemplateById } from '@/lib/dashboardTemplates';
@@ -868,12 +868,13 @@ export function DashboardEditorDialog({
                 {t('admin.dashboards.previewDescription', 'Visualização em tempo real do dashboard com a configuração atual.')}
               </p>
               
-              <DashboardPreview
+              <DashboardPreviewDraggable
                 name={formData.name}
                 color={formData.color}
                 layoutConfig={formData.layoutConfig}
                 filtersConfig={formData.filtersConfig}
                 components={components}
+                onComponentsChange={handleComponentsChange}
               />
               
               <Card className="bg-muted/50">
