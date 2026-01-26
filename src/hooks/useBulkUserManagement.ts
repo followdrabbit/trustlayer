@@ -51,6 +51,15 @@ export interface UserFilters {
   search?: string;
 }
 
+export interface PaginationState {
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  totalItems: number;
+}
+
+export const PAGE_SIZE_OPTIONS = [25, 50, 100, 200] as const;
+
 export function useBulkUserManagement() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -60,6 +69,12 @@ export function useBulkUserManagement() {
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [filters, setFilters] = useState<UserFilters>({ status: 'all' });
   const [actionInProgress, setActionInProgress] = useState(false);
+  const [pagination, setPagination] = useState<PaginationState>({
+    page: 1,
+    pageSize: 50,
+    totalPages: 1,
+    totalItems: 0,
+  });
 
   // Load users with profiles and roles
   const loadUsers = useCallback(async () => {
@@ -202,6 +217,43 @@ export function useBulkUserManagement() {
 
     return true;
   });
+
+  // Calculate pagination
+  const totalItems = filteredUsers.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pagination.pageSize));
+  
+  // Get paginated users
+  const paginatedUsers = filteredUsers.slice(
+    (pagination.page - 1) * pagination.pageSize,
+    pagination.page * pagination.pageSize
+  );
+
+  // Update pagination when filters change
+  useEffect(() => {
+    setPagination(prev => ({
+      ...prev,
+      page: 1,
+      totalPages: Math.max(1, Math.ceil(filteredUsers.length / prev.pageSize)),
+      totalItems: filteredUsers.length,
+    }));
+  }, [filters, filteredUsers.length]);
+
+  // Pagination helpers
+  const goToPage = (page: number) => {
+    setPagination(prev => ({
+      ...prev,
+      page: Math.max(1, Math.min(page, totalPages)),
+    }));
+  };
+
+  const setPageSize = (size: number) => {
+    setPagination(prev => ({
+      ...prev,
+      pageSize: size,
+      page: 1,
+      totalPages: Math.max(1, Math.ceil(filteredUsers.length / size)),
+    }));
+  };
 
   // Log bulk action
   const logBulkAction = async (
@@ -431,6 +483,7 @@ export function useBulkUserManagement() {
 
   // Selection helpers
   const selectAll = () => setSelectedUserIds(filteredUsers.map(u => u.id));
+  const selectPage = () => setSelectedUserIds(paginatedUsers.map(u => u.id));
   const clearSelection = () => setSelectedUserIds([]);
   const toggleSelection = (userId: string) => {
     setSelectedUserIds(prev => 
@@ -449,7 +502,8 @@ export function useBulkUserManagement() {
   }, [loadUsers, loadAccessProfiles]);
 
   return {
-    users: filteredUsers,
+    users: paginatedUsers,
+    filteredUsers,
     allUsers: users,
     accessProfiles,
     loading,
@@ -458,8 +512,17 @@ export function useBulkUserManagement() {
     setFilters,
     actionInProgress,
     organizations,
+    // Pagination
+    pagination: {
+      ...pagination,
+      totalPages,
+      totalItems,
+    },
+    goToPage,
+    setPageSize,
     // Selection
     selectAll,
+    selectPage,
     clearSelection,
     toggleSelection,
     // Bulk actions
