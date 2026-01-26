@@ -1589,6 +1589,13 @@
     "sidebarToggle": "Expandir o contraer el menú lateral",
     "searchInput": "Buscar y filtrar elementos en la lista",
     "snapshotInfo": "Los snapshots se guardan diariamente para historial de evolución",
-    "historicalData": "Se requieren snapshots históricos para ver tendencias"
+    "historicalData": "Se requieren snapshots históricos para ver tendencias",
+    "chartDomainMaturity": "Gráfico de barras mostrando la puntuación de madurez por dominio. Haga clic en una barra para ver detalles",
+    "chartRiskDistribution": "Distribución de brechas por nivel de criticidad. Haga clic para filtrar la lista",
+    "chartRadarFunction": "Visualización radar de funciones de seguridad. Muestra fortalezas y áreas de mejora",
+    "chartResponseDistribution": "Distribución porcentual de respuestas de evaluación. Haga clic para filtrar por tipo",
+    "chartCriticalitySummary": "Resumen de brechas por criticidad. Priorice acciones por los niveles más altos",
+    "chartFrameworkCategory": "Métricas de cobertura y madurez por categoría de framework",
+    "chartHeatmap": "Mapa de calor mostrando puntuaciones por subcategoría. Colores más oscuros indican mayor madurez"
   }
 }

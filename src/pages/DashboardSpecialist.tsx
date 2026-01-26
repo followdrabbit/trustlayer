@@ -1098,6 +1098,7 @@ export default function DashboardSpecialist() {
               <div className="flex items-center gap-2 mb-4">
                 <h3 className="font-semibold">{t('dashboard.responseDistributionTitle')}</h3>
                 <DomainResponseDistributionHelp securityDomainId={currentDomainInfo?.domainId || 'AI_SECURITY'} />
+                <ContextualTooltip content={t('tooltips.chartResponseDistribution')} />
               </div>
               <p className="text-xs text-muted-foreground mb-2">{t('dashboard.clickForDetails')}</p>
               <div className="h-64">
@@ -1139,6 +1140,7 @@ export default function DashboardSpecialist() {
               <div className="flex items-center gap-2 mb-4">
                 <h3 className="font-semibold">{t('dashboard.criticalitySummary')}</h3>
                 <CriticalityLevelsHelp />
+                <ContextualTooltip content={t('tooltips.chartCriticalitySummary')} />
               </div>
               <p className="text-xs text-muted-foreground mb-3">{t('dashboard.clickForDetails')}</p>
               <div className="space-y-4">
@@ -1184,6 +1186,7 @@ export default function DashboardSpecialist() {
             <div className="flex items-center gap-2 mb-4">
               <h3 className="font-semibold">{t('dashboard.domainDetails')}</h3>
               <DomainMetricsHelpAware securityDomainId={currentDomainInfo?.domainId || 'AI_SECURITY'} />
+              <ContextualTooltip content={t('tooltips.chartDomainMaturity')} />
             </div>
             <p className="text-xs text-muted-foreground mb-3">{t('dashboard.clickForDetails')}</p>
             <div className="h-80">

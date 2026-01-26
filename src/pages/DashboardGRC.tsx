@@ -19,6 +19,7 @@ import {
   DomainCriticalGapsHelp,
   DomainRoadmapHelp,
 } from '@/components/HelpTooltip';
+import { ContextualTooltip } from '@/components/ui/contextual-tooltip';
 import { domains } from '@/lib/dataset';
 import { frameworkCategoryLabels, frameworkCategoryColors, FrameworkCategoryId } from '@/lib/frameworkCategories';
 import { Input } from '@/components/ui/input';
@@ -901,7 +902,10 @@ export default function DashboardGRC() {
           <div className="grid md:grid-cols-2 gap-6">
             {/* Framework Categories */}
             <div className="card-elevated p-6">
-              <h3 className="font-semibold mb-4">{t('dashboard.maturityByCategory')}</h3>
+              <div className="flex items-center gap-2 mb-4">
+                <h3 className="font-semibold">{t('dashboard.maturityByCategory')}</h3>
+                <ContextualTooltip content={t('tooltips.chartFrameworkCategory')} />
+              </div>
               <p className="text-xs text-muted-foreground mb-3">{t('dashboard.clickForDetails')}</p>
               <div className="space-y-4">
                 {frameworkCategoryData.map((fc, idx) => {

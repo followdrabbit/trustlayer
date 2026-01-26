@@ -1589,6 +1589,13 @@
     "sidebarToggle": "Expand or collapse the sidebar menu",
     "searchInput": "Search and filter items in the list",
     "snapshotInfo": "Snapshots are saved daily for evolution history",
-    "historicalData": "Historical snapshots are required to view trends"
+    "historicalData": "Historical snapshots are required to view trends",
+    "chartDomainMaturity": "Bar chart showing maturity score by domain. Click a bar to see details",
+    "chartRiskDistribution": "Distribution of gaps by criticality level. Click to filter the list",
+    "chartRadarFunction": "Radar visualization of security functions. Shows strengths and areas for improvement",
+    "chartResponseDistribution": "Percentage distribution of assessment responses. Click to filter by type",
+    "chartCriticalitySummary": "Summary of gaps by criticality. Prioritize actions by highest levels",
+    "chartFrameworkCategory": "Coverage and maturity metrics by framework category",
+    "chartHeatmap": "Heatmap showing scores by subcategory. Darker colors indicate higher maturity"
   }
 }
