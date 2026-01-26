@@ -162,13 +162,13 @@ export function AppSidebar() {
 
   // Admin submenu items - consolidated to avoid overlap
   const adminSubItems = [
-    { path: '/admin/usage', label: t('admin.usage', 'Uso'), icon: BarChart3 },
-    { path: '/admin/content', label: t('admin.content', 'Conteúdo'), icon: BookMarked },
-    { path: '/admin/ai', label: t('admin.ai', 'Assistente IA'), icon: Bot },
-    { path: '/admin/siem', label: t('admin.siem', 'SIEM'), icon: Server },
-    { path: '/admin/users', label: t('admin.users', 'Usuários'), icon: Users },
-    { path: '/admin/audit', label: t('admin.audit', 'Auditoria'), icon: Activity },
-    { path: '/admin/system', label: t('admin.system', 'Sistema'), icon: Settings2 },
+    { path: '/admin/usage', label: t('admin.usage', 'Uso'), icon: BarChart3, description: t('admin.usageDesc', 'Estatísticas e métricas') },
+    { path: '/admin/content', label: t('admin.content', 'Conteúdo'), icon: BookMarked, description: t('admin.contentDesc', 'Domínios e frameworks') },
+    { path: '/admin/ai', label: t('admin.ai', 'Assistente IA'), icon: Bot, description: t('admin.aiDesc', 'Provedores de IA') },
+    { path: '/admin/siem', label: t('admin.siem', 'SIEM'), icon: Server, description: t('admin.siemDesc', 'Integrações SIEM') },
+    { path: '/admin/users', label: t('admin.users', 'Usuários'), icon: Users, description: t('admin.usersDesc', 'Gestão de usuários') },
+    { path: '/admin/audit', label: t('admin.audit', 'Auditoria'), icon: Activity, description: t('admin.auditDesc', 'Logs de auditoria') },
+    { path: '/admin/system', label: t('admin.system', 'Sistema'), icon: Settings2, description: t('admin.systemDesc', 'Configurações gerais') },
   ];
 
   useEffect(() => {
@@ -471,18 +471,21 @@ export function AppSidebar() {
                           </span>
                         </SidebarMenuButton>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent side="right" align="start" className="min-w-[200px]">
+                      <DropdownMenuContent side="right" align="start" className="min-w-[260px]">
                         {adminSubItems.map((item) => (
                           <DropdownMenuItem
                             key={item.path}
                             onClick={() => handleNavigate(item.path)}
                             className={cn(
-                              "cursor-pointer gap-2 min-h-[44px]",
+                              "cursor-pointer gap-3 min-h-[48px]",
                               isActive(item.path) && "bg-accent text-accent-foreground"
                             )}
                           >
-                            <item.icon className="h-4 w-4" />
-                            <span>{item.label}</span>
+                            <item.icon className="h-4 w-4 shrink-0" />
+                            <div className="flex flex-col">
+                              <span className="text-sm font-medium">{item.label}</span>
+                              <span className="text-xs text-muted-foreground">{item.description}</span>
+                            </div>
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuContent>
@@ -536,14 +539,21 @@ export function AppSidebar() {
                         <SidebarMenuSub>
                           {adminSubItems.map((item) => (
                             <SidebarMenuSubItem key={item.path}>
-                              <SidebarMenuSubButton
-                                onClick={() => handleNavigate(item.path)}
-                                isActive={isActive(item.path)}
-                                className="cursor-pointer min-h-[44px] md:min-h-0"
-                              >
-                                <item.icon className="h-3.5 w-3.5" />
-                                <span>{item.label}</span>
-                              </SidebarMenuSubButton>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <SidebarMenuSubButton
+                                    onClick={() => handleNavigate(item.path)}
+                                    isActive={isActive(item.path)}
+                                    className="cursor-pointer min-h-[44px] md:min-h-0"
+                                  >
+                                    <item.icon className="h-3.5 w-3.5" />
+                                    <span>{item.label}</span>
+                                  </SidebarMenuSubButton>
+                                </TooltipTrigger>
+                                <TooltipContent side="right" className="max-w-[200px]">
+                                  <p className="text-xs">{item.description}</p>
+                                </TooltipContent>
+                              </Tooltip>
                             </SidebarMenuSubItem>
                           ))}
                         </SidebarMenuSub>

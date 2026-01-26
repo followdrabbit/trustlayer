@@ -1,16 +1,32 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
+import { cn } from '@/lib/utils';
 import { 
   Shield,
   Users,
   Layers,
   Database,
   BookMarked,
+  BarChart3,
+  Bot,
+  Server,
+  Activity,
+  Settings2,
+  ChevronRight,
+  type LucideIcon,
 } from 'lucide-react';
+
+interface AdminSection {
+  path: string;
+  label: string;
+  description: string;
+  icon: LucideIcon;
+  color: string;
+}
 
 export default function Admin() {
   const { t } = useTranslation();
@@ -23,12 +39,68 @@ export default function Admin() {
     questionsCount: 0,
   });
 
+  // Admin sections with icons and descriptions
+  const adminSections: AdminSection[] = [
+    {
+      path: '/admin/usage',
+      label: t('admin.usage', 'Uso'),
+      description: t('admin.usageDesc', 'Estatísticas de uso, métricas de engajamento e análise de tendências'),
+      icon: BarChart3,
+      color: 'text-blue-500 bg-blue-500/10',
+    },
+    {
+      path: '/admin/content',
+      label: t('admin.content', 'Conteúdo'),
+      description: t('admin.contentDesc', 'Gerencie domínios, frameworks e questões de avaliação'),
+      icon: BookMarked,
+      color: 'text-purple-500 bg-purple-500/10',
+    },
+    {
+      path: '/admin/ai',
+      label: t('admin.ai', 'Assistente IA'),
+      description: t('admin.aiDesc', 'Configure provedores de IA, modelos e parâmetros do assistente'),
+      icon: Bot,
+      color: 'text-emerald-500 bg-emerald-500/10',
+    },
+    {
+      path: '/admin/siem',
+      label: t('admin.siem', 'SIEM'),
+      description: t('admin.siemDesc', 'Integrações com sistemas SIEM e monitoramento de eventos'),
+      icon: Server,
+      color: 'text-orange-500 bg-orange-500/10',
+    },
+    {
+      path: '/admin/users',
+      label: t('admin.users', 'Usuários'),
+      description: t('admin.usersDesc', 'Gerencie usuários, papéis e permissões de acesso'),
+      icon: Users,
+      color: 'text-cyan-500 bg-cyan-500/10',
+    },
+    {
+      path: '/admin/audit',
+      label: t('admin.audit', 'Auditoria'),
+      description: t('admin.auditDesc', 'Logs de auditoria, histórico de ações e rastreabilidade'),
+      icon: Activity,
+      color: 'text-rose-500 bg-rose-500/10',
+    },
+    {
+      path: '/admin/system',
+      label: t('admin.system', 'Sistema'),
+      description: t('admin.systemDesc', 'Configurações gerais, segurança, webhooks e feature flags'),
+      icon: Settings2,
+      color: 'text-amber-500 bg-amber-500/10',
+    },
+  ];
+
+  const currentSection = adminSections.find(s => location.pathname.startsWith(s.path));
+  const isRootAdmin = location.pathname === '/admin';
+
   // Redirect to usage if on /admin root
   useEffect(() => {
-    if (location.pathname === '/admin') {
+    if (isRootAdmin) {
       navigate('/admin/usage', { replace: true });
     }
-  }, [location.pathname, navigate]);
+  }, [isRootAdmin, navigate]);
 
   useEffect(() => {
     loadStats();
@@ -61,15 +133,54 @@ export default function Admin() {
         <div className="flex items-center justify-center rounded-lg bg-destructive/10 p-3">
           <Shield className="h-8 w-8 text-destructive" />
         </div>
-        <div>
-          <h1 className="text-2xl font-bold">{t('admin.title', 'Administração do Sistema')}</h1>
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold">{t('admin.title', 'Administração do Sistema')}</h1>
+            {currentSection && (
+              <>
+                <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                <span className="text-2xl font-bold text-muted-foreground">{currentSection.label}</span>
+              </>
+            )}
+          </div>
           <p className="text-muted-foreground">
-            {t('admin.subtitle', 'Configurações globais que afetam todos os usuários')}
+            {currentSection?.description || t('admin.subtitle', 'Configurações globais que afetam todos os usuários')}
           </p>
         </div>
-        <Badge variant="destructive" className="ml-auto">
+        <Badge variant="destructive" className="ml-auto shrink-0">
           {t('admin.restrictedAccess', 'Acesso Restrito')}
         </Badge>
+      </div>
+
+      {/* Quick Navigation Cards */}
+      <div className="grid gap-3 grid-cols-2 md:grid-cols-4 lg:grid-cols-7">
+        {adminSections.map((section) => {
+          const Icon = section.icon;
+          const isActive = location.pathname.startsWith(section.path);
+          
+          return (
+            <Card
+              key={section.path}
+              className={cn(
+                "cursor-pointer transition-all hover:shadow-md hover:scale-[1.02]",
+                isActive && "ring-2 ring-primary shadow-md"
+              )}
+              onClick={() => navigate(section.path)}
+            >
+              <CardContent className="p-3 flex flex-col items-center text-center gap-2">
+                <div className={cn("p-2 rounded-lg", section.color)}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <span className={cn(
+                  "text-xs font-medium",
+                  isActive ? "text-primary" : "text-muted-foreground"
+                )}>
+                  {section.label}
+                </span>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Admin Stats */}
