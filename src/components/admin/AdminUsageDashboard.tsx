@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import {
   BarChart,
@@ -26,10 +27,14 @@ import {
   Activity,
   Shield,
   FileSpreadsheet,
+  Download,
+  FileText,
 } from 'lucide-react';
 import { format, subDays, subMonths, subYears, startOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { DashboardFilterBar } from '@/components/dashboard/DashboardFilterBar';
+import { toast } from 'sonner';
+import ExcelJS from 'exceljs';
 
 type PeriodFilter = '7d' | '30d' | '90d' | '1y';
 
@@ -273,6 +278,168 @@ export function AdminUsageDashboard() {
     return icons[entity] || 'activity';
   };
 
+  const exportToCSV = () => {
+    try {
+      const periodLabel = getPeriodLabel();
+      const timestamp = format(new Date(), 'yyyy-MM-dd_HH-mm');
+      
+      // Build CSV content
+      let csv = `Dashboard de Uso - ${periodLabel}\n`;
+      csv += `Exportado em: ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}\n\n`;
+      
+      // KPIs
+      csv += `MÉTRICAS GERAIS\n`;
+      csv += `Métrica,Valor\n`;
+      csv += `Usuários Totais,${stats.totalUsers}\n`;
+      csv += `Usuários Ativos (${periodLabel}),${stats.activeUsersInPeriod}\n`;
+      csv += `Avaliações (${periodLabel}),${stats.totalAssessments}\n`;
+      csv += `Taxa de Engajamento,${stats.totalUsers > 0 ? Math.round((stats.activeUsersInPeriod / stats.totalUsers) * 100) : 0}%\n\n`;
+      
+      // Assessments by domain
+      csv += `AVALIAÇÕES POR DOMÍNIO\n`;
+      csv += `Domínio,Quantidade\n`;
+      stats.assessmentsByDomain.forEach(d => {
+        csv += `${d.domain},${d.count}\n`;
+      });
+      csv += `\n`;
+      
+      // Activity timeline
+      csv += `ATIVIDADE NO PERÍODO\n`;
+      csv += `Data,Respostas\n`;
+      stats.recentActivity.forEach(a => {
+        csv += `${a.date},${a.count}\n`;
+      });
+      csv += `\n`;
+      
+      // Framework usage
+      csv += `FRAMEWORKS MAIS UTILIZADOS\n`;
+      csv += `Framework,Quantidade\n`;
+      stats.frameworkUsage.forEach(f => {
+        csv += `${f.framework},${f.count}\n`;
+      });
+      csv += `\n`;
+      
+      // Features
+      csv += `RECURSOS MAIS UTILIZADOS\n`;
+      csv += `Recurso,Quantidade\n`;
+      stats.mostUsedFeatures.forEach(f => {
+        csv += `${f.feature},${f.count}\n`;
+      });
+      
+      // Download
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `dashboard-uso_${periodLabel.replace(' ', '-')}_${timestamp}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      
+      toast.success('CSV exportado com sucesso!');
+    } catch (error) {
+      console.error('Error exporting CSV:', error);
+      toast.error('Erro ao exportar CSV');
+    }
+  };
+
+  const exportToExcel = async () => {
+    try {
+      const periodLabel = getPeriodLabel();
+      const timestamp = format(new Date(), 'yyyy-MM-dd_HH-mm');
+      
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Shield Assess';
+      workbook.created = new Date();
+      
+      // Summary sheet
+      const summarySheet = workbook.addWorksheet('Resumo');
+      summarySheet.columns = [
+        { header: 'Métrica', key: 'metric', width: 35 },
+        { header: 'Valor', key: 'value', width: 20 },
+      ];
+      
+      summarySheet.addRow({ metric: 'Período', value: periodLabel });
+      summarySheet.addRow({ metric: 'Data de Exportação', value: format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) });
+      summarySheet.addRow({ metric: '', value: '' });
+      summarySheet.addRow({ metric: 'Usuários Totais', value: stats.totalUsers });
+      summarySheet.addRow({ metric: `Usuários Ativos (${periodLabel})`, value: stats.activeUsersInPeriod });
+      summarySheet.addRow({ metric: `Avaliações (${periodLabel})`, value: stats.totalAssessments });
+      summarySheet.addRow({ metric: 'Taxa de Engajamento', value: `${stats.totalUsers > 0 ? Math.round((stats.activeUsersInPeriod / stats.totalUsers) * 100) : 0}%` });
+      
+      // Style header
+      summarySheet.getRow(1).font = { bold: true };
+      summarySheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } };
+      summarySheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      
+      // Domains sheet
+      const domainsSheet = workbook.addWorksheet('Domínios');
+      domainsSheet.columns = [
+        { header: 'Domínio', key: 'domain', width: 25 },
+        { header: 'Quantidade', key: 'count', width: 15 },
+      ];
+      stats.assessmentsByDomain.forEach(d => {
+        domainsSheet.addRow({ domain: d.domain, count: d.count });
+      });
+      domainsSheet.getRow(1).font = { bold: true };
+      domainsSheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } };
+      domainsSheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      
+      // Activity sheet
+      const activitySheet = workbook.addWorksheet('Atividade');
+      activitySheet.columns = [
+        { header: 'Data', key: 'date', width: 15 },
+        { header: 'Respostas', key: 'count', width: 15 },
+      ];
+      stats.recentActivity.forEach(a => {
+        activitySheet.addRow({ date: a.date, count: a.count });
+      });
+      activitySheet.getRow(1).font = { bold: true };
+      activitySheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } };
+      activitySheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      
+      // Frameworks sheet
+      const frameworksSheet = workbook.addWorksheet('Frameworks');
+      frameworksSheet.columns = [
+        { header: 'Framework', key: 'framework', width: 30 },
+        { header: 'Quantidade', key: 'count', width: 15 },
+      ];
+      stats.frameworkUsage.forEach(f => {
+        frameworksSheet.addRow({ framework: f.framework, count: f.count });
+      });
+      frameworksSheet.getRow(1).font = { bold: true };
+      frameworksSheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } };
+      frameworksSheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      
+      // Features sheet
+      const featuresSheet = workbook.addWorksheet('Recursos');
+      featuresSheet.columns = [
+        { header: 'Recurso', key: 'feature', width: 35 },
+        { header: 'Quantidade', key: 'count', width: 15 },
+      ];
+      stats.mostUsedFeatures.forEach(f => {
+        featuresSheet.addRow({ feature: f.feature, count: f.count });
+      });
+      featuresSheet.getRow(1).font = { bold: true };
+      featuresSheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } };
+      featuresSheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      
+      // Download
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `dashboard-uso_${periodLabel.replace(' ', '-')}_${timestamp}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(url);
+      
+      toast.success('Excel exportado com sucesso!');
+    } catch (error) {
+      console.error('Error exporting Excel:', error);
+      toast.error('Erro ao exportar Excel');
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -322,15 +489,38 @@ export function AdminUsageDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Period Filter */}
-      <DashboardFilterBar
-        filters={PERIOD_FILTERS.map(f => ({
-          value: f.value,
-          label: f.label,
-        }))}
-        activeFilter={period}
-        onFilterChange={(value) => setPeriod(value as PeriodFilter)}
-      />
+      {/* Period Filter and Export Buttons */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <DashboardFilterBar
+          filters={PERIOD_FILTERS.map(f => ({
+            value: f.value,
+            label: f.label,
+          }))}
+          activeFilter={period}
+          onFilterChange={(value) => setPeriod(value as PeriodFilter)}
+        />
+        
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={exportToCSV}
+            className="gap-2"
+          >
+            <FileText className="h-4 w-4" />
+            CSV
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={exportToExcel}
+            className="gap-2"
+          >
+            <Download className="h-4 w-4" />
+            Excel
+          </Button>
+        </div>
+      </div>
 
       {/* KPI Cards */}
       <div className="grid gap-4 md:grid-cols-4">
