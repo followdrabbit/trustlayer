@@ -83,7 +83,7 @@ import { UserAnalyticsCharts } from './UserAnalyticsCharts';
 import { UserImportDialog } from './UserImportDialog';
 import { CreateUserDialog } from './CreateUserDialog';
 import { EditUserDialog } from './EditUserDialog';
-import { format } from 'date-fns';
+import { format, subDays, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { ptBR, es, enUS } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import i18n from '@/i18n';
@@ -136,6 +136,7 @@ export function BulkUserManagement() {
   const [auditDateFrom, setAuditDateFrom] = useState<Date | undefined>();
   const [auditDateTo, setAuditDateTo] = useState<Date | undefined>();
   const [auditActionType, setAuditActionType] = useState<string>('all');
+  const [auditPeriodPreset, setAuditPeriodPreset] = useState<string>('custom');
   
   const {
     users,
@@ -251,9 +252,47 @@ export function BulkUserManagement() {
     setAuditDateFrom(undefined);
     setAuditDateTo(undefined);
     setAuditActionType('all');
+    setAuditPeriodPreset('custom');
   };
 
   const hasAuditFilters = auditDateFrom || auditDateTo || auditActionType !== 'all';
+
+  // Quick period presets for audit export
+  const PERIOD_PRESETS = [
+    { value: 'last7', labelKey: 'admin.bulkAudit.filters.last7Days' },
+    { value: 'last30', labelKey: 'admin.bulkAudit.filters.last30Days' },
+    { value: 'thisMonth', labelKey: 'admin.bulkAudit.filters.thisMonth' },
+    { value: 'lastMonth', labelKey: 'admin.bulkAudit.filters.lastMonth' },
+    { value: 'custom', labelKey: 'admin.bulkAudit.filters.customPeriod' },
+  ];
+
+  const applyPeriodPreset = (preset: string) => {
+    setAuditPeriodPreset(preset);
+    const today = new Date();
+    
+    switch (preset) {
+      case 'last7':
+        setAuditDateFrom(subDays(today, 7));
+        setAuditDateTo(today);
+        break;
+      case 'last30':
+        setAuditDateFrom(subDays(today, 30));
+        setAuditDateTo(today);
+        break;
+      case 'thisMonth':
+        setAuditDateFrom(startOfMonth(today));
+        setAuditDateTo(today);
+        break;
+      case 'lastMonth':
+        const lastMonth = subMonths(today, 1);
+        setAuditDateFrom(startOfMonth(lastMonth));
+        setAuditDateTo(endOfMonth(lastMonth));
+        break;
+      case 'custom':
+        // Keep current dates, just mark as custom
+        break;
+    }
+  };
 
   const ACTION_TYPES = [
     { value: 'activate_users', labelKey: 'admin.bulkAudit.filters.activateUsers' },
@@ -446,6 +485,23 @@ export function BulkUserManagement() {
                       )}
                     </div>
 
+                    {/* Quick Period Presets */}
+                    <div className="space-y-2">
+                      <label className="text-sm text-muted-foreground">{t('admin.bulkAudit.filters.quickPeriods')}</label>
+                      <div className="flex flex-wrap gap-1">
+                        {PERIOD_PRESETS.map(preset => (
+                          <Badge
+                            key={preset.value}
+                            variant={auditPeriodPreset === preset.value ? 'default' : 'outline'}
+                            className="cursor-pointer transition-all hover:scale-105"
+                            onClick={() => applyPeriodPreset(preset.value)}
+                          >
+                            {t(preset.labelKey)}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+
                     {/* Date From */}
                     <div className="space-y-2">
                       <label className="text-sm text-muted-foreground">{t('admin.bulkAudit.filters.dateFrom')}</label>
@@ -469,6 +525,7 @@ export function BulkUserManagement() {
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setAuditDateFrom(undefined);
+                                  setAuditPeriodPreset('custom');
                                 }}
                               />
                             )}
@@ -478,7 +535,10 @@ export function BulkUserManagement() {
                           <CalendarComponent
                             mode="single"
                             selected={auditDateFrom}
-                            onSelect={setAuditDateFrom}
+                            onSelect={(date) => {
+                              setAuditDateFrom(date);
+                              setAuditPeriodPreset('custom');
+                            }}
                             disabled={(date) => date > new Date()}
                             initialFocus
                             className="p-3 pointer-events-auto"
@@ -510,6 +570,7 @@ export function BulkUserManagement() {
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setAuditDateTo(undefined);
+                                  setAuditPeriodPreset('custom');
                                 }}
                               />
                             )}
@@ -519,7 +580,10 @@ export function BulkUserManagement() {
                           <CalendarComponent
                             mode="single"
                             selected={auditDateTo}
-                            onSelect={setAuditDateTo}
+                            onSelect={(date) => {
+                              setAuditDateTo(date);
+                              setAuditPeriodPreset('custom');
+                            }}
                             disabled={(date) => date > new Date() || (auditDateFrom ? date < auditDateFrom : false)}
                             initialFocus
                             className="p-3 pointer-events-auto"
