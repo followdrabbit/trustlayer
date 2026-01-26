@@ -80,6 +80,7 @@ import {
 import { DraggableComponentPalette } from './DraggableComponentPalette';
 import { PaletteItemDragOverlay } from './DraggablePaletteItem';
 import { useHistoryState, useHistoryKeyboardShortcuts } from '@/hooks/useHistoryState';
+import { CanvasMinimap } from './CanvasMinimap';
 import { toast } from 'sonner';
 
 interface CanvasEditorProps {
@@ -412,9 +413,13 @@ export function CanvasEditor({
   const [snapEnabled, setSnapEnabled] = useState(true);
   const [showGrid, setShowGrid] = useState(true);
   const [zoomLevel, setZoomLevel] = useState(100);
+  const [showMinimap, setShowMinimap] = useState(true);
+  const [minimapMinimized, setMinimapMinimized] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useCallback((node: HTMLDivElement | null) => {
     if (node) {
       canvasNodeRef.current = node;
+      (scrollContainerRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
     }
   }, []);
   const canvasNodeRef = useRef<HTMLDivElement | null>(null);
@@ -718,6 +723,17 @@ export function CanvasEditor({
     setSelectedIndices([]);
   };
 
+  // Handle minimap navigation
+  const handleMinimapNavigate = useCallback((scrollTop: number, scrollLeft: number) => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({
+        top: scrollTop,
+        left: scrollLeft,
+        behavior: 'smooth',
+      });
+    }
+  }, []);
+
   return (
     <DndContext
       sensors={sensors}
@@ -949,7 +965,7 @@ export function CanvasEditor({
           <div 
             ref={canvasRef}
             className={cn(
-              "flex-1 p-4 overflow-auto transition-all",
+              "flex-1 p-4 overflow-auto transition-all relative",
               showGrid && "canvas-grid-bg"
             )} 
             onClick={handleCanvasClick}
@@ -1028,6 +1044,20 @@ export function CanvasEditor({
               )}
             </DroppableCanvasArea>
             </div>
+
+            {/* Minimap */}
+            <CanvasMinimap
+              components={components}
+              layoutColumns={layoutColumns}
+              selectedIndices={selectedIndices}
+              scrollContainerRef={scrollContainerRef}
+              zoomLevel={zoomLevel}
+              onNavigate={handleMinimapNavigate}
+              isVisible={showMinimap}
+              onToggleVisibility={() => setShowMinimap(!showMinimap)}
+              isMinimized={minimapMinimized}
+              onToggleMinimize={() => setMinimapMinimized(!minimapMinimized)}
+            />
           </div>
 
           {/* Selected component properties */}
