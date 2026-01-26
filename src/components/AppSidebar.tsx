@@ -456,8 +456,7 @@ export function AppSidebar() {
                         <SidebarMenuButton
                           tooltip="Administração"
                           className={cn(
-                            isAdminActive && 'bg-accent text-accent-foreground',
-                            "text-destructive hover:text-destructive"
+                            isAdminActive && 'bg-accent text-accent-foreground'
                           )}
                         >
                           <ShieldAlert className="h-4 w-4" />
@@ -502,8 +501,7 @@ export function AppSidebar() {
                         <SidebarMenuButton
                           tooltip={`Administração${disabledFeaturesCount > 0 ? ` (${disabledFeaturesCount} recursos desabilitados)` : ''}`}
                           className={cn(
-                            isAdminActive && 'bg-accent text-accent-foreground',
-                            "text-destructive hover:text-destructive"
+                            isAdminActive && 'bg-accent text-accent-foreground'
                           )}
                         >
                           <ShieldAlert className="h-4 w-4" />
