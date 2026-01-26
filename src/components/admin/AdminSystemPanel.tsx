@@ -292,65 +292,136 @@ export function AdminSystemPanel() {
               <Label className="text-base font-medium">Identidade Visual</Label>
             </div>
             
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="app_name">Nome da Aplicação</Label>
-                <Input
-                  id="app_name"
-                  value={settings.app_name}
-                  onChange={(e) => updateSetting('app_name', e.target.value)}
-                />
+            <div className="grid gap-4 lg:grid-cols-3">
+              {/* Form Fields */}
+              <div className="lg:col-span-2 space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="app_name">Nome da Aplicação</Label>
+                    <Input
+                      id="app_name"
+                      value={settings.app_name}
+                      onChange={(e) => updateSetting('app_name', e.target.value)}
+                      placeholder="Nome do sistema"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Logo da Aplicação</Label>
+                    <div className="flex items-center gap-3">
+                      {settings.app_logo_url ? (
+                        <div className="relative group">
+                          <img 
+                            src={settings.app_logo_url} 
+                            alt="App Logo" 
+                            className="h-12 w-12 object-contain rounded-lg border bg-background p-1"
+                          />
+                          <button
+                            onClick={handleRemoveLogo}
+                            className="absolute -top-2 -right-2 h-5 w-5 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            title="Remover logo"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="h-12 w-12 rounded-lg border border-dashed bg-muted/50 flex items-center justify-center">
+                          <Image className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                      )}
+                      <div className="flex-1">
+                        <label className="cursor-pointer">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleLogoUpload}
+                            className="hidden"
+                            disabled={uploadingLogo}
+                          />
+                          <div className="flex items-center gap-2 px-3 py-2 text-sm border rounded-md hover:bg-accent transition-colors">
+                            {uploadingLogo ? (
+                              <>
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <span>Enviando...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="h-4 w-4" />
+                                <span>Enviar Logo</span>
+                              </>
+                            )}
+                          </div>
+                        </label>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          PNG, JPG ou SVG. Máx 2MB.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              
-              <div className="space-y-2">
-                <Label>Logo da Aplicação</Label>
-                <div className="flex items-center gap-3">
-                  {settings.app_logo_url ? (
-                    <div className="relative group">
-                      <img 
-                        src={settings.app_logo_url} 
-                        alt="App Logo" 
-                        className="h-12 w-12 object-contain rounded-lg border bg-background p-1"
-                      />
-                      <button
-                        onClick={handleRemoveLogo}
-                        className="absolute -top-2 -right-2 h-5 w-5 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                        title="Remover logo"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
+
+              {/* Live Preview */}
+              <div className="space-y-3">
+                <Label className="text-sm text-muted-foreground">Prévia em Tempo Real</Label>
+                <div className="rounded-lg border bg-muted/30 p-4 space-y-4">
+                  {/* Sidebar Preview */}
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Sidebar</span>
+                    <div className="flex items-center gap-2 p-2 rounded-md bg-background border">
+                      {settings.app_logo_url ? (
+                        <img 
+                          src={settings.app_logo_url} 
+                          alt="Preview" 
+                          className="h-5 w-5 object-contain"
+                        />
+                      ) : (
+                        <Shield className="h-5 w-5 text-primary" />
+                      )}
+                      <span className="text-sm font-semibold truncate">
+                        {settings.app_name || 'TrustLayer'}
+                      </span>
                     </div>
-                  ) : (
-                    <div className="h-12 w-12 rounded-lg border border-dashed bg-muted/50 flex items-center justify-center">
-                      <Image className="h-5 w-5 text-muted-foreground" />
-                    </div>
-                  )}
-                  <div className="flex-1">
-                    <label className="cursor-pointer">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleLogoUpload}
-                        className="hidden"
-                        disabled={uploadingLogo}
-                      />
-                      <div className="flex items-center gap-2 px-3 py-2 text-sm border rounded-md hover:bg-accent transition-colors">
-                        {uploadingLogo ? (
-                          <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            <span>Enviando...</span>
-                          </>
+                  </div>
+
+                  {/* Login Preview */}
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Tela de Login</span>
+                    <div className="flex flex-col items-center gap-2 p-3 rounded-md bg-background border">
+                      <div className="p-2 rounded-full bg-primary/10">
+                        {settings.app_logo_url ? (
+                          <img 
+                            src={settings.app_logo_url} 
+                            alt="Preview" 
+                            className="h-8 w-8 object-contain"
+                          />
                         ) : (
-                          <>
-                            <Upload className="h-4 w-4" />
-                            <span>Enviar Logo</span>
-                          </>
+                          <Shield className="h-8 w-8 text-primary" />
                         )}
                       </div>
-                    </label>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      PNG, JPG ou SVG. Máx 2MB.
-                    </p>
+                      <span className="text-xs font-medium text-center">
+                        {settings.app_name || 'TrustLayer'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Header Preview */}
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Header</span>
+                    <div className="flex items-center gap-1.5 p-2 rounded-md bg-background border">
+                      {settings.app_logo_url ? (
+                        <img 
+                          src={settings.app_logo_url} 
+                          alt="Preview" 
+                          className="h-4 w-4 object-contain"
+                        />
+                      ) : (
+                        <Shield className="h-4 w-4 text-primary" />
+                      )}
+                      <span className="text-xs font-medium truncate">
+                        {settings.app_name || 'TrustLayer'}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
