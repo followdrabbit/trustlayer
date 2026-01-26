@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -130,6 +131,7 @@ const APP_NAME_MIN_LENGTH = 3;
 const APP_NAME_MAX_LENGTH = 50;
 
 export function AdminSystemPanel() {
+  const { t } = useTranslation();
   const [settings, setSettings] = useState<SystemSettings>(defaultSettings);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -144,13 +146,13 @@ export function AdminSystemPanel() {
   const validateAppName = (name: string): string | null => {
     const trimmedName = name.trim();
     if (!trimmedName) {
-      return 'O nome da aplicação é obrigatório';
+      return t('admin.branding.validation.required');
     }
     if (trimmedName.length < APP_NAME_MIN_LENGTH) {
-      return `O nome deve ter pelo menos ${APP_NAME_MIN_LENGTH} caracteres`;
+      return t('admin.branding.validation.minLength', { count: APP_NAME_MIN_LENGTH });
     }
     if (trimmedName.length > APP_NAME_MAX_LENGTH) {
-      return `O nome deve ter no máximo ${APP_NAME_MAX_LENGTH} caracteres`;
+      return t('admin.branding.validation.maxLength', { count: APP_NAME_MAX_LENGTH });
     }
     return null;
   };
@@ -194,7 +196,7 @@ export function AdminSystemPanel() {
   const handleSave = async () => {
     // Validate before saving
     if (hasValidationErrors()) {
-      toast.error('Corrija os erros antes de salvar');
+      toast.error(t('admin.branding.validation.fixErrors'));
       return;
     }
 
@@ -251,13 +253,13 @@ export function AdminSystemPanel() {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      toast.error('Por favor, selecione uma imagem válida');
+      toast.error(t('admin.branding.invalidImage'));
       return;
     }
 
     // Validate file size (max 2MB)
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('A imagem deve ter no máximo 2MB');
+      toast.error(t('admin.branding.imageTooLarge'));
       return;
     }
 
@@ -281,10 +283,10 @@ export function AdminSystemPanel() {
 
       // Update setting
       updateSetting('app_logo_url', publicUrl);
-      toast.success('Logo enviado com sucesso');
+      toast.success(t('admin.branding.logoSuccess'));
     } catch (error) {
       console.error('Error uploading logo:', error);
-      toast.error('Erro ao enviar logo');
+      toast.error(t('admin.branding.logoError'));
     } finally {
       setUploadingLogo(false);
     }
@@ -305,10 +307,10 @@ export function AdminSystemPanel() {
 
       // Clear setting
       updateSetting('app_logo_url', '');
-      toast.success('Logo removido');
+      toast.success(t('admin.branding.logoRemoved'));
     } catch (error) {
       console.error('Error removing logo:', error);
-      toast.error('Erro ao remover logo');
+      toast.error(t('admin.branding.logoRemoveError'));
     }
   };
 
@@ -338,7 +340,7 @@ export function AdminSystemPanel() {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Image className="h-4 w-4 text-muted-foreground" />
-              <Label className="text-base font-medium">Identidade Visual</Label>
+              <Label className="text-base font-medium">{t('admin.branding.title')}</Label>
             </div>
             
             <div className="grid gap-4 lg:grid-cols-3">
@@ -347,13 +349,13 @@ export function AdminSystemPanel() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="app_name">
-                      Nome da Aplicação <span className="text-destructive">*</span>
+                      {t('admin.branding.appName')} <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="app_name"
                       value={settings.app_name}
                       onChange={(e) => updateSetting('app_name', e.target.value)}
-                      placeholder="Nome do sistema"
+                      placeholder={t('admin.branding.appNamePlaceholder')}
                       maxLength={APP_NAME_MAX_LENGTH}
                       className={validationErrors.app_name ? 'border-destructive focus-visible:ring-destructive' : ''}
                     />
@@ -362,7 +364,7 @@ export function AdminSystemPanel() {
                         <p className="text-xs text-destructive">{validationErrors.app_name}</p>
                       ) : (
                         <p className="text-xs text-muted-foreground">
-                          Mínimo {APP_NAME_MIN_LENGTH} caracteres
+                          {t('admin.branding.minChars', { count: APP_NAME_MIN_LENGTH })}
                         </p>
                       )}
                       <span className="text-xs text-muted-foreground">
@@ -372,7 +374,7 @@ export function AdminSystemPanel() {
                   </div>
                   
                   <div className="space-y-2">
-                    <Label>Logo da Aplicação</Label>
+                    <Label>{t('admin.branding.appLogo')}</Label>
                     <div className="flex items-center gap-3">
                       {settings.app_logo_url ? (
                         <div className="relative group">
@@ -384,7 +386,7 @@ export function AdminSystemPanel() {
                           <button
                             onClick={handleRemoveLogo}
                             className="absolute -top-2 -right-2 h-5 w-5 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                            title="Remover logo"
+                            title={t('admin.branding.removeLogo')}
                           >
                             <X className="h-3 w-3" />
                           </button>
@@ -407,18 +409,18 @@ export function AdminSystemPanel() {
                             {uploadingLogo ? (
                               <>
                                 <Loader2 className="h-4 w-4 animate-spin" />
-                                <span>Enviando...</span>
+                                <span>{t('admin.branding.uploading')}</span>
                               </>
                             ) : (
                               <>
                                 <Upload className="h-4 w-4" />
-                                <span>Enviar Logo</span>
+                                <span>{t('admin.branding.uploadLogo')}</span>
                               </>
                             )}
                           </div>
                         </label>
                         <p className="text-xs text-muted-foreground mt-1">
-                          PNG, JPG ou SVG. Máx 2MB.
+                          {t('admin.branding.logoHint')}
                         </p>
                       </div>
                     </div>
@@ -428,11 +430,11 @@ export function AdminSystemPanel() {
 
               {/* Live Preview */}
               <div className="space-y-3">
-                <Label className="text-sm text-muted-foreground">Prévia em Tempo Real</Label>
+                <Label className="text-sm text-muted-foreground">{t('admin.branding.preview')}</Label>
                 <div className="rounded-lg border bg-muted/30 p-4 space-y-4">
                   {/* Sidebar Preview */}
                   <div className="space-y-1.5">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Sidebar</span>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{t('admin.branding.previewSidebar')}</span>
                     <div className="flex items-center gap-2 p-2 rounded-md bg-background border">
                       {settings.app_logo_url ? (
                         <img 
@@ -451,7 +453,7 @@ export function AdminSystemPanel() {
 
                   {/* Login Preview */}
                   <div className="space-y-1.5">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Tela de Login</span>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{t('admin.branding.previewLogin')}</span>
                     <div className="flex flex-col items-center gap-2 p-3 rounded-md bg-background border">
                       <div className="p-2 rounded-full bg-primary/10">
                         {settings.app_logo_url ? (
@@ -472,7 +474,7 @@ export function AdminSystemPanel() {
 
                   {/* Header Preview */}
                   <div className="space-y-1.5">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Header</span>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{t('admin.branding.previewHeader')}</span>
                     <div className="flex items-center gap-1.5 p-2 rounded-md bg-background border">
                       {settings.app_logo_url ? (
                         <img 

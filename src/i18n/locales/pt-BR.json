@@ -1399,7 +1399,34 @@
     "frameworks": "Frameworks",
     "availableFrameworks": "Frameworks disponíveis",
     "questions": "Questões",
-    "totalQuestions": "Total de questões"
+    "totalQuestions": "Total de questões",
+    "branding": {
+      "title": "Identidade Visual",
+      "appName": "Nome da Aplicação",
+      "appNamePlaceholder": "Nome do sistema",
+      "appLogo": "Logo da Aplicação",
+      "uploadLogo": "Enviar Logo",
+      "uploading": "Enviando...",
+      "removeLogo": "Remover logo",
+      "logoHint": "PNG, JPG ou SVG. Máx 2MB.",
+      "minChars": "Mínimo {{count}} caracteres",
+      "preview": "Prévia em Tempo Real",
+      "previewSidebar": "Sidebar",
+      "previewLogin": "Tela de Login",
+      "previewHeader": "Header",
+      "validation": {
+        "required": "O nome da aplicação é obrigatório",
+        "minLength": "O nome deve ter pelo menos {{count}} caracteres",
+        "maxLength": "O nome deve ter no máximo {{count}} caracteres",
+        "fixErrors": "Corrija os erros antes de salvar"
+      },
+      "logoSuccess": "Logo enviado com sucesso",
+      "logoRemoved": "Logo removido",
+      "logoError": "Erro ao enviar logo",
+      "logoRemoveError": "Erro ao remover logo",
+      "invalidImage": "Por favor, selecione uma imagem válida",
+      "imageTooLarge": "A imagem deve ter no máximo 2MB"
+    }
   },
   "errors": {
     "generic": "Ocorreu um erro",

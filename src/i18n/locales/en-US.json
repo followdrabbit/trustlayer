@@ -1399,7 +1399,34 @@
     "frameworks": "Frameworks",
     "availableFrameworks": "Available frameworks",
     "questions": "Questions",
-    "totalQuestions": "Total questions"
+    "totalQuestions": "Total questions",
+    "branding": {
+      "title": "Visual Identity",
+      "appName": "Application Name",
+      "appNamePlaceholder": "System name",
+      "appLogo": "Application Logo",
+      "uploadLogo": "Upload Logo",
+      "uploading": "Uploading...",
+      "removeLogo": "Remove logo",
+      "logoHint": "PNG, JPG or SVG. Max 2MB.",
+      "minChars": "Minimum {{count}} characters",
+      "preview": "Live Preview",
+      "previewSidebar": "Sidebar",
+      "previewLogin": "Login Screen",
+      "previewHeader": "Header",
+      "validation": {
+        "required": "Application name is required",
+        "minLength": "Name must have at least {{count}} characters",
+        "maxLength": "Name must have at most {{count}} characters",
+        "fixErrors": "Fix errors before saving"
+      },
+      "logoSuccess": "Logo uploaded successfully",
+      "logoRemoved": "Logo removed",
+      "logoError": "Error uploading logo",
+      "logoRemoveError": "Error removing logo",
+      "invalidImage": "Please select a valid image",
+      "imageTooLarge": "Image must be at most 2MB"
+    }
   },
   "errors": {
     "generic": "An error occurred",
