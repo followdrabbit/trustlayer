@@ -10,8 +10,10 @@ import {
   X,
   Plus,
   Loader2,
+  Eye,
 } from 'lucide-react';
 import { DashboardComponentGrid } from './DashboardComponentGrid';
+import { DashboardPreview } from './DashboardPreview';
 import {
   Dialog,
   DialogContent,
@@ -398,6 +400,10 @@ export function DashboardEditorDialog({
               {t('admin.dashboards.tabs.components', 'Componentes')}
               <Badge variant="secondary" className="ml-1">{components.length}</Badge>
             </TabsTrigger>
+            <TabsTrigger value="preview" className="gap-2">
+              <Eye className="h-4 w-4" />
+              {t('admin.dashboards.tabs.preview', 'Preview')}
+            </TabsTrigger>
             <TabsTrigger value="access" className="gap-2">
               <Users className="h-4 w-4" />
               {t('admin.dashboards.tabs.access', 'Acesso')}
@@ -654,6 +660,27 @@ export function DashboardEditorDialog({
               <p className="text-xs text-muted-foreground mt-4">
                 {t('admin.dashboards.dragHint', '💡 Arraste os componentes para reordenar. Use os controles de tamanho para ajustar largura e altura.')}
               </p>
+            </TabsContent>
+            
+            {/* Preview Tab */}
+            <TabsContent value="preview" className="mt-0 space-y-4">
+              <p className="text-sm text-muted-foreground">
+                {t('admin.dashboards.previewDescription', 'Visualização em tempo real do dashboard com a configuração atual.')}
+              </p>
+              
+              <DashboardPreview
+                name={formData.name}
+                color={formData.color}
+                layoutConfig={formData.layoutConfig}
+                filtersConfig={formData.filtersConfig}
+                components={components}
+              />
+              
+              <div className="p-3 rounded-lg bg-muted/50 border">
+                <p className="text-xs text-muted-foreground">
+                  {t('admin.dashboards.previewHint', '💡 Este é um preview visual simplificado. O dashboard real renderizará os componentes com dados reais.')}
+                </p>
+              </div>
             </TabsContent>
             
             {/* Access Tab */}
