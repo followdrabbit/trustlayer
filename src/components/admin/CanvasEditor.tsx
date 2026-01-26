@@ -55,6 +55,14 @@ import {
   Copy,
   ZoomOut,
   Maximize2,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  AlignHorizontalDistributeCenter,
+  AlignVerticalDistributeCenter,
+  AlignStartVertical,
+  AlignCenterVertical,
+  AlignEndVertical,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -538,7 +546,125 @@ export function CanvasEditor({
     }
   }, [components, selectedIndices, onComponentsChange]);
 
-  // Handle keyboard shortcuts for zoom, delete, and duplicate
+  // Alignment functions for selected components
+  const alignComponents = useCallback((alignment: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom') => {
+    if (selectedIndices.length < 2) return;
+
+    const selectedComponents = selectedIndices.map((idx) => ({
+      index: idx,
+      component: components[idx],
+    }));
+
+    // Find the common width to align (use the smallest width as reference)
+    const widths = selectedComponents.map((sc) => sc.component.width);
+    const minWidth = Math.min(...widths);
+    const maxWidth = Math.max(...widths);
+
+    let updatedComponents = [...components];
+
+    if (alignment === 'left') {
+      // Align all to the minimum width (smallest)
+      selectedComponents.forEach(({ index }) => {
+        updatedComponents[index] = { ...updatedComponents[index], width: minWidth };
+      });
+      toast.success('Componentes alinhados à esquerda', { description: `Largura: ${minWidth}` });
+    } else if (alignment === 'right') {
+      // Align all to the maximum width (largest)
+      selectedComponents.forEach(({ index }) => {
+        updatedComponents[index] = { ...updatedComponents[index], width: maxWidth };
+      });
+      toast.success('Componentes alinhados à direita', { description: `Largura: ${maxWidth}` });
+    } else if (alignment === 'center') {
+      // Set all to the average/median width
+      const avgWidth = Math.round(widths.reduce((a, b) => a + b, 0) / widths.length);
+      const centeredWidth = Math.max(1, Math.min(layoutColumns, avgWidth));
+      selectedComponents.forEach(({ index }) => {
+        updatedComponents[index] = { ...updatedComponents[index], width: centeredWidth };
+      });
+      toast.success('Componentes centralizados', { description: `Largura: ${centeredWidth}` });
+    } else if (alignment === 'top') {
+      // Set all to minimum height
+      const heights = selectedComponents.map((sc) => sc.component.height);
+      const minHeight = Math.min(...heights);
+      selectedComponents.forEach(({ index }) => {
+        updatedComponents[index] = { ...updatedComponents[index], height: minHeight };
+      });
+      toast.success('Alturas alinhadas ao topo', { description: `Altura: ${minHeight}` });
+    } else if (alignment === 'bottom') {
+      // Set all to maximum height
+      const heights = selectedComponents.map((sc) => sc.component.height);
+      const maxHeight = Math.max(...heights);
+      selectedComponents.forEach(({ index }) => {
+        updatedComponents[index] = { ...updatedComponents[index], height: maxHeight };
+      });
+      toast.success('Alturas alinhadas à base', { description: `Altura: ${maxHeight}` });
+    } else if (alignment === 'middle') {
+      // Set all to average height
+      const heights = selectedComponents.map((sc) => sc.component.height);
+      const avgHeight = Math.round(heights.reduce((a, b) => a + b, 0) / heights.length);
+      const centeredHeight = Math.max(1, Math.min(4, avgHeight));
+      selectedComponents.forEach(({ index }) => {
+        updatedComponents[index] = { ...updatedComponents[index], height: centeredHeight };
+      });
+      toast.success('Alturas centralizadas', { description: `Altura: ${centeredHeight}` });
+    }
+
+    onComponentsChange(updatedComponents);
+  }, [components, selectedIndices, onComponentsChange, layoutColumns]);
+
+  // Distribute components uniformly (equal widths or heights)
+  const distributeComponents = useCallback((direction: 'horizontal' | 'vertical') => {
+    if (selectedIndices.length < 2) return;
+
+    let updatedComponents = [...components];
+
+    if (direction === 'horizontal') {
+      // Calculate total available width and distribute equally
+      const totalWidth = layoutColumns;
+      const equalWidth = Math.max(1, Math.floor(totalWidth / selectedIndices.length));
+      
+      selectedIndices.forEach((idx) => {
+        updatedComponents[idx] = { ...updatedComponents[idx], width: equalWidth };
+      });
+      toast.success('Larguras distribuídas uniformemente', { description: `Largura: ${equalWidth} cada` });
+    } else {
+      // Distribute heights equally (1-4 range)
+      const equalHeight = 2; // Default balanced height
+      selectedIndices.forEach((idx) => {
+        updatedComponents[idx] = { ...updatedComponents[idx], height: equalHeight };
+      });
+      toast.success('Alturas distribuídas uniformemente', { description: `Altura: ${equalHeight} cada` });
+    }
+
+    onComponentsChange(updatedComponents);
+  }, [components, selectedIndices, onComponentsChange, layoutColumns]);
+
+  // Match size of first selected component to all others
+  const matchSize = useCallback((dimension: 'width' | 'height' | 'both') => {
+    if (selectedIndices.length < 2) return;
+
+    const referenceComponent = components[selectedIndices[0]];
+    if (!referenceComponent) return;
+
+    let updatedComponents = [...components];
+
+    selectedIndices.forEach((idx) => {
+      if (dimension === 'width' || dimension === 'both') {
+        updatedComponents[idx] = { ...updatedComponents[idx], width: referenceComponent.width };
+      }
+      if (dimension === 'height' || dimension === 'both') {
+        updatedComponents[idx] = { ...updatedComponents[idx], height: referenceComponent.height };
+      }
+    });
+
+    const sizeText = dimension === 'both' 
+      ? `${referenceComponent.width}×${referenceComponent.height}`
+      : dimension === 'width' ? `Largura: ${referenceComponent.width}` : `Altura: ${referenceComponent.height}`;
+
+    toast.success('Tamanhos igualados', { description: sizeText });
+    onComponentsChange(updatedComponents);
+  }, [components, selectedIndices, onComponentsChange]);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
@@ -1098,7 +1224,151 @@ export function CanvasEditor({
                   )}
                   
                   {selectedIndices.length > 1 && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {/* Alignment controls */}
+                      <div className="flex items-center gap-1 px-2 py-1 rounded-md bg-muted/50">
+                        <span className="text-[10px] text-muted-foreground mr-1">Largura:</span>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => alignComponents('left')}
+                            >
+                              <AlignLeft className="h-3.5 w-3.5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="text-[10px]">Usar menor largura</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => alignComponents('center')}
+                            >
+                              <AlignCenter className="h-3.5 w-3.5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="text-[10px]">Usar largura média</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => alignComponents('right')}
+                            >
+                              <AlignRight className="h-3.5 w-3.5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="text-[10px]">Usar maior largura</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => distributeComponents('horizontal')}
+                            >
+                              <AlignHorizontalDistributeCenter className="h-3.5 w-3.5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="text-[10px]">Distribuir larguras uniformemente</TooltipContent>
+                        </Tooltip>
+                      </div>
+
+                      {/* Height alignment */}
+                      <div className="flex items-center gap-1 px-2 py-1 rounded-md bg-muted/50">
+                        <span className="text-[10px] text-muted-foreground mr-1">Altura:</span>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => alignComponents('top')}
+                            >
+                              <AlignStartVertical className="h-3.5 w-3.5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="text-[10px]">Usar menor altura</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => alignComponents('middle')}
+                            >
+                              <AlignCenterVertical className="h-3.5 w-3.5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="text-[10px]">Usar altura média</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => alignComponents('bottom')}
+                            >
+                              <AlignEndVertical className="h-3.5 w-3.5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="text-[10px]">Usar maior altura</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => distributeComponents('vertical')}
+                            >
+                              <AlignVerticalDistributeCenter className="h-3.5 w-3.5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="text-[10px]">Distribuir alturas uniformemente</TooltipContent>
+                        </Tooltip>
+                      </div>
+
+                      {/* Match size dropdown */}
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 text-xs gap-1"
+                          >
+                            <Target className="h-3 w-3" />
+                            Igualar
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start">
+                          <DropdownMenuItem onClick={() => matchSize('width')}>
+                            <AlignLeft className="h-3.5 w-3.5 mr-2" />
+                            Igualar larguras
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => matchSize('height')}>
+                            <AlignStartVertical className="h-3.5 w-3.5 mr-2" />
+                            Igualar alturas
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => matchSize('both')}>
+                            <Grid3X3 className="h-3.5 w-3.5 mr-2" />
+                            Igualar tamanhos
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+
+                      <div className="h-4 w-px bg-border" />
+
                       <Button
                         variant="outline"
                         size="sm"
@@ -1120,15 +1390,15 @@ export function CanvasEditor({
                         }}
                       >
                         <Trash2 className="h-3 w-3" />
-                        Remover selecionados
+                        Remover
                       </Button>
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         className="h-7 text-xs"
                         onClick={() => setSelectedIndices([])}
                       >
-                        Limpar seleção
+                        Limpar
                       </Button>
                     </div>
                   )}
