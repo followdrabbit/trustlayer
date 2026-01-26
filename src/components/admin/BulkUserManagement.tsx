@@ -206,10 +206,10 @@ export function BulkUserManagement() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Users className="h-5 w-5" />
-                {t('admin.users.title')}
+                {t('admin.userManagement.title')}
               </CardTitle>
               <CardDescription>
-                {t('admin.users.description', { count: users.length, selected: selectedUserIds.length })}
+                {t('admin.userManagement.description', { count: users.length, selected: selectedUserIds.length })}
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
@@ -247,7 +247,7 @@ export function BulkUserManagement() {
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder={t('admin.users.searchPlaceholder')}
+                      placeholder={t('admin.userManagement.searchPlaceholder')}
                       value={filters.search || ''}
                       onChange={(e) => setFilters({ ...filters, search: e.target.value })}
                       className="pl-9"
@@ -258,12 +258,12 @@ export function BulkUserManagement() {
                     onValueChange={(v) => setFilters({ ...filters, status: v as 'active' | 'inactive' | 'all' })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder={t('admin.users.filterStatus')} />
+                      <SelectValue placeholder={t('admin.userManagement.filterStatus')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">{t('admin.users.statusAll')}</SelectItem>
-                      <SelectItem value="active">{t('admin.users.statusActive')}</SelectItem>
-                      <SelectItem value="inactive">{t('admin.users.statusInactive')}</SelectItem>
+                      <SelectItem value="all">{t('admin.userManagement.statusAll')}</SelectItem>
+                      <SelectItem value="active">{t('admin.userManagement.statusActive')}</SelectItem>
+                      <SelectItem value="inactive">{t('admin.userManagement.statusInactive')}</SelectItem>
                     </SelectContent>
                   </Select>
                   <Select
@@ -271,13 +271,13 @@ export function BulkUserManagement() {
                     onValueChange={(v) => setFilters({ ...filters, role: v === 'all' ? undefined : v })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder={t('admin.users.filterRole')} />
+                      <SelectValue placeholder={t('admin.userManagement.filterRole')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">{t('admin.users.roleAll')}</SelectItem>
-                      <SelectItem value="admin">{t('admin.users.roles.admin')}</SelectItem>
-                      <SelectItem value="moderator">{t('admin.users.roles.moderator')}</SelectItem>
-                      <SelectItem value="user">{t('admin.users.roles.user')}</SelectItem>
+                      <SelectItem value="all">{t('admin.userManagement.roleAll')}</SelectItem>
+                      <SelectItem value="admin">{t('admin.userManagement.roles.admin')}</SelectItem>
+                      <SelectItem value="moderator">{t('admin.userManagement.roles.moderator')}</SelectItem>
+                      <SelectItem value="user">{t('admin.userManagement.roles.user')}</SelectItem>
                     </SelectContent>
                   </Select>
                   {organizations.length > 0 && (
@@ -287,10 +287,10 @@ export function BulkUserManagement() {
                     >
                       <SelectTrigger>
                         <Building className="h-4 w-4 mr-2" />
-                        <SelectValue placeholder={t('admin.users.filterOrg')} />
+                        <SelectValue placeholder={t('admin.userManagement.filterOrg')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">{t('admin.users.orgAll')}</SelectItem>
+                        <SelectItem value="all">{t('admin.userManagement.orgAll')}</SelectItem>
                         {organizations.map(org => (
                           <SelectItem key={org} value={org}>{org}</SelectItem>
                         ))}
@@ -315,7 +315,7 @@ export function BulkUserManagement() {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium">
-                    {t('admin.users.selected', { count: selectedUserIds.length })}
+                    {t('admin.userManagement.selected', { count: selectedUserIds.length })}
                   </span>
                   <div className="flex-1" />
                   
@@ -327,7 +327,7 @@ export function BulkUserManagement() {
                     disabled={actionInProgress}
                   >
                     <UserCheck className="h-4 w-4 mr-2" />
-                    {t('admin.users.bulk.activate')}
+                    {t('admin.userManagement.bulk.activate')}
                   </Button>
                   <Button
                     variant="outline"
@@ -336,7 +336,7 @@ export function BulkUserManagement() {
                     disabled={actionInProgress}
                   >
                     <UserX className="h-4 w-4 mr-2" />
-                    {t('admin.users.bulk.deactivate')}
+                    {t('admin.userManagement.bulk.deactivate')}
                   </Button>
 
                   {/* Change Role */}
@@ -344,7 +344,7 @@ export function BulkUserManagement() {
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" size="sm" disabled={actionInProgress}>
                         <Shield className="h-4 w-4 mr-2" />
-                        {t('admin.users.bulk.changeRole')}
+                        {t('admin.userManagement.bulk.changeRole')}
                         <ChevronDown className="h-4 w-4 ml-1" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -369,7 +369,7 @@ export function BulkUserManagement() {
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" size="sm" disabled={actionInProgress}>
                         <ShieldCheck className="h-4 w-4 mr-2" />
-                        {t('admin.users.bulk.assignProfile')}
+                        {t('admin.userManagement.bulk.assignProfile')}
                         <ChevronDown className="h-4 w-4 ml-1" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -396,7 +396,7 @@ export function BulkUserManagement() {
                     disabled={actionInProgress}
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    {t('admin.users.bulk.export')}
+                    {t('admin.userManagement.bulk.export')}
                   </Button>
 
                   {/* Delete */}
@@ -407,7 +407,7 @@ export function BulkUserManagement() {
                     disabled={actionInProgress}
                   >
                     <Trash2 className="h-4 w-4 mr-2" />
-                    {t('admin.users.bulk.delete')}
+                    {t('admin.userManagement.bulk.delete')}
                   </Button>
 
                   <Button
@@ -432,11 +432,11 @@ export function BulkUserManagement() {
                   onCheckedChange={handleSelectAll}
                 />
                 <div className="flex-1 grid grid-cols-12 gap-4 text-sm font-medium text-muted-foreground">
-                  <div className="col-span-4">{t('admin.users.columns.user')}</div>
-                  <div className="col-span-2">{t('admin.users.columns.role')}</div>
-                  <div className="col-span-2">{t('admin.users.columns.status')}</div>
-                  <div className="col-span-2">{t('admin.users.columns.profiles')}</div>
-                  <div className="col-span-2">{t('admin.users.columns.lastLogin')}</div>
+                  <div className="col-span-4">{t('admin.userManagement.columns.user')}</div>
+                  <div className="col-span-2">{t('admin.userManagement.columns.role')}</div>
+                  <div className="col-span-2">{t('admin.userManagement.columns.status')}</div>
+                  <div className="col-span-2">{t('admin.userManagement.columns.profiles')}</div>
+                  <div className="col-span-2">{t('admin.userManagement.columns.lastLogin')}</div>
                 </div>
               </div>
 
@@ -478,14 +478,14 @@ export function BulkUserManagement() {
                       <Badge 
                         variant={user.is_active ? 'default' : 'secondary'}
                         className={user.is_active 
-                          ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' 
-                          : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
+                          ? 'bg-success/20 text-success dark:bg-success/30' 
+                          : 'bg-destructive/20 text-destructive dark:bg-destructive/30'
                         }
                       >
                         {user.is_active ? (
-                          <><Check className="h-3 w-3 mr-1" />{t('admin.users.active')}</>
+                          <><Check className="h-3 w-3 mr-1" />{t('admin.userManagement.statusActive')}</>
                         ) : (
-                          <><X className="h-3 w-3 mr-1" />{t('admin.users.inactive')}</>
+                          <><X className="h-3 w-3 mr-1" />{t('admin.userManagement.statusInactive')}</>
                         )}
                       </Badge>
                     </div>
@@ -516,7 +516,7 @@ export function BulkUserManagement() {
                           {format(new Date(user.last_login_at), 'dd/MM/yy HH:mm', { locale: ptBR })}
                         </div>
                       ) : (
-                        <span className="text-muted-foreground/50">{t('admin.users.neverLoggedIn')}</span>
+                        <span className="text-muted-foreground/50">{t('admin.userManagement.neverLoggedIn')}</span>
                       )}
                     </div>
                   </div>
@@ -526,7 +526,7 @@ export function BulkUserManagement() {
               {users.length === 0 && (
                 <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                   <Users className="h-12 w-12 mb-4 opacity-50" />
-                  <p>{t('admin.users.noResults')}</p>
+                  <p>{t('admin.userManagement.noResults')}</p>
                 </div>
               )}
             </div>
@@ -540,10 +540,10 @@ export function BulkUserManagement() {
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-destructive" />
-              {t('admin.users.deleteConfirm.title')}
+              {t('admin.userManagement.deleteConfirm.title')}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {t('admin.users.deleteConfirm.description', { count: selectedUserIds.length })}
+              {t('admin.userManagement.deleteConfirm.description', { count: selectedUserIds.length })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -556,7 +556,7 @@ export function BulkUserManagement() {
               }}
             >
               <Trash2 className="h-4 w-4 mr-2" />
-              {t('admin.users.deleteConfirm.confirm')}
+              {t('admin.userManagement.deleteConfirm.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
