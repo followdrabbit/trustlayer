@@ -9,6 +9,7 @@ import { useAnswersStore } from "@/lib/stores";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { AdminGuard } from "@/components/auth/AdminGuard";
 import { VoiceSettingsProvider } from "@/contexts/VoiceSettingsContext";
+import { ColorThemeProvider } from "@/components/ColorThemeProvider";
 import { initializeReferenceData } from "@/lib/initReferenceData";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
@@ -112,13 +113,15 @@ function AppContent() {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <TooltipProvider>
-        <VoiceSettingsProvider>
-          <Toaster />
-          <Sonner />
-          <AppContent />
-        </VoiceSettingsProvider>
-      </TooltipProvider>
+      <ColorThemeProvider>
+        <TooltipProvider>
+          <VoiceSettingsProvider>
+            <Toaster />
+            <Sonner />
+            <AppContent />
+          </VoiceSettingsProvider>
+        </TooltipProvider>
+      </ColorThemeProvider>
     </ThemeProvider>
   </QueryClientProvider>
 );
