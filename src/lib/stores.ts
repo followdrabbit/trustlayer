@@ -26,7 +26,8 @@ interface AnswersState {
   lastUpdated: string | null;
   enabledFrameworks: string[];
   selectedFrameworks: string[];
-  selectedSecurityDomain: string; // NEW: Current security domain context
+  selectedSecurityDomain: string; // Current security domain context
+  selectedCustomDomainId: string | null; // NEW: Current custom domain context (null = using security domain)
   
   loadAnswers: () => Promise<void>;
   setAnswer: (questionId: string, updates: Partial<Omit<Answer, 'questionId' | 'frameworkId'>>) => Promise<void>;
@@ -37,6 +38,7 @@ interface AnswersState {
   setEnabledFrameworks: (frameworkIds: string[]) => Promise<void>;
   setSelectedFrameworks: (frameworkIds: string[]) => Promise<void>;
   setSelectedSecurityDomain: (domainId: string) => Promise<void>;
+  setSelectedCustomDomainId: (domainId: string | null) => void;
   getAnswersByFramework: (frameworkId: string) => Answer[];
 }
 
@@ -50,6 +52,7 @@ export const useAnswersStore = create<AnswersState>()((set, get) => ({
   enabledFrameworks: defaultEnabledFrameworks,
   selectedFrameworks: [],
   selectedSecurityDomain: defaultSecurityDomain,
+  selectedCustomDomainId: null,
 
   loadAnswers: async () => {
     set({ isLoading: true });
@@ -204,14 +207,23 @@ export const useAnswersStore = create<AnswersState>()((set, get) => ({
   },
 
   setSelectedSecurityDomain: async (domainId: string) => {
-    // When changing domain, clear the selected frameworks for a fresh start
-    set({ selectedSecurityDomain: domainId, selectedFrameworks: [], lastUpdated: new Date().toISOString() });
+    // When changing domain, clear the selected frameworks and custom domain for a fresh start
+    set({ 
+      selectedSecurityDomain: domainId, 
+      selectedFrameworks: [], 
+      selectedCustomDomainId: null,
+      lastUpdated: new Date().toISOString() 
+    });
     try {
       await dbSetSelectedSecurityDomain(domainId);
       await dbSetSelectedFrameworks([]);
     } catch (error) {
       console.error('Error saving selected security domain:', error);
     }
+  },
+
+  setSelectedCustomDomainId: (domainId: string | null) => {
+    set({ selectedCustomDomainId: domainId, lastUpdated: new Date().toISOString() });
   },
 
   getAnswersByFramework: (frameworkId: string) => {

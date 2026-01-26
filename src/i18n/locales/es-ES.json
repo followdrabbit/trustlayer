@@ -1991,6 +1991,17 @@
     "chartFrameworkCategory": "Métricas de cobertura y madurez por categoría de framework",
     "chartHeatmap": "Mapa de calor mostrando puntuaciones por subcategoría. Colores más oscuros indican mayor madurez"
   },
+  "domainSwitcher": {
+    "securityDomains": "Dominios de Seguridad",
+    "customDomains": "Dominios Personalizados",
+    "selectDomain": "Seleccionar Dominio",
+    "custom": "Custom",
+    "available": "disponibles",
+    "changed": "Dominio cambiado a {{name}}",
+    "changedDescription": "Los datos han sido actualizados para reflejar el nuevo contexto.",
+    "changedCustom": "Dominio personalizado: {{name}}",
+    "changedCustomDescription": "Visualizando métricas y datos del dominio personalizado."
+  },
   "dataCollections": {
     "title": "Colecciones de Datos",
     "description": "Gestiona estructuras de datos e importa registros",

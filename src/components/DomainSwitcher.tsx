@@ -1,9 +1,11 @@
 /**
  * DomainSwitcher - A compact component for switching between security domains
  * Used in dashboard headers to provide domain context
+ * Now supports both system security domains and custom user domains
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAnswersStore } from '@/lib/stores';
 import { 
   SecurityDomain, 
@@ -12,6 +14,7 @@ import {
   DEFAULT_SECURITY_DOMAINS
 } from '@/lib/securityDomains';
 import { getFrameworksBySecurityDomain } from '@/lib/frameworks';
+import { useCustomDomains, CustomDomain } from '@/hooks/useCustomDomains';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -22,27 +25,90 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuGroup,
 } from '@/components/ui/dropdown-menu';
-import { Brain, Cloud, Code, Shield, ChevronDown, Check } from 'lucide-react';
+import { 
+  Brain, 
+  Cloud, 
+  Code, 
+  Shield, 
+  ChevronDown, 
+  Check,
+  Folder,
+  BarChart3,
+  Target,
+  Settings2,
+  Database,
+  Sparkles
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 interface DomainSwitcherProps {
   className?: string;
   showLabel?: boolean;
   variant?: 'default' | 'compact' | 'badge';
+  showCustomDomains?: boolean;
+  onCustomDomainSelect?: (domain: CustomDomain) => void;
 }
 
-// Map icon names to components
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+// Map icon names to components for security domains
+const securityIconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   brain: Brain,
   cloud: Cloud,
   code: Code,
   shield: Shield
 };
 
-export function DomainSwitcher({ className, showLabel = true, variant = 'default' }: DomainSwitcherProps) {
-  const { selectedSecurityDomain, setSelectedSecurityDomain } = useAnswersStore();
-  const [domains, setDomains] = useState<SecurityDomain[]>(DEFAULT_SECURITY_DOMAINS);
+// Map icon names to components for custom domains
+const customIconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  folder: Folder,
+  shield: Shield,
+  'bar-chart-3': BarChart3,
+  target: Target,
+  'settings-2': Settings2,
+  database: Database,
+};
+
+// Color map for custom domains
+const customColorMap: Record<string, { bg: string; text: string; border: string }> = {
+  blue: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/30' },
+  green: { bg: 'bg-green-500/10', text: 'text-green-600 dark:text-green-400', border: 'border-green-500/30' },
+  purple: { bg: 'bg-purple-500/10', text: 'text-purple-600 dark:text-purple-400', border: 'border-purple-500/30' },
+  orange: { bg: 'bg-orange-500/10', text: 'text-orange-600 dark:text-orange-400', border: 'border-orange-500/30' },
+  red: { bg: 'bg-red-500/10', text: 'text-red-600 dark:text-red-400', border: 'border-red-500/30' },
+  cyan: { bg: 'bg-cyan-500/10', text: 'text-cyan-600 dark:text-cyan-400', border: 'border-cyan-500/30' },
+  pink: { bg: 'bg-pink-500/10', text: 'text-pink-600 dark:text-pink-400', border: 'border-pink-500/30' },
+  yellow: { bg: 'bg-yellow-500/10', text: 'text-yellow-600 dark:text-yellow-400', border: 'border-yellow-500/30' },
+};
+
+type UnifiedDomain = {
+  id: string;
+  name: string;
+  shortName: string;
+  icon: string;
+  color?: string;
+  type: 'security' | 'custom';
+  frameworkCount?: number;
+  description?: string;
+  originalDomain: SecurityDomain | CustomDomain;
+};
+
+export function DomainSwitcher({ 
+  className, 
+  showLabel = true, 
+  variant = 'default', 
+  showCustomDomains = true,
+  onCustomDomainSelect 
+}: DomainSwitcherProps) {
+  const { t } = useTranslation();
+  const { 
+    selectedSecurityDomain, 
+    setSelectedSecurityDomain,
+    selectedCustomDomainId,
+    setSelectedCustomDomainId 
+  } = useAnswersStore();
+  const { domains: customDomains, isLoading: customDomainsLoading } = useCustomDomains();
+  const [securityDomains, setSecurityDomains] = useState<SecurityDomain[]>(DEFAULT_SECURITY_DOMAINS);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isChanging, setIsChanging] = useState(false);
 
@@ -50,10 +116,10 @@ export function DomainSwitcher({ className, showLabel = true, variant = 'default
     const loadDomains = async () => {
       try {
         const enabledDomains = await getEnabledSecurityDomains();
-        setDomains(enabledDomains.length > 0 ? enabledDomains : DEFAULT_SECURITY_DOMAINS);
+        setSecurityDomains(enabledDomains.length > 0 ? enabledDomains : DEFAULT_SECURITY_DOMAINS);
       } catch (error) {
         console.error('Error loading security domains:', error);
-        setDomains(DEFAULT_SECURITY_DOMAINS);
+        setSecurityDomains(DEFAULT_SECURITY_DOMAINS);
       } finally {
         setIsInitialLoading(false);
       }
@@ -61,31 +127,161 @@ export function DomainSwitcher({ className, showLabel = true, variant = 'default
     loadDomains();
   }, []);
 
-  const currentDomain = domains.find(d => d.domainId === selectedSecurityDomain) || domains[0];
-  const displayInfo = currentDomain ? getDomainDisplayInfo(currentDomain) : null;
-  const IconComponent = currentDomain ? (iconMap[currentDomain.icon] || Shield) : Shield;
+  // Build unified domain list
+  const unifiedDomains = useMemo((): UnifiedDomain[] => {
+    const securityItems: UnifiedDomain[] = securityDomains.map(d => ({
+      id: d.domainId,
+      name: d.domainName,
+      shortName: d.shortName,
+      icon: d.icon,
+      type: 'security' as const,
+      frameworkCount: getFrameworksBySecurityDomain(d.domainId).length,
+      description: d.description,
+      originalDomain: d,
+    }));
 
-  const handleSelectDomain = async (domain: SecurityDomain) => {
-    if (domain.domainId !== selectedSecurityDomain) {
+    if (!showCustomDomains) return securityItems;
+
+    const customItems: UnifiedDomain[] = (customDomains || [])
+      .filter(d => d.is_enabled)
+      .map(d => ({
+        id: `custom_${d.id}`,
+        name: d.name,
+        shortName: d.short_name,
+        icon: d.icon || 'folder',
+        color: d.color || 'blue',
+        type: 'custom' as const,
+        description: d.description || undefined,
+        originalDomain: d,
+      }));
+
+    return [...securityItems, ...customItems];
+  }, [securityDomains, customDomains, showCustomDomains]);
+
+  // Find current domain
+  const currentDomain = useMemo(() => {
+    if (selectedCustomDomainId) {
+      return unifiedDomains.find(d => d.id === selectedCustomDomainId);
+    }
+    return unifiedDomains.find(d => d.id === selectedSecurityDomain) || unifiedDomains[0];
+  }, [unifiedDomains, selectedSecurityDomain, selectedCustomDomainId]);
+
+  // Get icon component for current domain
+  const getIconComponent = (domain: UnifiedDomain | undefined) => {
+    if (!domain) return Shield;
+    if (domain.type === 'security') {
+      return securityIconMap[domain.icon] || Shield;
+    }
+    return customIconMap[domain.icon] || Folder;
+  };
+
+  // Get display info for current domain
+  const getDisplayInfo = (domain: UnifiedDomain | undefined) => {
+    if (!domain) return { bgClass: '', textClass: '', borderClass: '' };
+    
+    if (domain.type === 'security') {
+      return getDomainDisplayInfo(domain.originalDomain as SecurityDomain);
+    }
+    
+    const colorInfo = customColorMap[domain.color || 'blue'] || customColorMap.blue;
+    return {
+      bgClass: colorInfo.bg,
+      textClass: colorInfo.text,
+      borderClass: colorInfo.border,
+    };
+  };
+
+  const IconComponent = getIconComponent(currentDomain);
+  const displayInfo = getDisplayInfo(currentDomain);
+
+  const handleSelectDomain = async (domain: UnifiedDomain) => {
+    const isNewSelection = domain.type === 'custom' 
+      ? domain.id !== selectedCustomDomainId
+      : domain.id !== selectedSecurityDomain || selectedCustomDomainId !== null;
+
+    if (isNewSelection) {
       setIsChanging(true);
       try {
-        await setSelectedSecurityDomain(domain.domainId);
-        toast.success(`Domínio alterado para ${domain.domainName}`, {
-          description: 'Os dados foram atualizados para refletir o novo contexto.',
-          duration: 3000,
-        });
+        if (domain.type === 'security') {
+          setSelectedCustomDomainId(null);
+          await setSelectedSecurityDomain(domain.id);
+          toast.success(t('domainSwitcher.changed', { name: domain.name }), {
+            description: t('domainSwitcher.changedDescription'),
+            duration: 3000,
+          });
+        } else {
+          setSelectedCustomDomainId(domain.id);
+          if (onCustomDomainSelect) {
+            onCustomDomainSelect(domain.originalDomain as CustomDomain);
+          }
+          toast.success(t('domainSwitcher.changedCustom', { name: domain.name }), {
+            description: t('domainSwitcher.changedCustomDescription'),
+            duration: 3000,
+          });
+        }
       } finally {
         setTimeout(() => setIsChanging(false), 500);
       }
     }
   };
 
-  // Only show loading skeleton on initial load, not when changing domains
-  if (isInitialLoading) {
+  // Only show loading skeleton on initial load
+  if (isInitialLoading || customDomainsLoading) {
     return (
       <div className={cn("h-9 w-32 bg-muted animate-pulse rounded-md", className)} />
     );
   }
+
+  const enabledCustomDomains = unifiedDomains.filter(d => d.type === 'custom');
+  const hasCustomDomains = enabledCustomDomains.length > 0;
+
+  // Render domain menu item
+  const renderDomainItem = (domain: UnifiedDomain, isSelected: boolean) => {
+    const DomainIcon = getIconComponent(domain);
+    const domainDisplayInfo = getDisplayInfo(domain);
+
+    return (
+      <DropdownMenuItem 
+        key={domain.id}
+        onClick={() => handleSelectDomain(domain)}
+        className="cursor-pointer py-2"
+      >
+        <div className={cn(
+          "flex items-start gap-3 w-full",
+          isSelected && "font-medium"
+        )}>
+          <div className={cn(
+            "p-1.5 rounded mt-0.5",
+            domainDisplayInfo.bgClass
+          )}>
+            <DomainIcon className={cn("h-4 w-4", domainDisplayInfo.textClass)} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="font-medium">{domain.name}</span>
+              {domain.type === 'custom' && (
+                <Badge variant="secondary" className="text-[10px] px-1 py-0">
+                  <Sparkles className="h-2.5 w-2.5 mr-0.5" />
+                  {t('domainSwitcher.custom')}
+                </Badge>
+              )}
+              {isSelected && <Check className="h-4 w-4 text-primary shrink-0" />}
+            </div>
+            {domain.type === 'security' && domain.frameworkCount !== undefined && (
+              <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                {domain.frameworkCount} framework{domain.frameworkCount !== 1 ? 's' : ''} {t('domainSwitcher.available')}
+              </p>
+            )}
+            {domain.description && (
+              <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                {domain.description}
+              </p>
+            )}
+          </div>
+        </div>
+      </DropdownMenuItem>
+    );
+  };
 
   if (variant === 'badge') {
     return (
@@ -110,36 +306,31 @@ export function DomainSwitcher({ className, showLabel = true, variant = 'default
             <ChevronDown className="h-2.5 w-2.5 sm:h-3 sm:w-3 opacity-60" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56 z-50">
-          <DropdownMenuLabel>Domínio de Segurança</DropdownMenuLabel>
+        <DropdownMenuContent align="end" className="w-64 z-50">
+          <DropdownMenuLabel>{t('domainSwitcher.securityDomains')}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {domains.map(domain => {
-            const DomainIcon = iconMap[domain.icon] || Shield;
-            const domainDisplayInfo = getDomainDisplayInfo(domain);
-            const isSelected = domain.domainId === selectedSecurityDomain;
-            
-            return (
-              <DropdownMenuItem 
-                key={domain.domainId}
-                onClick={() => handleSelectDomain(domain)}
-                className="cursor-pointer"
-              >
-                <div className={cn(
-                  "flex items-center gap-2 w-full",
-                  isSelected && "font-medium"
-                )}>
-                  <div className={cn(
-                    "p-1 rounded",
-                    domainDisplayInfo.bgClass
-                  )}>
-                    <DomainIcon className={cn("h-3.5 w-3.5", domainDisplayInfo.textClass)} />
-                  </div>
-                  <span className="flex-1">{domain.domainName}</span>
-                  {isSelected && <Check className="h-4 w-4 text-primary" />}
-                </div>
-              </DropdownMenuItem>
-            );
-          })}
+          <DropdownMenuGroup>
+            {unifiedDomains.filter(d => d.type === 'security').map(domain => {
+              const isSelected = !selectedCustomDomainId && domain.id === selectedSecurityDomain;
+              return renderDomainItem(domain, isSelected);
+            })}
+          </DropdownMenuGroup>
+          
+          {hasCustomDomains && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="flex items-center gap-1.5">
+                <Sparkles className="h-3 w-3" />
+                {t('domainSwitcher.customDomains')}
+              </DropdownMenuLabel>
+              <DropdownMenuGroup>
+                {enabledCustomDomains.map(domain => {
+                  const isSelected = domain.id === selectedCustomDomainId;
+                  return renderDomainItem(domain, isSelected);
+                })}
+              </DropdownMenuGroup>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -159,36 +350,31 @@ export function DomainSwitcher({ className, showLabel = true, variant = 'default
             <ChevronDown className="h-3 w-3 opacity-60" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56">
-          <DropdownMenuLabel>Domínio de Segurança</DropdownMenuLabel>
+        <DropdownMenuContent align="start" className="w-64">
+          <DropdownMenuLabel>{t('domainSwitcher.securityDomains')}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {domains.map(domain => {
-            const DomainIcon = iconMap[domain.icon] || Shield;
-            const domainDisplayInfo = getDomainDisplayInfo(domain);
-            const isSelected = domain.domainId === selectedSecurityDomain;
-            
-            return (
-              <DropdownMenuItem 
-                key={domain.domainId}
-                onClick={() => handleSelectDomain(domain)}
-                className="cursor-pointer"
-              >
-                <div className={cn(
-                  "flex items-center gap-2 w-full",
-                  isSelected && "font-medium"
-                )}>
-                  <div className={cn(
-                    "p-1 rounded",
-                    domainDisplayInfo.bgClass
-                  )}>
-                    <DomainIcon className={cn("h-3.5 w-3.5", domainDisplayInfo.textClass)} />
-                  </div>
-                  <span className="flex-1">{domain.domainName}</span>
-                  {isSelected && <Check className="h-4 w-4 text-primary" />}
-                </div>
-              </DropdownMenuItem>
-            );
-          })}
+          <DropdownMenuGroup>
+            {unifiedDomains.filter(d => d.type === 'security').map(domain => {
+              const isSelected = !selectedCustomDomainId && domain.id === selectedSecurityDomain;
+              return renderDomainItem(domain, isSelected);
+            })}
+          </DropdownMenuGroup>
+          
+          {hasCustomDomains && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="flex items-center gap-1.5">
+                <Sparkles className="h-3 w-3" />
+                {t('domainSwitcher.customDomains')}
+              </DropdownMenuLabel>
+              <DropdownMenuGroup>
+                {enabledCustomDomains.map(domain => {
+                  const isSelected = domain.id === selectedCustomDomainId;
+                  return renderDomainItem(domain, isSelected);
+                })}
+              </DropdownMenuGroup>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -213,49 +399,36 @@ export function DomainSwitcher({ className, showLabel = true, variant = 'default
             <IconComponent className={cn("h-4 w-4", displayInfo?.textClass)} />
           </div>
           {showLabel && (
-            <span className="font-medium">{currentDomain?.domainName}</span>
+            <span className="font-medium">{currentDomain?.name}</span>
           )}
           <ChevronDown className="h-4 w-4 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-72">
-        <DropdownMenuLabel>Selecionar Domínio de Segurança</DropdownMenuLabel>
+      <DropdownMenuContent align="start" className="w-80">
+        <DropdownMenuLabel>{t('domainSwitcher.selectDomain')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {domains.map(domain => {
-          const DomainIcon = iconMap[domain.icon] || Shield;
-          const domainDisplayInfo = getDomainDisplayInfo(domain);
-          const isSelected = domain.domainId === selectedSecurityDomain;
-          const frameworkCount = getFrameworksBySecurityDomain(domain.domainId).length;
-          
-          return (
-            <DropdownMenuItem 
-              key={domain.domainId}
-              onClick={() => handleSelectDomain(domain)}
-              className="cursor-pointer py-2"
-            >
-              <div className={cn(
-                "flex items-start gap-3 w-full",
-                isSelected && "font-medium"
-              )}>
-                <div className={cn(
-                  "p-1.5 rounded mt-0.5",
-                  domainDisplayInfo.bgClass
-                )}>
-                  <DomainIcon className={cn("h-4 w-4", domainDisplayInfo.textClass)} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">{domain.domainName}</span>
-                    {isSelected && <Check className="h-4 w-4 text-primary shrink-0" />}
-                  </div>
-                  <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
-                    {frameworkCount} framework{frameworkCount !== 1 ? 's' : ''} disponíve{frameworkCount !== 1 ? 'is' : 'l'}
-                  </p>
-                </div>
-              </div>
-            </DropdownMenuItem>
-          );
-        })}
+        <DropdownMenuGroup>
+          {unifiedDomains.filter(d => d.type === 'security').map(domain => {
+            const isSelected = !selectedCustomDomainId && domain.id === selectedSecurityDomain;
+            return renderDomainItem(domain, isSelected);
+          })}
+        </DropdownMenuGroup>
+        
+        {hasCustomDomains && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="flex items-center gap-1.5">
+              <Sparkles className="h-3 w-3" />
+              {t('domainSwitcher.customDomains')}
+            </DropdownMenuLabel>
+            <DropdownMenuGroup>
+              {enabledCustomDomains.map(domain => {
+                const isSelected = domain.id === selectedCustomDomainId;
+                return renderDomainItem(domain, isSelected);
+              })}
+            </DropdownMenuGroup>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -280,7 +453,7 @@ export function DomainBadge({ className }: { className?: string }) {
   if (!currentDomain) return null;
 
   const displayInfo = getDomainDisplayInfo(currentDomain);
-  const IconComponent = iconMap[currentDomain.icon] || Shield;
+  const IconComponent = securityIconMap[currentDomain.icon] || Shield;
 
   return (
     <Badge 
