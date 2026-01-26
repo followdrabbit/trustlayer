@@ -1,9 +1,11 @@
 import { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Download, LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { DisabledByAdmin } from '@/components/ui/disabled-by-admin';
+import { ContextualTooltip } from '@/components/ui/contextual-tooltip';
 
 interface DashboardHeaderProps {
   title: string;
@@ -28,6 +30,7 @@ export function DashboardHeader({
   className,
   children,
 }: DashboardHeaderProps) {
+  const { t } = useTranslation();
   const { settings } = useSystemSettings();
 
   // Check if export is enabled based on format
@@ -63,21 +66,35 @@ export function DashboardHeader({
           </div>
           {/* Actions row - stacks on mobile */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            {domainSwitcher}
+            <div className="flex items-center gap-1">
+              {domainSwitcher}
+              {domainSwitcher && (
+                <ContextualTooltip 
+                  content={t('tooltips.domainSwitcher')} 
+                  side="bottom"
+                />
+              )}
+            </div>
             {onExport && (
-              <DisabledByAdmin disabled={!exportEnabled} feature="Exportação">
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={exportEnabled ? onExport : undefined}
-                  disabled={!exportEnabled}
-                  className="h-7 rounded-full px-2 sm:px-3 text-xs gap-1 sm:gap-1.5"
-                >
-                  <Download className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                  <span className="hidden xs:inline">{exportLabel}</span>
-                  <span className="xs:hidden">Export</span>
-                </Button>
-              </DisabledByAdmin>
+              <div className="flex items-center gap-1">
+                <DisabledByAdmin disabled={!exportEnabled} feature="Exportação">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={exportEnabled ? onExport : undefined}
+                    disabled={!exportEnabled}
+                    className="h-7 rounded-full px-2 sm:px-3 text-xs gap-1 sm:gap-1.5"
+                  >
+                    <Download className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                    <span className="hidden xs:inline">{exportLabel}</span>
+                    <span className="xs:hidden">Export</span>
+                  </Button>
+                </DisabledByAdmin>
+                <ContextualTooltip 
+                  content={t('tooltips.exportReport')} 
+                  side="bottom"
+                />
+              </div>
             )}
           </div>
         </div>

@@ -1566,5 +1566,25 @@
         "description": "Você conheceu os principais recursos. Explore a plataforma e comece sua primeira avaliação de maturidade."
       }
     }
+  },
+  "tooltips": {
+    "domainSwitcher": "Alterne entre diferentes domínios de segurança para visualizar métricas específicas",
+    "exportReport": "Exporte um relatório detalhado com todas as métricas e análises atuais",
+    "frameworkFilter": "Filtre os dados exibidos selecionando frameworks específicos",
+    "kpiCoverage": "Percentual de questões respondidas do total disponível",
+    "kpiScore": "Pontuação calculada com base nas respostas e evidências fornecidas",
+    "kpiEvidence": "Nível de prontidão documental para auditorias externas",
+    "kpiGaps": "Lacunas críticas que requerem ação imediata",
+    "maturityTrend": "Evolução da maturidade ao longo do tempo. Snapshots são salvos automaticamente",
+    "roadmapPriority": "Itens priorizados por impacto e esforço para guiar suas próximas ações",
+    "statusFilters": "Filtre domínios por status: em risco, incompleto ou em conformidade",
+    "aiAssistant": "Assistente de IA para recomendações e esclarecimentos",
+    "themeToggle": "Alternar entre modo claro e escuro",
+    "languageSelector": "Alterar o idioma da interface",
+    "userMenu": "Acesso ao perfil, configurações e opção de sair",
+    "sidebarToggle": "Expandir ou recolher o menu lateral",
+    "searchInput": "Pesquisar e filtrar itens na lista",
+    "snapshotInfo": "Snapshots são salvos diariamente para histórico de evolução",
+    "historicalData": "São necessários snapshots históricos para visualizar tendências"
   }
 }

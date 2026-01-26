@@ -12,6 +12,7 @@ import { ProductTour } from '@/components/tour';
 import { TourProvider, useTour } from '@/contexts/TourContext';
 import { useOnboarding } from '@/hooks/useOnboarding';
 import { Loader2 } from 'lucide-react';
+import { ContextualTooltipWrapper } from '@/components/ui/contextual-tooltip';
 
 function LayoutContent() {
   const { t } = useTranslation();
@@ -48,11 +49,19 @@ function LayoutContent() {
         <SidebarInset className="flex flex-col flex-1 min-w-0">
           {/* Header - Mobile optimized */}
           <header className="sticky top-0 z-50 flex h-12 sm:h-14 items-center gap-2 sm:gap-4 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 px-2 sm:px-4">
-            <SidebarTrigger className="-ml-1" />
+            <ContextualTooltipWrapper content={t('tooltips.sidebarToggle')} side="right">
+              <SidebarTrigger className="-ml-1" />
+            </ContextualTooltipWrapper>
             <div className="flex-1" />
-            <LanguageSelector />
-            <ThemeToggle />
-            <UserMenu />
+            <ContextualTooltipWrapper content={t('tooltips.languageSelector')} side="bottom">
+              <LanguageSelector />
+            </ContextualTooltipWrapper>
+            <ContextualTooltipWrapper content={t('tooltips.themeToggle')} side="bottom">
+              <ThemeToggle />
+            </ContextualTooltipWrapper>
+            <ContextualTooltipWrapper content={t('tooltips.userMenu')} side="bottom">
+              <UserMenu />
+            </ContextualTooltipWrapper>
           </header>
 
           {/* Main content - Mobile optimized padding */}

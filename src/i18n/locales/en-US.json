@@ -1566,5 +1566,25 @@
         "description": "You've seen the main features. Explore the platform and start your first maturity assessment."
       }
     }
+  },
+  "tooltips": {
+    "domainSwitcher": "Switch between different security domains to view specific metrics",
+    "exportReport": "Export a detailed report with all current metrics and analyses",
+    "frameworkFilter": "Filter displayed data by selecting specific frameworks",
+    "kpiCoverage": "Percentage of answered questions from the total available",
+    "kpiScore": "Score calculated based on responses and evidence provided",
+    "kpiEvidence": "Level of documentary readiness for external audits",
+    "kpiGaps": "Critical gaps requiring immediate action",
+    "maturityTrend": "Maturity evolution over time. Snapshots are saved automatically",
+    "roadmapPriority": "Items prioritized by impact and effort to guide your next actions",
+    "statusFilters": "Filter domains by status: at-risk, incomplete, or compliant",
+    "aiAssistant": "AI assistant for recommendations and clarifications",
+    "themeToggle": "Toggle between light and dark mode",
+    "languageSelector": "Change interface language",
+    "userMenu": "Access profile, settings and logout option",
+    "sidebarToggle": "Expand or collapse the sidebar menu",
+    "searchInput": "Search and filter items in the list",
+    "snapshotInfo": "Snapshots are saved daily for evolution history",
+    "historicalData": "Historical snapshots are required to view trends"
   }
 }
