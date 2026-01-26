@@ -40,7 +40,9 @@
     "days": "days",
     "unknown": "Unknown",
     "minutes": "minutes",
-    "hours": "hours"
+    "hours": "hours",
+    "or": "or",
+    "status": "Status"
   },
   "auth": {
     "login": "Sign In",
@@ -1534,6 +1536,38 @@
         "newUsers": "New Users",
         "logins": "Logins",
         "totalUsers": "Total Users"
+      },
+      "import": {
+        "title": "Import Users",
+        "description": "Import users in bulk from a CSV or Excel file",
+        "dragDrop": "Drag and drop your file here",
+        "supportedFormats": "Supported formats: CSV, XLSX",
+        "selectFile": "Select File",
+        "downloadTemplate": "Download Template",
+        "templateInfo": "Required Columns",
+        "columnEmail": "Email (required)",
+        "columnName": "Name (optional)",
+        "columnOrg": "Organization (optional)",
+        "columnRole": "Role: admin, moderator, user (optional)",
+        "rowsFound": "rows found",
+        "errors": "Errors",
+        "warnings": "Warnings",
+        "total": "Total",
+        "valid": "Valid",
+        "invalid": "Invalid",
+        "preview": "Preview",
+        "showAll": "Show All",
+        "showInvalid": "Show Invalid Only",
+        "showingFirst": "Showing first {{count}} rows",
+        "importing": "Importing users...",
+        "pleaseWait": "Please wait while we process your data",
+        "complete": "Import Complete!",
+        "importedSuccess": "Imported",
+        "importedFailed": "Failed",
+        "viewErrors": "View Error Details",
+        "importUsers": "Import {{count}} Users",
+        "noValidRows": "No valid rows to import",
+        "duplicateEmail": "Email already exists"
       }
     }
   },
