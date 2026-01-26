@@ -21,3 +21,13 @@ export { DraggablePaletteItem, PaletteItemDragOverlay } from './DraggablePalette
 export { DraggableComponentPalette } from './DraggableComponentPalette';
 export { DroppableCanvas, DropZoneCell } from './DroppableCanvas';
 export { SnapLinesOverlay, useSnapLines, getComponentBounds, calculateSnapLines, SNAP_THRESHOLD, type SnapLineInfo, type ComponentBounds } from './SnapLines';
+export { 
+  ExportTemplateDialog, 
+  ImportTemplateDialog, 
+  exportTemplateToJson, 
+  downloadTemplateJson, 
+  validateTemplateJson,
+  type TemplateJsonFormat 
+} from './TemplateJsonExport';
+export { SaveTemplateDialog } from './SaveTemplateDialog';
+export { LoadTemplateDialog } from './LoadTemplateDialog';
