@@ -39,6 +39,8 @@ import { LivePreviewPanel } from './LivePreviewPanel';
 import { SaveTemplateDialog } from './SaveTemplateDialog';
 import { LoadTemplateDialog } from './LoadTemplateDialog';
 import { ExportTemplateDialog, ImportTemplateDialog } from './TemplateJsonExport';
+import { KeyboardShortcutsHelp } from './KeyboardShortcutsHelp';
+import { ComponentConfigPanel } from './ComponentConfigPanel';
 import { DashboardTemplate, getTemplateById } from '@/lib/dashboardTemplates';
 import {
   Dialog,
@@ -170,6 +172,8 @@ export function DashboardEditorDialog({
   const [showLoadTemplateDialog, setShowLoadTemplateDialog] = useState(false);
   const [showExportJsonDialog, setShowExportJsonDialog] = useState(false);
   const [showImportJsonDialog, setShowImportJsonDialog] = useState(false);
+  const [selectedComponentIndex, setSelectedComponentIndex] = useState<number | null>(null);
+  const [showConfigPanel, setShowConfigPanel] = useState(false);
 
   // Calculate current step index for wizard
   const currentStepIndex = useMemo(() => {
