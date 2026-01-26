@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
@@ -16,13 +16,16 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
-import { TrendingUp, TrendingDown, Users, Activity, Calendar, Clock } from 'lucide-react';
+import { TrendingUp, TrendingDown, Users, Activity, Calendar, Clock, FileDown, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { format, subDays, startOfMonth, eachDayOfInterval, eachMonthOfInterval, subMonths, isWithinInterval } from 'date-fns';
 import { ptBR, es, enUS } from 'date-fns/locale';
 import i18n from '@/i18n';
+import { generateUserAnalyticsPDF, UserAnalyticsReportData } from '@/lib/userAnalyticsPdfExport';
+import { toast } from 'sonner';
 
 interface UserData {
   id: string;
@@ -68,6 +71,8 @@ const STATUS_COLORS = {
 export function UserAnalyticsCharts({ users, className }: UserAnalyticsChartsProps) {
   const { t } = useTranslation();
   const dateLocale = getDateLocale();
+  const chartsRef = useRef<HTMLDivElement>(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Calculate growth data (last 30 days)
   const growthData = useMemo(() => {
@@ -221,6 +226,49 @@ export function UserAnalyticsCharts({ users, className }: UserAnalyticsChartsPro
     };
   }, [users]);
 
+  // Export PDF handler
+  const handleExportPdf = useCallback(async () => {
+    setIsExporting(true);
+    try {
+      const activeUsers = users.filter(u => u.is_active).length;
+      const inactiveUsers = users.length - activeUsers;
+      
+      const reportData: UserAnalyticsReportData = {
+        totalUsers: users.length,
+        activeUsers,
+        inactiveUsers,
+        activeLastWeek: activityMetrics.activeLastWeek,
+        activeLastMonth: activityMetrics.activeLastMonth,
+        neverLoggedIn: activityMetrics.neverLoggedIn,
+        newThisMonth: activityMetrics.newThisMonth,
+        growthRate: activityMetrics.growthRate,
+        roleDistribution: roleDistribution.map(r => ({
+          ...r,
+          percentage: r.percentage,
+        })),
+        statusDistribution: statusDistribution.map(s => ({
+          name: s.name,
+          value: s.value,
+          percentage: s.percentage,
+        })),
+        monthlyGrowth: monthlyGrowthData.map(m => ({
+          month: m.fullMonth || m.month,
+          newUsers: m.newUsers,
+          totalUsers: m.totalUsers,
+        })),
+        generatedAt: new Date(),
+      };
+
+      await generateUserAnalyticsPDF(reportData, chartsRef.current);
+      toast.success(t('admin.userManagement.analytics.exportSuccess'));
+    } catch (error) {
+      console.error('Error exporting PDF:', error);
+      toast.error(t('admin.userManagement.analytics.exportError'));
+    } finally {
+      setIsExporting(false);
+    }
+  }, [users, activityMetrics, roleDistribution, statusDistribution, monthlyGrowthData, t]);
+
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
@@ -239,8 +287,31 @@ export function UserAnalyticsCharts({ users, className }: UserAnalyticsChartsPro
 
   return (
     <div className={cn("space-y-6", className)}>
-      {/* Activity KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {/* Header with export button */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-semibold">{t('admin.userManagement.analytics.title')}</h3>
+          <p className="text-sm text-muted-foreground">{t('admin.userManagement.analytics.description')}</p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleExportPdf}
+          disabled={isExporting}
+        >
+          {isExporting ? (
+            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+          ) : (
+            <FileDown className="h-4 w-4 mr-2" />
+          )}
+          {t('admin.userManagement.analytics.exportPdf')}
+        </Button>
+      </div>
+
+      {/* Charts container for PDF capture */}
+      <div ref={chartsRef}>
+        {/* Activity KPIs */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -562,6 +633,7 @@ export function UserAnalyticsCharts({ users, className }: UserAnalyticsChartsPro
           </Card>
         </motion.div>
       </div>
+      </div> {/* End chartsRef */}
     </div>
   );
 }
