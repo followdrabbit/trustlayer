@@ -25,7 +25,17 @@ import {
   Mic,
   Bot,
   Server,
-  ToggleLeft
+  ToggleLeft,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  FilePlus,
+  LayoutDashboard,
+  Users,
+  Shield,
+  Gauge,
+  Layers,
+  ClipboardList
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -48,6 +58,20 @@ interface SystemSettings {
   stt_enabled: boolean;
   ai_enabled: boolean;
   siem_enabled: boolean;
+  // Export controls
+  export_xlsx_enabled: boolean;
+  export_html_enabled: boolean;
+  export_pdf_enabled: boolean;
+  // Dashboard access
+  dashboard_executive_enabled: boolean;
+  dashboard_grc_enabled: boolean;
+  dashboard_specialist_enabled: boolean;
+  // Framework controls
+  custom_frameworks_enabled: boolean;
+  framework_limit: number;
+  // Assessment controls
+  custom_questions_enabled: boolean;
+  max_assessments_per_user: number;
 }
 
 const defaultSettings: SystemSettings = {
@@ -68,6 +92,20 @@ const defaultSettings: SystemSettings = {
   stt_enabled: true,
   ai_enabled: true,
   siem_enabled: true,
+  // Export controls
+  export_xlsx_enabled: true,
+  export_html_enabled: true,
+  export_pdf_enabled: true,
+  // Dashboard access
+  dashboard_executive_enabled: true,
+  dashboard_grc_enabled: true,
+  dashboard_specialist_enabled: true,
+  // Framework controls
+  custom_frameworks_enabled: true,
+  framework_limit: 0,
+  // Assessment controls
+  custom_questions_enabled: true,
+  max_assessments_per_user: 0,
 };
 
 export function AdminSystemPanel() {
@@ -367,6 +405,216 @@ export function AdminSystemPanel() {
               checked={settings.siem_enabled}
               onCheckedChange={(checked) => updateSetting('siem_enabled', checked)}
             />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Export Controls */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Download className="h-5 w-5" />
+            Controles de Exportação
+          </CardTitle>
+          <CardDescription>
+            Configure quais formatos de exportação estão disponíveis para os usuários
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <FileSpreadsheet className="h-4 w-4" />
+                Exportação XLSX
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Permitir exportação de dados em formato Excel
+              </p>
+            </div>
+            <Switch
+              checked={settings.export_xlsx_enabled}
+              onCheckedChange={(checked) => updateSetting('export_xlsx_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                Exportação HTML
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Permitir exportação de relatórios em formato HTML
+              </p>
+            </div>
+            <Switch
+              checked={settings.export_html_enabled}
+              onCheckedChange={(checked) => updateSetting('export_html_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <FilePlus className="h-4 w-4" />
+                Exportação PDF
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Permitir exportação de relatórios em formato PDF
+              </p>
+            </div>
+            <Switch
+              checked={settings.export_pdf_enabled}
+              onCheckedChange={(checked) => updateSetting('export_pdf_enabled', checked)}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Dashboard Access */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <LayoutDashboard className="h-5 w-5" />
+            Acesso aos Dashboards
+          </CardTitle>
+          <CardDescription>
+            Controle quais dashboards estão disponíveis para os usuários
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Users className="h-4 w-4" />
+                Dashboard Executivo
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Visão consolidada para executivos e diretores
+              </p>
+            </div>
+            <Switch
+              checked={settings.dashboard_executive_enabled}
+              onCheckedChange={(checked) => updateSetting('dashboard_executive_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Shield className="h-4 w-4" />
+                Dashboard GRC
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Visão detalhada para equipe de GRC
+              </p>
+            </div>
+            <Switch
+              checked={settings.dashboard_grc_enabled}
+              onCheckedChange={(checked) => updateSetting('dashboard_grc_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Gauge className="h-4 w-4" />
+                Dashboard Especialista
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Visão técnica para especialistas em segurança
+              </p>
+            </div>
+            <Switch
+              checked={settings.dashboard_specialist_enabled}
+              onCheckedChange={(checked) => updateSetting('dashboard_specialist_enabled', checked)}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Framework & Assessment Controls */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Layers className="h-5 w-5" />
+            Controles de Frameworks e Avaliações
+          </CardTitle>
+          <CardDescription>
+            Configure limites e permissões para frameworks e avaliações
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Layers className="h-4 w-4" />
+                Frameworks Personalizados
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Permitir que usuários criem frameworks personalizados
+              </p>
+            </div>
+            <Switch
+              checked={settings.custom_frameworks_enabled}
+              onCheckedChange={(checked) => updateSetting('custom_frameworks_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <ClipboardList className="h-4 w-4" />
+                Perguntas Personalizadas
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Permitir que usuários criem perguntas personalizadas
+              </p>
+            </div>
+            <Switch
+              checked={settings.custom_questions_enabled}
+              onCheckedChange={(checked) => updateSetting('custom_questions_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="framework_limit">Limite de Frameworks por Usuário</Label>
+              <Input
+                id="framework_limit"
+                type="number"
+                min={0}
+                value={settings.framework_limit}
+                onChange={(e) => updateSetting('framework_limit', parseInt(e.target.value) || 0)}
+                placeholder="0 = ilimitado"
+              />
+              <p className="text-xs text-muted-foreground">0 = sem limite</p>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="max_assessments">Máximo de Avaliações por Usuário</Label>
+              <Input
+                id="max_assessments"
+                type="number"
+                min={0}
+                value={settings.max_assessments_per_user}
+                onChange={(e) => updateSetting('max_assessments_per_user', parseInt(e.target.value) || 0)}
+                placeholder="0 = ilimitado"
+              />
+              <p className="text-xs text-muted-foreground">0 = sem limite</p>
+            </div>
           </div>
         </CardContent>
       </Card>
