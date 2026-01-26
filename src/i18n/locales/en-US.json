@@ -1617,6 +1617,38 @@
         "success": "User updated successfully!",
         "error": "Error updating user",
         "editButton": "Edit"
+      },
+      "timeline": {
+        "title": "Action History",
+        "noEvents": "No action history found",
+        "unknownUser": "Unknown user",
+        "performedBy": "by {{name}}",
+        "showDetails": "Show details",
+        "hideDetails": "Hide details",
+        "errorLoading": "Error loading history",
+        "actions": {
+          "create_user": "User created",
+          "update_user": "Profile updated",
+          "role_change": "Role changed",
+          "activate": "Account activated",
+          "deactivate": "Account deactivated",
+          "import_users": "Imported via spreadsheet",
+          "profile_update": "Profile data changed",
+          "access_profile_change": "Access profile changed",
+          "status_change": "Status changed",
+          "assign_profile": "Access profile assigned",
+          "remove_profile": "Access profile removed"
+        },
+        "fields": {
+          "email": "Email",
+          "display_name": "Name",
+          "organization": "Organization",
+          "role": "Role",
+          "is_active": "Status",
+          "access_profile_ids": "Access profiles",
+          "true": "Active",
+          "false": "Inactive"
+        }
       }
     }
   },
