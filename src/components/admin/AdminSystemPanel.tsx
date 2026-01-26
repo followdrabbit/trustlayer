@@ -125,15 +125,45 @@ const defaultSettings: SystemSettings = {
   domain_devsecops_enabled: true,
 };
 
+// Validation constants
+const APP_NAME_MIN_LENGTH = 3;
+const APP_NAME_MAX_LENGTH = 50;
+
 export function AdminSystemPanel() {
   const [settings, setSettings] = useState<SystemSettings>(defaultSettings);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     loadSettings();
   }, []);
+
+  // Validation function for app name
+  const validateAppName = (name: string): string | null => {
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      return 'O nome da aplicação é obrigatório';
+    }
+    if (trimmedName.length < APP_NAME_MIN_LENGTH) {
+      return `O nome deve ter pelo menos ${APP_NAME_MIN_LENGTH} caracteres`;
+    }
+    if (trimmedName.length > APP_NAME_MAX_LENGTH) {
+      return `O nome deve ter no máximo ${APP_NAME_MAX_LENGTH} caracteres`;
+    }
+    return null;
+  };
+
+  // Check if form has validation errors
+  const hasValidationErrors = (): boolean => {
+    const appNameError = validateAppName(settings.app_name);
+    if (appNameError) {
+      setValidationErrors(prev => ({ ...prev, app_name: appNameError }));
+      return true;
+    }
+    return false;
+  };
 
   const loadSettings = async () => {
     try {
@@ -162,10 +192,22 @@ export function AdminSystemPanel() {
   };
 
   const handleSave = async () => {
+    // Validate before saving
+    if (hasValidationErrors()) {
+      toast.error('Corrija os erros antes de salvar');
+      return;
+    }
+
     setSaving(true);
     try {
+      // Trim app_name before saving
+      const settingsToSave = {
+        ...settings,
+        app_name: settings.app_name.trim(),
+      };
+
       // Upsert each setting
-      const upsertPromises = Object.entries(settings).map(([key, value]) =>
+      const upsertPromises = Object.entries(settingsToSave).map(([key, value]) =>
         supabase
           .from('system_settings')
           .upsert({
@@ -176,6 +218,7 @@ export function AdminSystemPanel() {
       );
 
       await Promise.all(upsertPromises);
+      setSettings(settingsToSave);
       toast.success('Configurações salvas com sucesso');
     } catch (error) {
       console.error('Error saving settings:', error);
@@ -194,6 +237,12 @@ export function AdminSystemPanel() {
 
   const updateSetting = <K extends keyof SystemSettings>(key: K, value: SystemSettings[K]) => {
     setSettings(prev => ({ ...prev, [key]: value }));
+    
+    // Clear validation error when user starts typing
+    if (key === 'app_name' && validationErrors.app_name) {
+      const error = validateAppName(value as string);
+      setValidationErrors(prev => ({ ...prev, app_name: error || '' }));
+    }
   };
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -297,13 +346,29 @@ export function AdminSystemPanel() {
               <div className="lg:col-span-2 space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="app_name">Nome da Aplicação</Label>
+                    <Label htmlFor="app_name">
+                      Nome da Aplicação <span className="text-destructive">*</span>
+                    </Label>
                     <Input
                       id="app_name"
                       value={settings.app_name}
                       onChange={(e) => updateSetting('app_name', e.target.value)}
                       placeholder="Nome do sistema"
+                      maxLength={APP_NAME_MAX_LENGTH}
+                      className={validationErrors.app_name ? 'border-destructive focus-visible:ring-destructive' : ''}
                     />
+                    <div className="flex items-center justify-between">
+                      {validationErrors.app_name ? (
+                        <p className="text-xs text-destructive">{validationErrors.app_name}</p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          Mínimo {APP_NAME_MIN_LENGTH} caracteres
+                        </p>
+                      )}
+                      <span className="text-xs text-muted-foreground">
+                        {settings.app_name.length}/{APP_NAME_MAX_LENGTH}
+                      </span>
+                    </div>
                   </div>
                   
                   <div className="space-y-2">
