@@ -52,6 +52,7 @@ import {
   Undo2,
   Redo2,
   ZoomIn,
+  Copy,
   ZoomOut,
   Maximize2,
 } from 'lucide-react';
@@ -497,11 +498,53 @@ export function CanvasEditor({
     }
   }, []);
 
-  // Handle keyboard shortcuts for zoom and delete
+  // Duplicate selected components
+  const duplicateSelectedComponents = useCallback(() => {
+    if (selectedIndices.length === 0) return;
+
+    const sortedIndices = [...selectedIndices].sort((a, b) => a - b);
+    const duplicatedComponents: DashboardComponent[] = [];
+
+    sortedIndices.forEach((idx) => {
+      const original = components[idx];
+      if (original) {
+        duplicatedComponents.push({
+          ...original,
+          id: `${original.componentType}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+          title: original.title ? `${original.title} (cópia)` : undefined,
+        });
+      }
+    });
+
+    if (duplicatedComponents.length > 0) {
+      const newComponents = [...components, ...duplicatedComponents];
+      onComponentsChange(newComponents);
+      
+      // Select the newly duplicated components
+      const newIndices = duplicatedComponents.map((_, i) => components.length + i);
+      setSelectedIndices(newIndices);
+      
+      toast.success(
+        duplicatedComponents.length > 1
+          ? `${duplicatedComponents.length} componentes duplicados`
+          : 'Componente duplicado',
+        { description: 'Pressione Ctrl+D para duplicar novamente' }
+      );
+    }
+  }, [components, selectedIndices, onComponentsChange]);
+
+  // Handle keyboard shortcuts for zoom, delete, and duplicate
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+
+      // Duplicate selected components (Ctrl+D)
+      if ((event.ctrlKey || event.metaKey) && event.key === 'd') {
+        event.preventDefault();
+        duplicateSelectedComponents();
+        return;
+      }
 
       // Delete selected components
       if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIndices.length > 0) {
@@ -555,7 +598,7 @@ export function CanvasEditor({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIndices, onRemoveComponent, zoomIn, zoomOut, resetZoom, components.length]);
+  }, [selectedIndices, onRemoveComponent, zoomIn, zoomOut, resetZoom, components.length, duplicateSelectedComponents]);
 
   // Handle mouse wheel zoom (Ctrl + Scroll)
   useEffect(() => {
@@ -1029,6 +1072,15 @@ export function CanvasEditor({
                       <Button
                         variant="outline"
                         size="sm"
+                        className="h-7 text-xs gap-1"
+                        onClick={duplicateSelectedComponents}
+                      >
+                        <Copy className="h-3 w-3" />
+                        Duplicar ({selectedIndices.length})
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         className="h-7 text-xs gap-1 text-destructive hover:text-destructive"
                         onClick={() => {
                           const sortedIndices = [...selectedIndices].sort((a, b) => b - a);
@@ -1060,6 +1112,7 @@ export function CanvasEditor({
             <p className="text-[10px] text-muted-foreground">
               💡 <kbd className="px-1 py-0.5 rounded bg-muted text-[9px]">Shift+Click</kbd> Multi-seleção • 
               <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+A</kbd> Selecionar todos • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+D</kbd> Duplicar • 
               <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Del</kbd> Remover • 
               <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+Scroll</kbd> Zoom
             </p>
