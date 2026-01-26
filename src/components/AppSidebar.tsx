@@ -74,6 +74,22 @@ export function AppSidebar() {
   const isCollapsed = state === 'collapsed';
   const { settings } = useSystemSettings();
 
+  // Count disabled features for admin indicator
+  const disabledFeaturesCount = [
+    !settings.ai_enabled,
+    !settings.siem_enabled,
+    !settings.voice_enabled,
+    !settings.stt_enabled,
+    !settings.export_xlsx_enabled,
+    !settings.export_html_enabled,
+    !settings.export_pdf_enabled,
+    !settings.dashboard_executive_enabled,
+    !settings.dashboard_grc_enabled,
+    !settings.dashboard_specialist_enabled,
+    !settings.custom_frameworks_enabled,
+    !settings.custom_questions_enabled,
+  ].filter(Boolean).length;
+
   // Close mobile sidebar after navigation
   const handleNavigate = (path: string) => {
     navigate(path);
@@ -393,11 +409,18 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     onClick={() => handleNavigate('/admin')}
                     isActive={isActive('/admin')}
-                    tooltip="Administração"
+                    tooltip={`Administração${disabledFeaturesCount > 0 ? ` (${disabledFeaturesCount} recursos desabilitados)` : ''}`}
                     className="text-destructive hover:text-destructive"
                   >
                     <ShieldAlert className="h-4 w-4" />
-                    <span>Administração</span>
+                    <span className="flex items-center gap-2">
+                      Administração
+                      {disabledFeaturesCount > 0 && (
+                        <span className="inline-flex items-center justify-center rounded-full text-[10px] font-medium min-w-[18px] h-[18px] px-1 bg-muted text-muted-foreground border border-border">
+                          {disabledFeaturesCount}
+                        </span>
+                      )}
+                    </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
