@@ -34,6 +34,7 @@ import {
   AdminUsers,
   AdminAudit,
   AdminSystem,
+  AdminDashboards,
 } from "./pages/admin";
 
 const queryClient = new QueryClient();
@@ -89,6 +90,7 @@ function AppContent() {
           }>
             <Route index element={<Navigate to="/admin/usage" replace />} />
             <Route path="usage" element={<AdminUsage />} />
+            <Route path="dashboards" element={<AdminDashboards />} />
             <Route path="content" element={<AdminContent />} />
             <Route path="ai" element={<AdminAI />} />
             <Route path="siem" element={<AdminSIEM />} />

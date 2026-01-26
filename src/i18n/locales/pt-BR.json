@@ -1418,6 +1418,8 @@
     "availableFrameworks": "Frameworks disponíveis",
     "questions": "Questões",
     "totalQuestions": "Total de questões",
+    "dashboards": "Dashboards",
+    "dashboardsDesc": "Crie e configure dashboards personalizados para diferentes personas",
     "branding": {
       "title": "Identidade Visual",
       "appName": "Nome da Aplicação",

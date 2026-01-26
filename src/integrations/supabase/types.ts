@@ -326,6 +326,57 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_dashboards: {
+        Row: {
+          color: string
+          created_at: string
+          created_by: string | null
+          dashboard_key: string
+          description: string | null
+          display_order: number
+          filters_config: Json
+          icon: string
+          id: string
+          is_enabled: boolean
+          is_system: boolean
+          layout_config: Json
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          created_by?: string | null
+          dashboard_key: string
+          description?: string | null
+          display_order?: number
+          filters_config?: Json
+          icon?: string
+          id?: string
+          is_enabled?: boolean
+          is_system?: boolean
+          layout_config?: Json
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          created_by?: string | null
+          dashboard_key?: string
+          description?: string | null
+          display_order?: number
+          filters_config?: Json
+          icon?: string
+          id?: string
+          is_enabled?: boolean
+          is_system?: boolean
+          layout_config?: Json
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       custom_frameworks: {
         Row: {
           assessment_scope: string | null
@@ -430,6 +481,104 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      dashboard_access_profiles: {
+        Row: {
+          can_export: boolean
+          can_view: boolean
+          created_at: string
+          dashboard_id: string
+          id: string
+          profile_id: string
+        }
+        Insert: {
+          can_export?: boolean
+          can_view?: boolean
+          created_at?: string
+          dashboard_id: string
+          id?: string
+          profile_id: string
+        }
+        Update: {
+          can_export?: boolean
+          can_view?: boolean
+          created_at?: string
+          dashboard_id?: string
+          id?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dashboard_access_profiles_dashboard_id_fkey"
+            columns: ["dashboard_id"]
+            isOneToOne: false
+            referencedRelation: "custom_dashboards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dashboard_access_profiles_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "access_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dashboard_components: {
+        Row: {
+          component_type: Database["public"]["Enums"]["dashboard_component_type"]
+          config: Json
+          created_at: string
+          dashboard_id: string
+          height: number
+          id: string
+          is_visible: boolean
+          position_col: number
+          position_row: number
+          title: string | null
+          title_i18n_key: string | null
+          updated_at: string
+          width: number
+        }
+        Insert: {
+          component_type: Database["public"]["Enums"]["dashboard_component_type"]
+          config?: Json
+          created_at?: string
+          dashboard_id: string
+          height?: number
+          id?: string
+          is_visible?: boolean
+          position_col?: number
+          position_row?: number
+          title?: string | null
+          title_i18n_key?: string | null
+          updated_at?: string
+          width?: number
+        }
+        Update: {
+          component_type?: Database["public"]["Enums"]["dashboard_component_type"]
+          config?: Json
+          created_at?: string
+          dashboard_id?: string
+          height?: number
+          id?: string
+          is_visible?: boolean
+          position_col?: number
+          position_row?: number
+          title?: string | null
+          title_i18n_key?: string | null
+          updated_at?: string
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dashboard_components_dashboard_id_fkey"
+            columns: ["dashboard_id"]
+            isOneToOne: false
+            referencedRelation: "custom_dashboards"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       default_frameworks: {
         Row: {
@@ -1307,6 +1456,20 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
+      dashboard_component_type:
+        | "kpi_card"
+        | "chart_bar"
+        | "chart_line"
+        | "chart_pie"
+        | "chart_radar"
+        | "chart_area"
+        | "gaps_list"
+        | "roadmap_grid"
+        | "framework_selector"
+        | "domain_switcher"
+        | "period_comparison"
+        | "maturity_trend"
+        | "domain_indicators"
       profile_type: "system" | "custom"
     }
     CompositeTypes: {
@@ -1436,6 +1599,21 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
+      dashboard_component_type: [
+        "kpi_card",
+        "chart_bar",
+        "chart_line",
+        "chart_pie",
+        "chart_radar",
+        "chart_area",
+        "gaps_list",
+        "roadmap_grid",
+        "framework_selector",
+        "domain_switcher",
+        "period_comparison",
+        "maturity_trend",
+        "domain_indicators",
+      ],
       profile_type: ["system", "custom"],
     },
   },
