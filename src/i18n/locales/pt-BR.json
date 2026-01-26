@@ -1725,7 +1725,26 @@
       "exporting": "Exportando...",
       "success": "{{count}} registros de auditoria exportados com sucesso",
       "error": "Erro ao exportar registros de auditoria",
-      "noData": "Nenhum registro de auditoria encontrado",
+      "noData": "Nenhum registro de auditoria encontrado para os filtros selecionados",
+      "showFilters": "Filtros de Exportação",
+      "hideFilters": "Ocultar Filtros",
+      "clearFilters": "Limpar Filtros",
+      "filters": {
+        "dateFrom": "Data Inicial",
+        "dateTo": "Data Final",
+        "actionType": "Tipo de Ação",
+        "allActions": "Todas as Ações",
+        "selectDate": "Selecionar data",
+        "activateUsers": "Ativar Usuários",
+        "deactivateUsers": "Desativar Usuários",
+        "changeRole": "Alterar Papel",
+        "assignProfile": "Atribuir Perfil",
+        "removeProfile": "Remover Perfil",
+        "createUser": "Criar Usuário",
+        "updateUser": "Atualizar Usuário",
+        "passwordReset": "Redefinir Senha",
+        "importUsers": "Importar Usuários"
+      },
       "sheets": {
         "summary": "Resumo de Auditoria",
         "details": "Detalhes por Usuário",
@@ -1755,7 +1774,8 @@
         "totalUsersAffected": "Total de Usuários Afetados",
         "periodFrom": "Período De",
         "periodTo": "Período Até",
-        "uniqueAdmins": "Administradores Únicos"
+        "uniqueAdmins": "Administradores Únicos",
+        "filtersApplied": "Filtros Aplicados"
       }
     }
   },
