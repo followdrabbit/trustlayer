@@ -7,6 +7,40 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.3.0] - 2025-01-26
+
+### Adicionado
+
+#### 🎨 Sistema de Branding Customizável
+- **Personalização Global**: Administradores podem customizar nome e logo da aplicação
+- **Upload de Logo**: Suporte a formatos PNG, JPG, GIF, SVG e WebP (máx. 2MB)
+- **Validação em Tempo Real**: 
+  - Nome: 2-50 caracteres com contador visual
+  - Logo: Verificação de tipo e tamanho de arquivo
+- **Preview ao Vivo**: Visualização instantânea das alterações antes de salvar
+- **Armazenamento Seguro**: Bucket dedicado 'branding' no Supabase com políticas RLS
+- **Componente AppBranding**: Componente reutilizável para exibir branding em toda a aplicação
+- **Hook useBranding**: Acesso fácil aos valores de branding em qualquer componente
+
+#### 🌐 Internacionalização do Branding
+- 15+ novas chaves i18n para mensagens de branding
+- Suporte completo em PT-BR, EN-US e ES-ES
+- Mensagens de validação, hints e feedback traduzidos
+
+#### ✅ Testes Unitários
+- 45+ testes para AdminSystemPanel
+- Cobertura de validações de nome e logo
+- Verificação de chaves i18n
+- Testes de lógica de preview e contador de caracteres
+
+### Modificado
+
+- Sidebar agora usa AppBranding para exibir logo/nome dinâmico
+- Login e Home pages utilizam branding customizável
+- Sistema de configurações centralizado via useSystemSettings
+
+---
+
 ## [1.2.0] - 2025-01-17
 
 ### Adicionado
