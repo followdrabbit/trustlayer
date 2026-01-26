@@ -1497,6 +1497,8 @@
     "next": "Next",
     "start": "Get Started",
     "saving": "Saving...",
+    "skipButton": "Configure later",
+    "skipped": "You can configure your profile later in Settings.",
     "completed": "Setup completed successfully!",
     "error": "Error saving settings",
     "welcome": {

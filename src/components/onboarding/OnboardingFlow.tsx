@@ -11,7 +11,8 @@ import {
   ArrowLeft,
   Sparkles,
   Building2,
-  Globe
+  Globe,
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -117,6 +118,28 @@ export function OnboardingFlow({ onComplete, initialStep = 0 }: OnboardingFlowPr
       toast.error(t('onboarding.error', 'Erro ao salvar configurações'));
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSkip = async () => {
+    if (!user?.id) return;
+    
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          onboarding_completed: true,
+          onboarding_step: TOTAL_STEPS,
+          onboarding_completed_at: new Date().toISOString(),
+        })
+        .eq('user_id', user.id);
+      
+      if (error) throw error;
+      
+      toast.info(t('onboarding.skipped', 'Você pode configurar seu perfil mais tarde em Configurações.'));
+      onComplete();
+    } catch (error) {
+      console.error('Error skipping onboarding:', error);
     }
   };
 
@@ -274,8 +297,19 @@ export function OnboardingFlow({ onComplete, initialStep = 0 }: OnboardingFlowPr
 
   return (
     <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center p-4">
-      <Card className="w-full max-w-lg shadow-xl border-border/50">
-        <CardHeader className="space-y-4">
+      <Card className="w-full max-w-lg shadow-xl border-border/50 relative">
+        {/* Skip button */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleSkip}
+          className="absolute top-3 right-3 text-muted-foreground hover:text-foreground gap-1.5 h-8 px-2"
+        >
+          {t('onboarding.skipButton', 'Configurar depois')}
+          <X className="h-4 w-4" />
+        </Button>
+
+        <CardHeader className="space-y-4 pr-32">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">

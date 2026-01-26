@@ -1497,6 +1497,8 @@
     "next": "Próximo",
     "start": "Começar",
     "saving": "Salvando...",
+    "skipButton": "Configurar depois",
+    "skipped": "Você pode configurar seu perfil mais tarde em Configurações.",
     "completed": "Configuração concluída com sucesso!",
     "error": "Erro ao salvar configurações",
     "welcome": {
