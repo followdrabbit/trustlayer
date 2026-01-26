@@ -1323,6 +1323,60 @@ export type Database = {
           },
         ]
       }
+      user_dashboard_templates: {
+        Row: {
+          category: string | null
+          color: string | null
+          components: Json
+          created_at: string
+          description: string | null
+          filters_config: Json
+          icon: string | null
+          id: string
+          is_public: boolean | null
+          layout_config: Json
+          name: string
+          thumbnail_preview: Json | null
+          updated_at: string
+          usage_count: number | null
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          color?: string | null
+          components?: Json
+          created_at?: string
+          description?: string | null
+          filters_config?: Json
+          icon?: string | null
+          id?: string
+          is_public?: boolean | null
+          layout_config?: Json
+          name: string
+          thumbnail_preview?: Json | null
+          updated_at?: string
+          usage_count?: number | null
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          color?: string | null
+          components?: Json
+          created_at?: string
+          description?: string | null
+          filters_config?: Json
+          icon?: string | null
+          id?: string
+          is_public?: boolean | null
+          layout_config?: Json
+          name?: string
+          thumbnail_preview?: Json | null
+          updated_at?: string
+          usage_count?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string | null
