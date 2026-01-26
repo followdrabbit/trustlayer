@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Save,
   History,
+  Key,
 } from 'lucide-react';
 import {
   Dialog,
@@ -48,6 +49,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { UserActionTimeline } from './UserActionTimeline';
+import { ResetPasswordDialog } from './ResetPasswordDialog';
 
 interface AccessProfile {
   id: string;
@@ -99,7 +101,7 @@ export function EditUserDialog({
 }: EditUserDialogProps) {
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
-
+  const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const form = useForm<EditUserFormData>({
     resolver: zodResolver(editUserSchema),
     defaultValues: {
@@ -347,6 +349,26 @@ export function EditUserDialog({
                     )}
                   />
 
+                  {/* Reset Password Button */}
+                  <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-medium flex items-center gap-2">
+                        <Key className="h-4 w-4" />
+                        {t('admin.users.resetPassword')}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {t('admin.users.resetPasswordDesc')}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setResetPasswordOpen(true)}
+                    >
+                      {t('admin.users.resetPassword')}
+                    </Button>
+                  </div>
+
                   {/* Access Profiles */}
                   {accessProfiles.length > 0 && (
                     <FormField
@@ -453,6 +475,14 @@ export function EditUserDialog({
           </TabsContent>
         </Tabs>
       </DialogContent>
+
+      <ResetPasswordDialog
+        open={resetPasswordOpen}
+        onOpenChange={setResetPasswordOpen}
+        userId={user.id}
+        userEmail={user.email}
+        userName={user.display_name || ''}
+      />
     </Dialog>
   );
 }
