@@ -21,6 +21,7 @@ import {
   Settings2,
   ChevronRight,
   Loader2,
+  LayoutDashboard,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -68,6 +69,7 @@ function getSkeletonVariant(pathname: string): AdminSkeletonVariant {
   if (pathname.includes('/admin/users')) return 'users';
   if (pathname.includes('/admin/audit')) return 'audit';
   if (pathname.includes('/admin/system')) return 'system';
+  if (pathname.includes('/admin/dashboards')) return 'content';
   return 'usage';
 }
 
@@ -103,6 +105,13 @@ export default function Admin() {
       label: t('admin.usage', 'Uso'),
       description: t('admin.usageDesc', 'Estatísticas de uso, métricas de engajamento e análise de tendências'),
       icon: BarChart3,
+      color: 'text-primary bg-primary/10',
+    },
+    {
+      path: '/admin/dashboards',
+      label: t('admin.dashboards', 'Dashboards'),
+      description: t('admin.dashboardsDesc', 'Crie e configure dashboards personalizados para diferentes personas'),
+      icon: LayoutDashboard,
       color: 'text-primary bg-primary/10',
     },
     {
