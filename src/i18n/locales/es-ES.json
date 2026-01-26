@@ -1516,6 +1516,24 @@
         "goToPage": "Ir a página",
         "selectAll": "Seleccionar los {{count}} usuarios",
         "selectPage": "Seleccionar esta página"
+      },
+      "analytics": {
+        "title": "Análisis de Usuarios",
+        "description": "Métricas de actividad y crecimiento de usuarios",
+        "showCharts": "Mostrar Gráficos",
+        "hideCharts": "Ocultar Gráficos",
+        "activeWeek": "Activos (7 días)",
+        "activeMonth": "Activos (30 días)",
+        "newThisMonth": "Nuevos Este Mes",
+        "neverLogged": "Nunca Iniciaron Sesión",
+        "vsLastMonth": "vs mes anterior",
+        "dailyActivity": "Actividad Diaria (Últimos 30 Días)",
+        "monthlyGrowth": "Crecimiento Mensual de Usuarios",
+        "roleDistribution": "Distribución por Rol",
+        "statusDistribution": "Distribución por Estado",
+        "newUsers": "Nuevos Usuarios",
+        "logins": "Inicios de Sesión",
+        "totalUsers": "Total de Usuarios"
       }
     }
   },
