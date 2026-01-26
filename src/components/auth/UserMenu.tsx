@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
+import { useTour } from '@/contexts/TourContext';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -12,11 +13,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { LogOut, User, Loader2 } from 'lucide-react';
+import { LogOut, User, Loader2, HelpCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 export function UserMenu() {
   const { user, signOut, isAuthenticated } = useAuth();
+  const { startTour } = useTour();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
@@ -40,6 +42,10 @@ export function UserMenu() {
       toast.success(t('auth.logoutSuccess'));
       navigate('/login');
     }
+  };
+
+  const handleStartTour = () => {
+    startTour();
   };
 
   const getInitials = (email: string) => {
@@ -73,6 +79,13 @@ export function UserMenu() {
         >
           <User className="mr-2 h-4 w-4" />
           <span>{t('navigation.profile')}</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem 
+          className="cursor-pointer" 
+          onClick={handleStartTour}
+        >
+          <HelpCircle className="mr-2 h-4 w-4" />
+          <span>{t('tour.restartTour', 'Reiniciar Tour')}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem 

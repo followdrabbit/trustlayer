@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
@@ -9,22 +9,24 @@ import { LanguageSelector } from '@/components/LanguageSelector';
 import { AIAssistantPanel } from '@/components/ai-assistant';
 import { OnboardingFlow } from '@/components/onboarding';
 import { ProductTour } from '@/components/tour';
+import { TourProvider, useTour } from '@/contexts/TourContext';
 import { useOnboarding } from '@/hooks/useOnboarding';
 import { Loader2 } from 'lucide-react';
 
-export default function Layout() {
+function LayoutContent() {
   const { t } = useTranslation();
   const { isLoading, showOnboarding, onboardingStep, completeOnboarding } = useOnboarding();
-  const [showTour, setShowTour] = useState(false);
+  const { showTour, startTour, completeTour } = useTour();
+  const [showOnboardingTour, setShowOnboardingTour] = useState(false);
 
   const handleOnboardingComplete = () => {
     completeOnboarding();
     // Start tour after onboarding
-    setShowTour(true);
+    setShowOnboardingTour(true);
   };
 
-  const handleTourComplete = () => {
-    setShowTour(false);
+  const handleOnboardingTourComplete = () => {
+    setShowOnboardingTour(false);
   };
 
   // Show loading while checking onboarding status
@@ -78,10 +80,23 @@ export default function Layout() {
         />
       )}
 
-      {/* Product Tour */}
+      {/* Product Tour - After onboarding */}
+      {showOnboardingTour && (
+        <ProductTour onComplete={handleOnboardingTourComplete} />
+      )}
+
+      {/* Product Tour - Manual restart from menu */}
       {showTour && (
-        <ProductTour onComplete={handleTourComplete} />
+        <ProductTour onComplete={completeTour} />
       )}
     </SidebarProvider>
+  );
+}
+
+export default function Layout() {
+  return (
+    <TourProvider>
+      <LayoutContent />
+    </TourProvider>
   );
 }
