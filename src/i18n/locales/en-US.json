@@ -1604,6 +1604,19 @@
         "passwordWarning": "Write down this password! It will not be shown again. The user should change it on first login.",
         "passwordCopied": "Password copied to clipboard",
         "createAnother": "Create Another User"
+      },
+      "edit": {
+        "title": "Edit User",
+        "description": "Editing {{email}}",
+        "emailReadOnly": "Email cannot be changed",
+        "accountStatus": "Account Status",
+        "accountActive": "Account is active and operational",
+        "accountInactive": "Account is deactivated",
+        "saveChanges": "Save Changes",
+        "saving": "Saving...",
+        "success": "User updated successfully!",
+        "error": "Error updating user",
+        "editButton": "Edit"
       }
     }
   },
