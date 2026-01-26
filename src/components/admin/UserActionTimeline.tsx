@@ -53,6 +53,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import i18n from '@/i18n';
 import { generateTimelinePDF } from '@/lib/userTimelinePdfExport';
+import { TimelineTrendCharts } from './TimelineTrendCharts';
 
 interface TimelineEvent {
   id: string;
@@ -625,6 +626,11 @@ export function UserActionTimeline({
       </CardHeader>
 
       <CardContent>
+        {/* Trend Charts */}
+        {events.length > 2 && (
+          <TimelineTrendCharts events={filteredEvents} />
+        )}
+
         {/* Results summary */}
         {events.length > 0 && (
           <div className="text-xs text-muted-foreground mb-3">

@@ -1705,6 +1705,15 @@
           "eventsList": "Events List",
           "noEvents": "No events recorded for this period",
           "complianceNote": "Document generated for audit and compliance purposes"
+        },
+        "charts": {
+          "title": "Activity Trends",
+          "weekly": "Weekly",
+          "monthly": "Monthly",
+          "byType": "By Type",
+          "events": "events",
+          "noData": "Insufficient data to display chart",
+          "more": "other types"
         }
       }
     }
