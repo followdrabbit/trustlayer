@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Wrench, Download } from 'lucide-react';
+import { Wrench, Download, Lock } from 'lucide-react';
 import { DomainSwitcher } from '@/components/DomainSwitcher';
 import { PageBreadcrumb } from '@/components/PageBreadcrumb';
 import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
+import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { domains, maturityLevels } from '@/lib/dataset';
 import { frameworkCategoryLabels, frameworkCategoryColors, FrameworkCategoryId } from '@/lib/frameworkCategories';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from 'recharts';
@@ -43,6 +44,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
+import { Card, CardContent } from '@/components/ui/card';
 import { Framework, getQuestionFrameworkIds } from '@/lib/frameworks';
 import { downloadHtmlReport } from '@/lib/htmlReportExport';
 import {
@@ -72,6 +74,7 @@ const criticalityOrder: Record<string, number> = {
 export default function DashboardSpecialist() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { settings, loading: settingsLoading } = useSystemSettings();
 
   // Use centralized dashboard metrics hook
   const {
@@ -696,9 +699,38 @@ export default function DashboardSpecialist() {
     });
   };
 
-  if (isLoading || questionsLoading) {
+  if (isLoading || questionsLoading || settingsLoading) {
     return <div className="flex items-center justify-center h-64">{t('dashboard.loading')}</div>;
   }
+
+  // Show disabled state
+  if (!settings.dashboard_specialist_enabled) {
+    return (
+      <div className="space-y-6">
+        <PageBreadcrumb 
+          items={[
+            { label: t('dashboard.dashboards'), href: '/dashboard' },
+            { label: t('navigation.specialist'), icon: Wrench }
+          ]} 
+        />
+        <Card className="border-dashed">
+          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
+              <Lock className="h-8 w-8 text-muted-foreground" />
+            </div>
+            <h3 className="text-lg font-semibold mb-2">Dashboard Desabilitado</h3>
+            <p className="text-muted-foreground max-w-md mb-6">
+              O Dashboard Especialista foi desabilitado pelo administrador do sistema. Entre em contato com o administrador para mais informações.
+            </p>
+            <Button onClick={() => navigate('/dashboard/executive')} variant="outline">
+              Ir para Dashboard Executivo
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
 
   return (
     <div 

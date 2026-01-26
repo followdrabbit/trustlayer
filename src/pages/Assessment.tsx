@@ -2,6 +2,7 @@ import { useMemo, useState, useRef, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAnswersStore } from '@/lib/stores';
+import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { domains, subcategories, questions, getSubcategoriesByDomain, responseOptions, evidenceOptions } from '@/lib/dataset';
 import { exportAnswersToXLSX, downloadXLSX, generateExportFilename } from '@/lib/xlsxExport';
 import { importAnswersFromXLSX } from '@/lib/xlsxImport';
@@ -18,13 +19,15 @@ import { questionBelongsToFrameworks, getFrameworkById } from '@/lib/frameworks'
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { getSecurityDomainById, DEFAULT_SECURITY_DOMAINS, SecurityDomain } from '@/lib/securityDomains';
-import { ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck, Lock } from 'lucide-react';
+import { DisabledByAdmin } from '@/components/ui/disabled-by-admin';
 
 type AssessmentStep = 'domain' | 'framework' | 'questions';
 
 export default function Assessment() {
   const { t } = useTranslation();
   const { answers, setAnswer, clearAnswers, importAnswers, generateDemoData, isLoading, selectedFrameworks, selectedSecurityDomain } = useAnswersStore();
+  const { settings } = useSystemSettings();
   const [searchParams, setSearchParams] = useSearchParams();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
@@ -169,6 +172,10 @@ export default function Assessment() {
   }, []);
 
   const handleExport = async () => {
+    if (!settings.export_xlsx_enabled) {
+      toast.error('Exportação desabilitada pelo administrador');
+      return;
+    }
     const blob = await exportAnswersToXLSX(answers);
     downloadXLSX(blob, generateExportFilename());
     toast.success(t('assessment.exportSuccess'));

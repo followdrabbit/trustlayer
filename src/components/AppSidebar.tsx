@@ -21,6 +21,7 @@ import {
   Check,
   User,
   ShieldAlert,
+  Ban,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -51,6 +52,7 @@ import { cn } from '@/lib/utils';
 import { useAnswersStore } from '@/lib/stores';
 import { SecurityDomain, getAllSecurityDomains, DOMAIN_COLORS } from '@/lib/securityDomains';
 import { useUserRole } from '@/hooks/useUserRole';
+import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { toast } from 'sonner';
 
 const ICON_COMPONENTS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -70,6 +72,7 @@ export function AppSidebar() {
   const navigate = useNavigate();
   const { state, isMobile, setOpenMobile } = useSidebar();
   const isCollapsed = state === 'collapsed';
+  const { settings } = useSystemSettings();
 
   // Close mobile sidebar after navigation
   const handleNavigate = (path: string) => {
@@ -84,10 +87,29 @@ export function AppSidebar() {
   const [domains, setDomains] = useState<SecurityDomain[]>([]);
   const [currentDomain, setCurrentDomain] = useState<SecurityDomain | null>(null);
 
+  // Dashboard items with admin toggle check
   const dashboardSubItems = [
-    { path: '/dashboard/executive', label: t('navigation.executive'), icon: Briefcase, description: t('dashboard.executiveDesc') },
-    { path: '/dashboard/grc', label: t('navigation.grc'), icon: Scale, description: t('dashboard.grcDesc') },
-    { path: '/dashboard/specialist', label: t('navigation.specialist'), icon: Code, description: t('dashboard.specialistDesc') },
+    { 
+      path: '/dashboard/executive', 
+      label: t('navigation.executive'), 
+      icon: Briefcase, 
+      description: t('dashboard.executiveDesc'),
+      enabled: settings.dashboard_executive_enabled
+    },
+    { 
+      path: '/dashboard/grc', 
+      label: t('navigation.grc'), 
+      icon: Scale, 
+      description: t('dashboard.grcDesc'),
+      enabled: settings.dashboard_grc_enabled
+    },
+    { 
+      path: '/dashboard/specialist', 
+      label: t('navigation.specialist'), 
+      icon: Code, 
+      description: t('dashboard.specialistDesc'),
+      enabled: settings.dashboard_specialist_enabled
+    },
   ];
 
   useEffect(() => {
@@ -266,15 +288,19 @@ export function AppSidebar() {
                       {dashboardSubItems.map((item) => (
                         <DropdownMenuItem
                           key={item.path}
-                          onClick={() => handleNavigate(item.path)}
+                          onClick={() => item.enabled ? handleNavigate(item.path) : toast.error('Dashboard desabilitado pelo administrador')}
                           className={cn(
                             "cursor-pointer gap-2 min-h-[44px]",
-                            isActive(item.path) && "bg-accent text-accent-foreground"
+                            isActive(item.path) && "bg-accent text-accent-foreground",
+                            !item.enabled && "opacity-50"
                           )}
                         >
                           <item.icon className="h-4 w-4" />
                           <div className="flex flex-col">
-                            <span>{item.label}</span>
+                            <div className="flex items-center gap-1">
+                              <span>{item.label}</span>
+                              {!item.enabled && <Ban className="h-3 w-3 text-muted-foreground" />}
+                            </div>
                             <span className="text-xs text-muted-foreground">{item.description}</span>
                           </div>
                         </DropdownMenuItem>
@@ -304,12 +330,18 @@ export function AppSidebar() {
                         {dashboardSubItems.map((item) => (
                           <SidebarMenuSubItem key={item.path}>
                             <SidebarMenuSubButton
-                              onClick={() => handleNavigate(item.path)}
+                              onClick={() => item.enabled ? handleNavigate(item.path) : toast.error('Dashboard desabilitado pelo administrador')}
                               isActive={isActive(item.path)}
-                              className="cursor-pointer min-h-[44px] md:min-h-0"
+                              className={cn(
+                                "cursor-pointer min-h-[44px] md:min-h-0",
+                                !item.enabled && "opacity-50"
+                              )}
                             >
                               <item.icon className="h-3.5 w-3.5" />
-                              <span>{item.label}</span>
+                              <span className="flex items-center gap-1">
+                                {item.label}
+                                {!item.enabled && <Ban className="h-3 w-3 text-muted-foreground" />}
+                              </span>
                             </SidebarMenuSubButton>
                           </SidebarMenuSubItem>
                         ))}
