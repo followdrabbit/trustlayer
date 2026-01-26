@@ -13,6 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { questions as defaultQuestions, domains, Question } from '@/lib/dataset';
@@ -30,6 +31,7 @@ import {
   getEnabledFrameworks
 } from '@/lib/database';
 import { SecurityDomain, getAllSecurityDomains, DOMAIN_COLORS } from '@/lib/securityDomains';
+import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { 
   validateBulkImportFile, 
   importBulkQuestions, 
@@ -58,7 +60,7 @@ import { VersionTags, VersionTagsBadges } from './VersionTags';
 import { VersionFiltersBar, filterVersions, useVersionFilters, VersionFilters } from './VersionFilters';
 import { supabase } from '@/integrations/supabase/client';
 import { downloadVersionHistoryHtml, openVersionHistoryPrintView } from '@/lib/versionHistoryExport';
-import { Brain, Cloud, Code, Shield, Lock, Database, Server, Key, Plus, Filter as FilterIcon, FolderTree, Upload, Download, FileSpreadsheet, CheckCircle2, XCircle, AlertTriangle, History, RotateCcw, Eye, GitCompare, MessageSquare, FileText, Printer, Tag, X } from 'lucide-react';
+import { Brain, Cloud, Code, Shield, Lock, Database, Server, Key, Plus, Filter as FilterIcon, FolderTree, Upload, Download, FileSpreadsheet, CheckCircle2, XCircle, AlertTriangle as AlertTriangleIcon, History, RotateCcw, Eye, GitCompare, MessageSquare, FileText, Printer, Tag, X, Ban } from 'lucide-react';
 import { CardActionButtons, createEditAction, createDeleteAction, createDuplicateAction, createToggleAction, createHistoryAction } from './CardActionButtons';
 import { CardLoadingOverlay } from './CardLoadingOverlay';
 import { FilterBar, createSecurityDomainBadges } from './FilterBar';
@@ -135,6 +137,10 @@ const ownershipLabels: Record<OwnershipType, string> = {
 
 export function QuestionManagement() {
   const { t } = useTranslation();
+  const { settings, loading: settingsLoading } = useSystemSettings();
+  
+  const isCustomQuestionsDisabled = !settings.custom_questions_enabled;
+
   const [customQuestions, setCustomQuestions] = useState<CustomQuestion[]>([]);
   const [disabledQuestionIds, setDisabledQuestionIds] = useState<string[]>([]);
   const [customFrameworksList, setCustomFrameworksList] = useState<{ frameworkId: string; shortName: string }[]>([]);
@@ -738,6 +744,17 @@ export function QuestionManagement() {
 
   return (
     <div className="space-y-6">
+      {/* Admin disabled alert */}
+      {isCustomQuestionsDisabled && (
+        <Alert variant="destructive" className="bg-destructive/10 border-destructive/30">
+          <Ban className="h-4 w-4" />
+          <AlertDescription className="flex items-center gap-2">
+            <Lock className="h-4 w-4" />
+            {t('settings.customQuestionsDisabledByAdmin', 'A criação de perguntas personalizadas foi desabilitada pelo administrador.')}
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-lg font-semibold">{t('settings.questions.title')}</h3>
@@ -750,12 +767,23 @@ export function QuestionManagement() {
             <Download className="h-4 w-4 mr-2" />
             {t('settings.questions.export.button')}
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => setShowBulkImportDialog(true)}>
-            <Upload className="h-4 w-4 mr-2" />
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => setShowBulkImportDialog(true)}
+            disabled={isCustomQuestionsDisabled}
+            className={cn(isCustomQuestionsDisabled && "opacity-50")}
+          >
+            {isCustomQuestionsDisabled ? <Ban className="h-4 w-4 mr-2" /> : <Upload className="h-4 w-4 mr-2" />}
             {t('settings.questions.import.button')}
           </Button>
-          <Button variant="outline" onClick={openNewDialog}>
-            <Plus className="h-4 w-4 mr-2" />
+          <Button 
+            variant="outline" 
+            onClick={openNewDialog}
+            disabled={isCustomQuestionsDisabled}
+            className={cn(isCustomQuestionsDisabled && "opacity-50")}
+          >
+            {isCustomQuestionsDisabled ? <Ban className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
             {t('settings.questions.newQuestion')}
           </Button>
         </div>
@@ -1269,7 +1297,7 @@ export function QuestionManagement() {
                 {bulkImportValidation.warnings.length > 0 && (
                   <div className="p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
                     <div className="flex items-center gap-2 text-yellow-600 text-sm font-medium mb-2">
-                      <AlertTriangle className="h-4 w-4" />
+                      <AlertTriangleIcon className="h-4 w-4" />
                       {t('settings.questions.import.warnings')} ({bulkImportValidation.warnings.length})
                     </div>
                     <ScrollArea className="h-24">

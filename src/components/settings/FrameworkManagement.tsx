@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { frameworks as defaultFrameworks, Framework } from '@/lib/frameworks';
@@ -26,7 +27,8 @@ import {
   enableDefaultFramework
 } from '@/lib/database';
 import { SecurityDomain, getAllSecurityDomains, DOMAIN_COLORS } from '@/lib/securityDomains';
-import { Brain, Cloud, Code, Shield, Lock, Database, Server, Key, Plus, ExternalLink, Filter } from 'lucide-react';
+import { useSystemSettings } from '@/hooks/useSystemSettings';
+import { Brain, Cloud, Code, Shield, Lock, Database, Server, Key, Plus, ExternalLink, Filter, Ban, AlertTriangle } from 'lucide-react';
 import { CardActionButtons, createEditAction, createDeleteAction } from './CardActionButtons';
 import { CardLoadingOverlay } from './CardLoadingOverlay';
 import { FilterBar, createSecurityDomainBadges } from './FilterBar';
@@ -75,6 +77,11 @@ const emptyFormData: FrameworkFormData = {
 
 export function FrameworkManagement() {
   const { t } = useTranslation();
+  const { settings, loading: settingsLoading } = useSystemSettings();
+  
+  const isCustomFrameworksDisabled = !settings.custom_frameworks_enabled;
+  const frameworkLimit = settings.framework_limit;
+  const hasReachedLimit = frameworkLimit > 0 && frameworkLimit > 0;
 
   const categoryLabels: Record<CategoryType, string> = {
     core: t('settings.categoryCore'),
@@ -276,8 +283,34 @@ export function FrameworkManagement() {
   };
 
 
+  // Check if user has reached framework limit
+  const currentCustomCount = customFrameworks.length;
+  const isLimitReached = frameworkLimit > 0 && currentCustomCount >= frameworkLimit;
+
   return (
     <div className="space-y-6">
+      {/* Admin disabled alert */}
+      {isCustomFrameworksDisabled && (
+        <Alert variant="destructive" className="bg-destructive/10 border-destructive/30">
+          <Ban className="h-4 w-4" />
+          <AlertDescription className="flex items-center gap-2">
+            <Lock className="h-4 w-4" />
+            {t('settings.customFrameworksDisabledByAdmin', 'A criação de frameworks personalizados foi desabilitada pelo administrador.')}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Limit warning */}
+      {!isCustomFrameworksDisabled && frameworkLimit > 0 && (
+        <Alert className={cn(isLimitReached ? "border-amber-500/50 bg-amber-500/10" : "border-muted")}>
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>
+            {t('settings.frameworkLimitInfo', { current: currentCustomCount, limit: frameworkLimit })}
+            {isLimitReached && ` ${t('settings.limitReached', 'Limite atingido.')}`}
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-lg font-semibold">{t('settings.manageFrameworks')}</h3>
@@ -285,8 +318,13 @@ export function FrameworkManagement() {
             {t('settings.manageFrameworksDesc')}
           </p>
         </div>
-        <Button variant="outline" onClick={openNewDialog}>
-          <Plus className="h-4 w-4 mr-2" />
+        <Button 
+          variant="outline" 
+          onClick={openNewDialog}
+          disabled={isCustomFrameworksDisabled || isLimitReached}
+          className={cn((isCustomFrameworksDisabled || isLimitReached) && "opacity-50")}
+        >
+          {isCustomFrameworksDisabled ? <Ban className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
           {t('settings.newFramework')}
         </Button>
       </div>
