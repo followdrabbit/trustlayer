@@ -39,13 +39,17 @@ import {
   Webhook,
   Plus,
   Trash2,
-  ExternalLink
+  ExternalLink,
+  Upload,
+  Image,
+  X
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 interface SystemSettings {
   app_name: string;
+  app_logo_url: string;
   app_description: string;
   default_language: string;
   maintenance_mode: boolean;
@@ -84,6 +88,7 @@ interface SystemSettings {
 
 const defaultSettings: SystemSettings = {
   app_name: 'TrustLayer',
+  app_logo_url: '',
   app_description: 'Plataforma de Governança de Segurança',
   default_language: 'pt-BR',
   maintenance_mode: false,
@@ -124,6 +129,7 @@ export function AdminSystemPanel() {
   const [settings, setSettings] = useState<SystemSettings>(defaultSettings);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
 
   useEffect(() => {
     loadSettings();
@@ -190,6 +196,73 @@ export function AdminSystemPanel() {
     setSettings(prev => ({ ...prev, [key]: value }));
   };
 
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error('Por favor, selecione uma imagem válida');
+      return;
+    }
+
+    // Validate file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('A imagem deve ter no máximo 2MB');
+      return;
+    }
+
+    setUploadingLogo(true);
+    try {
+      // Generate unique filename
+      const fileExt = file.name.split('.').pop();
+      const fileName = `logo-${Date.now()}.${fileExt}`;
+
+      // Upload to storage
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('branding')
+        .upload(fileName, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('branding')
+        .getPublicUrl(fileName);
+
+      // Update setting
+      updateSetting('app_logo_url', publicUrl);
+      toast.success('Logo enviado com sucesso');
+    } catch (error) {
+      console.error('Error uploading logo:', error);
+      toast.error('Erro ao enviar logo');
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
+  const handleRemoveLogo = async () => {
+    if (!settings.app_logo_url) return;
+
+    try {
+      // Extract filename from URL
+      const urlParts = settings.app_logo_url.split('/');
+      const fileName = urlParts[urlParts.length - 1];
+
+      // Delete from storage
+      await supabase.storage
+        .from('branding')
+        .remove([fileName]);
+
+      // Clear setting
+      updateSetting('app_logo_url', '');
+      toast.success('Logo removido');
+    } catch (error) {
+      console.error('Error removing logo:', error);
+      toast.error('Erro ao remover logo');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -212,16 +285,81 @@ export function AdminSystemPanel() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="app_name">Nome da Aplicação</Label>
-              <Input
-                id="app_name"
-                value={settings.app_name}
-                onChange={(e) => updateSetting('app_name', e.target.value)}
-              />
+          {/* Branding Section */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Image className="h-4 w-4 text-muted-foreground" />
+              <Label className="text-base font-medium">Identidade Visual</Label>
             </div>
             
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="app_name">Nome da Aplicação</Label>
+                <Input
+                  id="app_name"
+                  value={settings.app_name}
+                  onChange={(e) => updateSetting('app_name', e.target.value)}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label>Logo da Aplicação</Label>
+                <div className="flex items-center gap-3">
+                  {settings.app_logo_url ? (
+                    <div className="relative group">
+                      <img 
+                        src={settings.app_logo_url} 
+                        alt="App Logo" 
+                        className="h-12 w-12 object-contain rounded-lg border bg-background p-1"
+                      />
+                      <button
+                        onClick={handleRemoveLogo}
+                        className="absolute -top-2 -right-2 h-5 w-5 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Remover logo"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="h-12 w-12 rounded-lg border border-dashed bg-muted/50 flex items-center justify-center">
+                      <Image className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <label className="cursor-pointer">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleLogoUpload}
+                        className="hidden"
+                        disabled={uploadingLogo}
+                      />
+                      <div className="flex items-center gap-2 px-3 py-2 text-sm border rounded-md hover:bg-accent transition-colors">
+                        {uploadingLogo ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <span>Enviando...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="h-4 w-4" />
+                            <span>Enviar Logo</span>
+                          </>
+                        )}
+                      </div>
+                    </label>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      PNG, JPG ou SVG. Máx 2MB.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <Separator />
+
+          <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="default_language">Idioma Padrão</Label>
               <Select 
@@ -238,16 +376,16 @@ export function AdminSystemPanel() {
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="app_description">Descrição</Label>
-            <Textarea
-              id="app_description"
-              value={settings.app_description}
-              onChange={(e) => updateSetting('app_description', e.target.value)}
-              rows={2}
-            />
+            
+            <div className="space-y-2">
+              <Label htmlFor="app_description">Descrição</Label>
+              <Textarea
+                id="app_description"
+                value={settings.app_description}
+                onChange={(e) => updateSetting('app_description', e.target.value)}
+                rows={2}
+              />
+            </div>
           </div>
 
           <Separator />

@@ -11,11 +11,13 @@ import { OnboardingFlow } from '@/components/onboarding';
 import { ProductTour } from '@/components/tour';
 import { TourProvider, useTour } from '@/contexts/TourContext';
 import { useOnboarding } from '@/hooks/useOnboarding';
+import { useBranding } from '@/components/AppBranding';
 import { Loader2 } from 'lucide-react';
 import { ContextualTooltipWrapper } from '@/components/ui/contextual-tooltip';
 
 function LayoutContent() {
   const { t } = useTranslation();
+  const { appName } = useBranding();
   const { isLoading, showOnboarding, onboardingStep, completeOnboarding } = useOnboarding();
   const { showTour, startTour, completeTour } = useTour();
   const [showOnboardingTour, setShowOnboardingTour] = useState(false);
@@ -75,7 +77,7 @@ function LayoutContent() {
           {/* Footer */}
           <footer className="border-t border-border py-3 px-4">
             <div className="text-center text-xs text-muted-foreground">
-              TrustLayer — {t('home.subtitle')}
+              {appName} — {t('home.subtitle')}
             </div>
           </footer>
         </SidebarInset>

@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface SystemSettings {
   app_name: string;
+  app_logo_url: string;
   maintenance_mode: boolean;
   allow_signup: boolean;
   require_email_verification: boolean;
@@ -32,6 +33,7 @@ interface SystemSettings {
 
 const defaultSettings: SystemSettings = {
   app_name: 'TrustLayer',
+  app_logo_url: '',
   maintenance_mode: false,
   allow_signup: true,
   require_email_verification: false,
