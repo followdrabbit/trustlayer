@@ -33,7 +33,7 @@ import { toast } from '@/hooks/use-toast';
 import { StaggerContainer, StaggerItem } from '@/components/settings/AnimatedTabContent';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import { DashboardEditorDialog } from '@/components/admin/DashboardEditorDialog';
-import { CustomDashboard, DASHBOARD_COLORS } from '@/lib/dashboardConfig';
+import { CustomDashboard, DASHBOARD_COLORS, getDashboardWithComponents, createDashboard, addDashboardComponent } from '@/lib/dashboardConfig';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -56,6 +56,7 @@ export default function AdminDashboards() {
   const [selectedDashboard, setSelectedDashboard] = useState<CustomDashboard | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [dashboardToDelete, setDashboardToDelete] = useState<CustomDashboard | null>(null);
+  const [duplicating, setDuplicating] = useState<string | null>(null);
 
   const handleCreate = () => {
     setSelectedDashboard(null);
@@ -67,12 +68,76 @@ export default function AdminDashboards() {
     setEditorOpen(true);
   };
 
-  const handleDuplicate = async (dashboard: CustomDashboard) => {
+  const handleDuplicateQuick = async (dashboard: CustomDashboard) => {
+    setDuplicating(dashboard.id);
+    
+    try {
+      // Fetch full dashboard with components
+      const fullDashboard = await getDashboardWithComponents(dashboard.dashboardKey);
+      if (!fullDashboard) {
+        throw new Error('Dashboard not found');
+      }
+      
+      // Create new dashboard with copied data
+      const newDashboard = await createDashboard({
+        dashboardKey: `${dashboard.dashboardKey}_copy_${Date.now()}`,
+        name: `${dashboard.name} (${t('common.copy', 'Cópia')})`,
+        description: dashboard.description,
+        icon: dashboard.icon,
+        color: dashboard.color,
+        isSystem: false,
+        isEnabled: true,
+        displayOrder: dashboard.displayOrder + 1,
+        layoutConfig: dashboard.layoutConfig,
+        filtersConfig: dashboard.filtersConfig,
+      });
+      
+      if (!newDashboard) {
+        throw new Error('Failed to create dashboard');
+      }
+      
+      // Duplicate all components
+      if (fullDashboard.components && fullDashboard.components.length > 0) {
+        for (const comp of fullDashboard.components) {
+          await addDashboardComponent({
+            dashboardId: newDashboard.id,
+            componentType: comp.componentType,
+            title: comp.title,
+            titleI18nKey: comp.titleI18nKey,
+            config: comp.config,
+            positionRow: comp.positionRow,
+            positionCol: comp.positionCol,
+            width: comp.width,
+            height: comp.height,
+            isVisible: comp.isVisible,
+          });
+        }
+      }
+      
+      toast({
+        title: t('admin.dashboards.duplicated', 'Dashboard duplicado'),
+        description: newDashboard.name,
+      });
+      
+      reload();
+    } catch (error) {
+      console.error('Error duplicating dashboard:', error);
+      toast({
+        title: t('common.error', 'Erro'),
+        description: t('admin.dashboards.duplicateError', 'Falha ao duplicar dashboard'),
+        variant: 'destructive',
+      });
+    } finally {
+      setDuplicating(null);
+    }
+  };
+
+  const handleDuplicateEdit = async (dashboard: CustomDashboard) => {
     setSelectedDashboard({
       ...dashboard,
       id: '',
       dashboardKey: `${dashboard.dashboardKey}_copy_${Date.now()}`,
-      name: `${dashboard.name} (Cópia)`,
+      name: `${dashboard.name} (${t('common.copy', 'Cópia')})`,
       isSystem: false,
     });
     setEditorOpen(true);
@@ -233,9 +298,14 @@ export default function AdminDashboards() {
                       variant="outline" 
                       size="sm"
                       className="h-8 w-8 p-0"
-                      onClick={() => handleDuplicate(dashboard)}
+                      onClick={() => handleDuplicateQuick(dashboard)}
+                      disabled={duplicating === dashboard.id}
                     >
-                      <Copy className="h-3 w-3" />
+                      {duplicating === dashboard.id ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
                     </Button>
                     {!dashboard.isSystem && (
                       <Button 
