@@ -1635,11 +1635,39 @@
       "timeline": {
         "title": "Action History",
         "noEvents": "No action history found",
+        "noMatchingEvents": "No events match the selected filters",
         "unknownUser": "Unknown user",
         "performedBy": "by {{name}}",
         "showDetails": "Show details",
         "hideDetails": "Hide details",
         "errorLoading": "Error loading history",
+        "filters": {
+          "title": "Filters",
+          "eventType": "Event Type",
+          "period": "Period",
+          "startDate": "Start Date",
+          "endDate": "End Date",
+          "selectDate": "Select date",
+          "clear": "Clear filters",
+          "showing": "Showing {{filtered}} of {{total}} events",
+          "types": {
+            "all": "All types",
+            "create_user": "User creation",
+            "update_user": "Profile update",
+            "role_change": "Role change",
+            "activate": "Activation",
+            "deactivate": "Deactivation",
+            "password_reset": "Password reset",
+            "access_profile_change": "Access profile change"
+          },
+          "periods": {
+            "all": "All time",
+            "7days": "Last 7 days",
+            "30days": "Last 30 days",
+            "90days": "Last 90 days",
+            "custom": "Custom period"
+          }
+        },
         "actions": {
           "create_user": "User created",
           "update_user": "Profile updated",
@@ -1651,7 +1679,8 @@
           "access_profile_change": "Access profile changed",
           "status_change": "Status changed",
           "assign_profile": "Access profile assigned",
-          "remove_profile": "Access profile removed"
+          "remove_profile": "Access profile removed",
+          "password_reset": "Password reset"
         },
         "fields": {
           "email": "Email",
@@ -1660,6 +1689,7 @@
           "role": "Role",
           "is_active": "Status",
           "access_profile_ids": "Access profiles",
+          "method": "Method",
           "true": "Active",
           "false": "Inactive"
         }
