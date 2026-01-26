@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -302,7 +302,17 @@ export function BulkUserManagement() {
     }
   }, [auditDateFrom, auditDateTo, auditActionType]);
 
-  // Quick period presets for audit export
+  // Auto-load preview when filters change (with debounce)
+  useEffect(() => {
+    if (!showAuditFilters) return;
+    
+    const timeoutId = setTimeout(() => {
+      loadAuditPreview();
+    }, 500); // 500ms debounce
+    
+    return () => clearTimeout(timeoutId);
+  }, [auditDateFrom, auditDateTo, auditActionType, showAuditFilters, loadAuditPreview]);
+
   const PERIOD_PRESETS = [
     { value: 'last7', labelKey: 'admin.bulkAudit.filters.last7Days' },
     { value: 'last30', labelKey: 'admin.bulkAudit.filters.last30Days' },
