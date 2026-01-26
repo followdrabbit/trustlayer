@@ -90,6 +90,7 @@ import { PaletteItemDragOverlay } from './DraggablePaletteItem';
 import { useHistoryState, useHistoryKeyboardShortcuts } from '@/hooks/useHistoryState';
 import { CanvasMinimap } from './CanvasMinimap';
 import { useMarqueeSelection, MarqueeOverlay, rectsIntersect } from './MarqueeSelection';
+import { SnapLinesOverlay, useSnapLines, getComponentBounds, type SnapLineInfo } from './SnapLines';
 import { toast } from 'sonner';
 
 interface CanvasEditorProps {
@@ -422,6 +423,7 @@ export function CanvasEditor({
   const [showPalette, setShowPalette] = useState(true);
   const [isOverCanvas, setIsOverCanvas] = useState(false);
   const [snapEnabled, setSnapEnabled] = useState(true);
+  const [showSnapLines, setShowSnapLines] = useState(true);
   const [showGrid, setShowGrid] = useState(true);
   const [zoomLevel, setZoomLevel] = useState(100);
   const [showMinimap, setShowMinimap] = useState(true);
@@ -908,12 +910,46 @@ export function CanvasEditor({
     zoomLevel,
   });
 
+  // Find the active component index
+  const activeComponentIndex = useMemo(() => {
+    if (!activeId) return null;
+    const index = components.findIndex((c, i) => (c.id || `temp-${i}`) === activeId);
+    return index >= 0 ? index : null;
+  }, [activeId, components]);
+
+  // Snap lines hook
+  const { snapLines, containerRect, updateSnapLines, clearSnapLines } = useSnapLines(
+    !!activeId && !activePaletteType,
+    activeComponentIndex,
+    gridContainerRef,
+    scrollContainerRef,
+    zoomLevel
+  );
+
+  // Update snap lines during drag
+  const handleDragMove = useCallback((event: DragMoveEvent) => {
+    if (showSnapLines && activeId && !activePaletteType) {
+      // Use requestAnimationFrame for performance
+      requestAnimationFrame(() => {
+        updateSnapLines();
+      });
+    }
+  }, [showSnapLines, activeId, activePaletteType, updateSnapLines]);
+
+  // Clear snap lines when drag ends
+  useEffect(() => {
+    if (!activeId) {
+      clearSnapLines();
+    }
+  }, [activeId, clearSnapLines]);
+
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
       modifiers={[snapModifier]}
       onDragStart={handleDragStart}
+      onDragMove={handleDragMove}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
@@ -975,6 +1011,24 @@ export function CanvasEditor({
                 </TooltipTrigger>
                 <TooltipContent>
                   {snapEnabled ? 'Desativar snap-to-grid' : 'Ativar snap-to-grid'}
+                </TooltipContent>
+              </Tooltip>
+              
+              {/* Show snap lines toggle */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={showSnapLines ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className={cn('h-8 gap-1.5 text-xs', showSnapLines && 'bg-primary/10 text-primary')}
+                    onClick={() => setShowSnapLines(!showSnapLines)}
+                  >
+                    <Target className="h-3.5 w-3.5" />
+                    Guias
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {showSnapLines ? 'Ocultar guias de alinhamento' : 'Mostrar guias de alinhamento'}
                 </TooltipContent>
               </Tooltip>
               
@@ -1129,6 +1183,12 @@ export function CanvasEditor({
                   {GRID_SIZE}px
                 </Badge>
               )}
+              {showSnapLines && (
+                <Badge variant="secondary" className="text-[10px] gap-1">
+                  <Target className="h-3 w-3" />
+                  Guias
+                </Badge>
+              )}
               <span className="text-xs text-muted-foreground">
                 {components.length} componentes
               </span>
@@ -1222,6 +1282,15 @@ export function CanvasEditor({
                       isSelecting={isSelecting} 
                       zoomLevel={zoomLevel}
                     />
+                    
+                    {/* Snap lines overlay */}
+                    {showSnapLines && (
+                      <SnapLinesOverlay
+                        snapLines={snapLines}
+                        containerRect={containerRect}
+                        zoomLevel={zoomLevel}
+                      />
+                    )}
                   </div>
                 </SortableContext>
               )}

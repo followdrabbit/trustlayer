@@ -20,3 +20,4 @@ export { CanvasEditor } from './CanvasEditor';
 export { DraggablePaletteItem, PaletteItemDragOverlay } from './DraggablePaletteItem';
 export { DraggableComponentPalette } from './DraggableComponentPalette';
 export { DroppableCanvas, DropZoneCell } from './DroppableCanvas';
+export { SnapLinesOverlay, useSnapLines, getComponentBounds, calculateSnapLines, SNAP_THRESHOLD, type SnapLineInfo, type ComponentBounds } from './SnapLines';
