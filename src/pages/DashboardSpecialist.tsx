@@ -12,7 +12,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieCha
 import { cn } from '@/lib/utils';
 import MaturityTrendChart from '@/components/MaturityTrendChart';
 import { DomainSpecificIndicators } from '@/components/DomainSpecificIndicators';
-import { 
+import {
   CriticalityLevelsHelp,
   HeatmapHelp,
   FrameworkCategoryHelp,
@@ -20,6 +20,7 @@ import {
   DomainResponseDistributionHelp,
   DomainRoadmapHelp,
 } from '@/components/HelpTooltip';
+import { ContextualTooltip } from '@/components/ui/contextual-tooltip';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
@@ -831,12 +832,14 @@ export default function DashboardSpecialist() {
         <DashboardKPICard
           label={t('dashboard.totalQuestions')}
           value={metrics.totalQuestions}
+          helpTooltip={<ContextualTooltip content={t('tooltips.kpiTotalQuestions')} />}
           subtitle={t('dashboard.inDomains', { count: metrics.domainMetrics.length })}
           animationDelay={0}
         />
         <DashboardKPICard
           label={t('dashboard.responseAnswers')}
           value={metrics.answeredQuestions}
+          helpTooltip={<ContextualTooltip content={t('tooltips.kpiResponseAnswers')} />}
           progress={metrics.coverage * 100}
           subtitle={`${Math.round(metrics.coverage * 100)}% ${t('dashboard.coverage').toLowerCase()}`}
           animationDelay={75}
@@ -845,6 +848,7 @@ export default function DashboardSpecialist() {
         <DashboardKPICard
           label={t('dashboard.missingControls')}
           value={quickStats.noCount + quickStats.notRespondedCount}
+          helpTooltip={<ContextualTooltip content={t('tooltips.kpiMissingControls')} />}
           progress={metrics.totalQuestions > 0 ? ((quickStats.noCount + quickStats.notRespondedCount) / metrics.totalQuestions) * 100 : 0}
           subtitle={t('dashboard.noOrUnanswered')}
           animationDelay={150}
@@ -853,6 +857,7 @@ export default function DashboardSpecialist() {
         <DashboardKPICard
           label={t('dashboard.partialControls')}
           value={quickStats.partialCount}
+          helpTooltip={<ContextualTooltip content={t('tooltips.kpiPartialControls')} />}
           progress={metrics.totalQuestions > 0 ? (quickStats.partialCount / metrics.totalQuestions) * 100 : 0}
           subtitle={t('dashboard.incompleteImplementation')}
           animationDelay={225}
