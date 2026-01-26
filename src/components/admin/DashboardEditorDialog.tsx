@@ -20,12 +20,18 @@ import {
   ChevronRight,
   ChevronLeft,
   Wand2,
+  PanelLeftClose,
+  PanelLeft,
 } from 'lucide-react';
 import { DashboardVisualGrid } from './DashboardVisualGrid';
 import { ComponentPalette } from './ComponentPalette';
 import { DashboardPreviewDraggable } from './DashboardPreviewDraggable';
 import { DashboardTemplateSelector } from './DashboardTemplateSelector';
 import { DashboardBuilderWizard, BuilderQuickTips, BuilderNavigation } from './DashboardBuilderWizard';
+import { TemplateGallery } from './TemplateGallery';
+import { EditorModeSelector, EditorMode } from './EditorModeSelector';
+import { CanvasEditor } from './CanvasEditor';
+import { LivePreviewPanel } from './LivePreviewPanel';
 import { DashboardTemplate, getTemplateById } from '@/lib/dashboardTemplates';
 import {
   Dialog,
@@ -151,6 +157,8 @@ export function DashboardEditorDialog({
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>(undefined);
   const [showWizard, setShowWizard] = useState(false);
   const [showPalette, setShowPalette] = useState(true);
+  const [editorMode, setEditorMode] = useState<EditorMode>('wizard');
+  const [showLivePreview, setShowLivePreview] = useState(false);
 
   // Calculate current step index for wizard
   const currentStepIndex = useMemo(() => {
@@ -561,16 +569,23 @@ export function DashboardEditorDialog({
           <ScrollArea className="flex-1 px-6 py-4">
             {/* Templates Tab (only for new dashboards) */}
             {isNew && (
-              <TabsContent value="templates" className="mt-0 space-y-4">
+              <TabsContent value="templates" className="mt-0 space-y-6">
                 <BuilderQuickTips step={0} />
                 
-                <DashboardTemplateSelector
+                {/* Editor Mode Selector */}
+                <EditorModeSelector 
+                  selectedMode={editorMode} 
+                  onSelectMode={setEditorMode} 
+                />
+                
+                {/* Template Gallery */}
+                <TemplateGallery
                   selectedId={selectedTemplateId}
                   onSelect={(template) => {
                     handleTemplateSelect(template);
                     toast({
                       title: t('admin.dashboards.templates.selected', 'Template selecionado'),
-                      description: t(template.nameKey, template.id),
+                      description: String(t(template.nameKey, template.id)),
                     });
                   }}
                 />
@@ -821,39 +836,95 @@ export function DashboardEditorDialog({
                   <Puzzle className="h-4 w-4" />
                   {t('admin.dashboards.componentsTitle', 'Componentes do Dashboard')}
                 </h4>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowPalette(!showPalette)}
-                  className="gap-2"
-                >
-                  <Palette className="h-4 w-4" />
-                  {showPalette ? t('common.hide', 'Ocultar') : t('common.show', 'Mostrar')} {t('admin.dashboards.palette.title', 'Paleta')}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant={showLivePreview ? 'secondary' : 'outline'}
+                    size="sm"
+                    onClick={() => setShowLivePreview(!showLivePreview)}
+                    className="gap-2"
+                  >
+                    <Eye className="h-4 w-4" />
+                    {showLivePreview ? 'Ocultar Preview' : 'Live Preview'}
+                  </Button>
+                  {editorMode !== 'canvas' && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowPalette(!showPalette)}
+                      className="gap-2"
+                    >
+                      {showPalette ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeft className="h-4 w-4" />}
+                      {showPalette ? 'Ocultar' : 'Mostrar'} Paleta
+                    </Button>
+                  )}
+                </div>
               </div>
               
-              <div className={cn("grid gap-4", showPalette ? "lg:grid-cols-[1fr_280px]" : "")}>
-                {/* Visual Grid */}
-                <div className="space-y-4">
-                  <DashboardVisualGrid
-                    components={components}
-                    layoutColumns={formData.layoutConfig.columns}
-                    onComponentsChange={handleComponentsChange}
-                    onRemoveComponent={handleRemoveComponent}
-                    onToggleVisibility={handleToggleComponentVisibility}
-                  />
+              {/* Split View with Live Preview */}
+              <div className={cn("grid gap-4", showLivePreview ? "lg:grid-cols-2" : "")}>
+                <div className={cn("space-y-4", showLivePreview ? "" : showPalette && editorMode !== 'canvas' ? "lg:grid lg:grid-cols-[1fr_280px] lg:gap-4" : "")}>
+                  {/* Canvas Editor for Canvas Mode */}
+                  {editorMode === 'canvas' && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="border rounded-xl overflow-hidden min-h-[500px] bg-card"
+                    >
+                      <CanvasEditor
+                        components={components}
+                        layoutColumns={formData.layoutConfig.columns}
+                        onComponentsChange={handleComponentsChange}
+                        onRemoveComponent={handleRemoveComponent}
+                        onToggleVisibility={handleToggleComponentVisibility}
+                        onAddComponent={handleAddComponent}
+                      />
+                    </motion.div>
+                  )}
+                  
+                  {/* Visual Grid for Wizard and Split Modes */}
+                  {(editorMode === 'wizard' || editorMode === 'split') && (
+                    <DashboardVisualGrid
+                      components={components}
+                      layoutColumns={formData.layoutConfig.columns}
+                      onComponentsChange={handleComponentsChange}
+                      onRemoveComponent={handleRemoveComponent}
+                      onToggleVisibility={handleToggleComponentVisibility}
+                    />
+                  )}
+                  
+                  {/* Component Palette (for Wizard and Split modes) */}
+                  {editorMode !== 'canvas' && (
+                    <AnimatePresence>
+                      {showPalette && (
+                        <motion.div
+                          initial={{ opacity: 0, x: 20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: 20 }}
+                          className="border rounded-lg p-3 bg-card h-fit sticky top-0"
+                        >
+                          <ComponentPalette onAddComponent={handleAddComponent} />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  )}
                 </div>
                 
-                {/* Component Palette */}
+                {/* Live Preview Panel */}
                 <AnimatePresence>
-                  {showPalette && (
+                  {showLivePreview && (
                     <motion.div
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 20 }}
-                      className="border rounded-lg p-3 bg-card h-fit sticky top-0"
+                      className="border rounded-xl overflow-hidden"
                     >
-                      <ComponentPalette onAddComponent={handleAddComponent} />
+                      <LivePreviewPanel
+                        name={formData.name || 'Novo Dashboard'}
+                        color={formData.color}
+                        layoutConfig={formData.layoutConfig}
+                        filtersConfig={formData.filtersConfig}
+                        components={components}
+                      />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -864,18 +935,26 @@ export function DashboardEditorDialog({
             <TabsContent value="preview" className="mt-0 space-y-4">
               {isNew && <BuilderQuickTips step={3} />}
               
-              <p className="text-sm text-muted-foreground">
-                {t('admin.dashboards.previewDescription', 'Visualização em tempo real do dashboard com a configuração atual.')}
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">
+                  {t('admin.dashboards.previewDescription', 'Visualização em tempo real do dashboard com a configuração atual.')}
+                </p>
+              </div>
               
-              <DashboardPreviewDraggable
-                name={formData.name}
-                color={formData.color}
-                layoutConfig={formData.layoutConfig}
-                filtersConfig={formData.filtersConfig}
-                components={components}
-                onComponentsChange={handleComponentsChange}
-              />
+              {/* Full Live Preview */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="border rounded-xl overflow-hidden min-h-[400px]"
+              >
+                <LivePreviewPanel
+                  name={formData.name || 'Novo Dashboard'}
+                  color={formData.color}
+                  layoutConfig={formData.layoutConfig}
+                  filtersConfig={formData.filtersConfig}
+                  components={components}
+                />
+              </motion.div>
               
               <Card className="bg-muted/50">
                 <CardContent className="p-3">
