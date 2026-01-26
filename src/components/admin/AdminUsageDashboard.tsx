@@ -783,6 +783,95 @@ export function AdminUsageDashboard() {
         </CardContent>
       </Card>
 
+      {/* Comparative Bar Chart */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Activity className="h-4 w-4" />
+            Gráfico Comparativo
+          </CardTitle>
+          <CardDescription>
+            Métricas do período atual vs período anterior
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="h-[280px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={[
+                  {
+                    metric: 'Usuários Ativos',
+                    atual: stats.activeUsersInPeriod,
+                    anterior: stats.activeUsersPreviousPeriod,
+                  },
+                  {
+                    metric: 'Avaliações',
+                    atual: stats.totalAssessments,
+                    anterior: stats.assessmentsPreviousPeriod,
+                  },
+                  {
+                    metric: 'Respostas',
+                    atual: stats.totalAnswers,
+                    anterior: stats.answersPreviousPeriod,
+                  },
+                ]}
+                margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                barCategoryGap="20%"
+              >
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis 
+                  dataKey="metric" 
+                  tick={{ fontSize: 12 }}
+                  className="fill-muted-foreground"
+                />
+                <YAxis 
+                  tick={{ fontSize: 12 }}
+                  className="fill-muted-foreground"
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px',
+                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                  }}
+                  labelStyle={{ fontWeight: 600, marginBottom: 4 }}
+                  formatter={(value: number, name: string) => [
+                    value.toLocaleString('pt-BR'),
+                    name === 'atual' ? `Período Atual (${getPeriodLabel()})` : `Período Anterior`,
+                  ]}
+                />
+                <Bar 
+                  dataKey="atual" 
+                  name="atual"
+                  fill="hsl(var(--primary))" 
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={60}
+                />
+                <Bar 
+                  dataKey="anterior" 
+                  name="anterior"
+                  fill="hsl(var(--muted-foreground))" 
+                  radius={[4, 4, 0, 0]}
+                  opacity={0.5}
+                  maxBarSize={60}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex justify-center gap-6 mt-4">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-sm bg-primary" />
+              <span className="text-sm text-muted-foreground">Período Atual</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-sm bg-muted-foreground opacity-50" />
+              <span className="text-sm text-muted-foreground">Período Anterior</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Charts Row */}
       <div className="grid gap-4 md:grid-cols-2">
         {/* Activity Timeline */}
