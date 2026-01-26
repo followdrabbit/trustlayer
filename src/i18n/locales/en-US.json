@@ -2050,5 +2050,101 @@
     },
     "schemaTitle": "Field Structure",
     "noSchema": "No fields defined"
+  },
+  "customMetrics": {
+    "title": "Custom Metrics",
+    "description": "Define indicators with aggregation formulas and alert thresholds",
+    "create": "New Metric",
+    "edit": "Edit Metric",
+    "inverted": "Inverted",
+    "deleteConfirm": "Are you sure you want to delete the metric \"{{name}}\"?",
+    "empty": {
+      "title": "No custom metrics",
+      "description": "Create metrics to track specific indicators like control coverage, compliance rate, or security SLAs.",
+      "action": "Create first metric"
+    },
+    "validation": {
+      "required": "Metric name and key are required"
+    },
+    "dialog": {
+      "description": "Configure the metric with aggregation formula and alert thresholds."
+    },
+    "tabs": {
+      "basic": "Information",
+      "thresholds": "Thresholds",
+      "formula": "Formula"
+    },
+    "fields": {
+      "name": "Name",
+      "key": "Metric Key",
+      "keyHelp": "Unique identifier used in APIs and expressions",
+      "description": "Description",
+      "domain": "Domain",
+      "collection": "Data Collection",
+      "unit": "Unit",
+      "displayFormat": "Display Format",
+      "inverted": "Inverted Metric",
+      "invertedHelp": "Lower values are better (e.g., response time)",
+      "target": "Target Value",
+      "targetHelp": "Goal to be achieved for this metric",
+      "warningThreshold": "Warning Threshold",
+      "warningThresholdHelp": "Value below which a warning alert is displayed",
+      "criticalThreshold": "Critical Threshold",
+      "criticalThresholdHelp": "Value below which a critical alert is displayed",
+      "aggregation": "Aggregation",
+      "sourceField": "Source Field",
+      "numerator": "Numerator",
+      "denominator": "Denominator",
+      "expression": "Expression",
+      "expressionHelp": "Use field names in brackets: [field1] + [field2]"
+    },
+    "placeholders": {
+      "name": "E.g.: Hardening Coverage",
+      "key": "hardening_coverage",
+      "description": "Describe what this metric measures...",
+      "domain": "Select a domain",
+      "collection": "Select a collection",
+      "unit": "E.g.: %, controls, hours",
+      "target": "E.g.: 95",
+      "warningThreshold": "E.g.: 80",
+      "criticalThreshold": "E.g.: 60",
+      "sourceField": "Select the numeric field",
+      "numerator": "Field for numerator",
+      "denominator": "Field for denominator",
+      "expression": "[compliant] / [total] * 100"
+    },
+    "aggregations": {
+      "count": "Count",
+      "sum": "Sum",
+      "average": "Average",
+      "min": "Minimum",
+      "max": "Maximum",
+      "percentage": "Percentage",
+      "ratio": "Ratio",
+      "customFormula": "Formula"
+    },
+    "aggregationDescriptions": {
+      "count": "Counts the total number of records in the collection.",
+      "sum": "Sums the values of a specific numeric field.",
+      "average": "Calculates the average of values from a numeric field.",
+      "min": "Returns the smallest value from a numeric field.",
+      "max": "Returns the largest value from a numeric field.",
+      "percentage": "Calculates the percentage of a field relative to total.",
+      "ratio": "Calculates the ratio between two numeric fields.",
+      "custom_formula": "Allows custom expressions using collection fields."
+    },
+    "displayFormats": {
+      "number": "Number",
+      "percentage": "Percentage",
+      "currency": "Currency",
+      "decimal": "Decimal"
+    },
+    "thresholdPreview": {
+      "title": "Threshold Preview",
+      "critical": "Critical",
+      "warning": "Warning",
+      "healthy": "Healthy"
+    },
+    "noNumericFields": "No numeric fields available. Add numeric fields to the collection."
   }
 }

@@ -41,9 +41,11 @@ import {
   Palette,
   ClipboardList,
   User,
-  Folder
+  Folder,
+  Calculator
 } from 'lucide-react';
 import { CustomDomainsPanel } from '@/components/settings/CustomDomainsPanel';
+import { CustomMetricsPanel } from '@/components/settings/CustomMetricsPanel';
 
 const LANGUAGES = [
   { code: 'pt-BR', name: 'Português (Brasil)', flag: '🇧🇷' },
@@ -100,6 +102,11 @@ export default function Settings() {
       label: t('settings.customDomains.tabLabel', 'Domínios'),
       icon: Folder,
       description: t('settings.customDomains.tabDescription', 'Gerencie domínios e fontes de dados customizados')
+    },
+    metrics: {
+      label: t('customMetrics.title', 'Métricas'),
+      icon: Calculator,
+      description: t('customMetrics.description', 'Defina indicadores com fórmulas de agregação')
     },
   };
 
@@ -399,7 +406,7 @@ export default function Settings() {
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 h-auto p-1 bg-muted/50">
+        <TabsList className="grid w-full grid-cols-5 h-auto p-1 bg-muted/50">
           {Object.entries(TAB_CONFIG).map(([key, config]) => {
             const Icon = config.icon;
             return (
@@ -894,6 +901,30 @@ export default function Settings() {
 
             <StaggerItem>
               <CustomDomainsPanel />
+            </StaggerItem>
+          </StaggerContainer>
+        </TabsContent>
+
+        {/* ========== METRICS TAB ========== */}
+        <TabsContent value="metrics" className="space-y-6">
+          <StaggerContainer className="space-y-6">
+            {/* Tab Header */}
+            <StaggerItem>
+              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-violet-500/5 to-transparent rounded-lg border border-violet-500/10">
+                <div className="h-10 w-10 rounded-lg bg-violet-500/10 flex items-center justify-center">
+                  <Calculator className="h-5 w-5 text-violet-600" />
+                </div>
+                <div>
+                  <h2 className="font-semibold">{t('customMetrics.title')}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t('customMetrics.description')}
+                  </p>
+                </div>
+              </div>
+            </StaggerItem>
+
+            <StaggerItem>
+              <CustomMetricsPanel />
             </StaggerItem>
           </StaggerContainer>
         </TabsContent>

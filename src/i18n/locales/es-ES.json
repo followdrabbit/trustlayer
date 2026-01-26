@@ -2050,5 +2050,101 @@
     },
     "schemaTitle": "Estructura de Campos",
     "noSchema": "Ningún campo definido"
+  },
+  "customMetrics": {
+    "title": "Métricas Personalizadas",
+    "description": "Define indicadores con fórmulas de agregación y umbrales de alerta",
+    "create": "Nueva Métrica",
+    "edit": "Editar Métrica",
+    "inverted": "Invertida",
+    "deleteConfirm": "¿Estás seguro de que deseas eliminar la métrica \"{{name}}\"?",
+    "empty": {
+      "title": "Sin métricas personalizadas",
+      "description": "Crea métricas para seguir indicadores específicos como cobertura de controles, tasa de conformidad o SLAs de seguridad.",
+      "action": "Crear primera métrica"
+    },
+    "validation": {
+      "required": "El nombre y la clave de la métrica son obligatorios"
+    },
+    "dialog": {
+      "description": "Configura la métrica con fórmula de agregación y umbrales de alerta."
+    },
+    "tabs": {
+      "basic": "Información",
+      "thresholds": "Umbrales",
+      "formula": "Fórmula"
+    },
+    "fields": {
+      "name": "Nombre",
+      "key": "Clave de la Métrica",
+      "keyHelp": "Identificador único usado en APIs y expresiones",
+      "description": "Descripción",
+      "domain": "Dominio",
+      "collection": "Colección de Datos",
+      "unit": "Unidad",
+      "displayFormat": "Formato de Visualización",
+      "inverted": "Métrica Invertida",
+      "invertedHelp": "Valores menores son mejores (ej: tiempo de respuesta)",
+      "target": "Valor Objetivo",
+      "targetHelp": "Meta a alcanzar para esta métrica",
+      "warningThreshold": "Umbral de Advertencia",
+      "warningThresholdHelp": "Valor bajo el cual se muestra alerta de advertencia",
+      "criticalThreshold": "Umbral Crítico",
+      "criticalThresholdHelp": "Valor bajo el cual se muestra alerta crítica",
+      "aggregation": "Agregación",
+      "sourceField": "Campo Fuente",
+      "numerator": "Numerador",
+      "denominator": "Denominador",
+      "expression": "Expresión",
+      "expressionHelp": "Usa nombres de campos entre corchetes: [campo1] + [campo2]"
+    },
+    "placeholders": {
+      "name": "Ej: Cobertura de Hardening",
+      "key": "cobertura_hardening",
+      "description": "Describe qué mide esta métrica...",
+      "domain": "Selecciona un dominio",
+      "collection": "Selecciona una colección",
+      "unit": "Ej: %, controles, horas",
+      "target": "Ej: 95",
+      "warningThreshold": "Ej: 80",
+      "criticalThreshold": "Ej: 60",
+      "sourceField": "Selecciona el campo numérico",
+      "numerator": "Campo para numerador",
+      "denominator": "Campo para denominador",
+      "expression": "[compliant] / [total] * 100"
+    },
+    "aggregations": {
+      "count": "Conteo",
+      "sum": "Suma",
+      "average": "Promedio",
+      "min": "Mínimo",
+      "max": "Máximo",
+      "percentage": "Porcentaje",
+      "ratio": "Razón",
+      "customFormula": "Fórmula"
+    },
+    "aggregationDescriptions": {
+      "count": "Cuenta el número total de registros en la colección.",
+      "sum": "Suma los valores de un campo numérico específico.",
+      "average": "Calcula el promedio de valores de un campo numérico.",
+      "min": "Retorna el menor valor de un campo numérico.",
+      "max": "Retorna el mayor valor de un campo numérico.",
+      "percentage": "Calcula el porcentaje de un campo en relación al total.",
+      "ratio": "Calcula la razón entre dos campos numéricos.",
+      "custom_formula": "Permite expresiones personalizadas usando campos de la colección."
+    },
+    "displayFormats": {
+      "number": "Número",
+      "percentage": "Porcentaje",
+      "currency": "Moneda",
+      "decimal": "Decimal"
+    },
+    "thresholdPreview": {
+      "title": "Vista Previa de Umbrales",
+      "critical": "Crítico",
+      "warning": "Advertencia",
+      "healthy": "Saludable"
+    },
+    "noNumericFields": "No hay campos numéricos disponibles. Agrega campos numéricos a la colección."
   }
 }

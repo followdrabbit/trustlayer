@@ -2052,5 +2052,101 @@
     },
     "schemaTitle": "Estrutura de Campos",
     "noSchema": "Nenhum campo definido"
+  },
+  "customMetrics": {
+    "title": "Métricas Customizadas",
+    "description": "Defina indicadores com fórmulas de agregação e thresholds de alerta",
+    "create": "Nova Métrica",
+    "edit": "Editar Métrica",
+    "inverted": "Invertida",
+    "deleteConfirm": "Tem certeza que deseja excluir a métrica \"{{name}}\"?",
+    "empty": {
+      "title": "Nenhuma métrica customizada",
+      "description": "Crie métricas para acompanhar indicadores específicos como cobertura de controles, taxa de conformidade ou SLAs de segurança.",
+      "action": "Criar primeira métrica"
+    },
+    "validation": {
+      "required": "Nome e chave da métrica são obrigatórios"
+    },
+    "dialog": {
+      "description": "Configure a métrica com fórmula de agregação e thresholds de alerta."
+    },
+    "tabs": {
+      "basic": "Informações",
+      "thresholds": "Thresholds",
+      "formula": "Fórmula"
+    },
+    "fields": {
+      "name": "Nome",
+      "key": "Chave da Métrica",
+      "keyHelp": "Identificador único usado em APIs e expressões",
+      "description": "Descrição",
+      "domain": "Domínio",
+      "collection": "Coleção de Dados",
+      "unit": "Unidade",
+      "displayFormat": "Formato de Exibição",
+      "inverted": "Métrica Invertida",
+      "invertedHelp": "Valores menores são melhores (ex: tempo de resposta)",
+      "target": "Valor Alvo",
+      "targetHelp": "Objetivo a ser atingido para esta métrica",
+      "warningThreshold": "Threshold de Alerta",
+      "warningThresholdHelp": "Valor abaixo do qual exibe alerta de atenção",
+      "criticalThreshold": "Threshold Crítico",
+      "criticalThresholdHelp": "Valor abaixo do qual exibe alerta crítico",
+      "aggregation": "Agregação",
+      "sourceField": "Campo Fonte",
+      "numerator": "Numerador",
+      "denominator": "Denominador",
+      "expression": "Expressão",
+      "expressionHelp": "Use nomes de campos entre colchetes: [campo1] + [campo2]"
+    },
+    "placeholders": {
+      "name": "Ex: Cobertura de Hardening",
+      "key": "cobertura_hardening",
+      "description": "Descreva o que esta métrica mede...",
+      "domain": "Selecione um domínio",
+      "collection": "Selecione uma coleção",
+      "unit": "Ex: %, controles, horas",
+      "target": "Ex: 95",
+      "warningThreshold": "Ex: 80",
+      "criticalThreshold": "Ex: 60",
+      "sourceField": "Selecione o campo numérico",
+      "numerator": "Campo para numerador",
+      "denominator": "Campo para denominador",
+      "expression": "[compliant] / [total] * 100"
+    },
+    "aggregations": {
+      "count": "Contagem",
+      "sum": "Soma",
+      "average": "Média",
+      "min": "Mínimo",
+      "max": "Máximo",
+      "percentage": "Percentual",
+      "ratio": "Razão",
+      "customFormula": "Fórmula"
+    },
+    "aggregationDescriptions": {
+      "count": "Conta o número total de registros na coleção.",
+      "sum": "Soma os valores de um campo numérico específico.",
+      "average": "Calcula a média dos valores de um campo numérico.",
+      "min": "Retorna o menor valor de um campo numérico.",
+      "max": "Retorna o maior valor de um campo numérico.",
+      "percentage": "Calcula o percentual de um campo em relação ao total.",
+      "ratio": "Calcula a razão entre dois campos numéricos.",
+      "custom_formula": "Permite expressões personalizadas usando campos da coleção."
+    },
+    "displayFormats": {
+      "number": "Número",
+      "percentage": "Percentual",
+      "currency": "Moeda",
+      "decimal": "Decimal"
+    },
+    "thresholdPreview": {
+      "title": "Visualização dos Thresholds",
+      "critical": "Crítico",
+      "warning": "Alerta",
+      "healthy": "Saudável"
+    },
+    "noNumericFields": "Nenhum campo numérico disponível. Adicione campos numéricos à coleção."
   }
 }
