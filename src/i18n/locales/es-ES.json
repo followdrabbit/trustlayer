@@ -1990,5 +1990,65 @@
     "chartCriticalitySummary": "Resumen de brechas por criticidad. Priorice acciones por los niveles más altos",
     "chartFrameworkCategory": "Métricas de cobertura y madurez por categoría de framework",
     "chartHeatmap": "Mapa de calor mostrando puntuaciones por subcategoría. Colores más oscuros indican mayor madurez"
+  },
+  "dataCollections": {
+    "title": "Colecciones de Datos",
+    "description": "Gestiona estructuras de datos e importa registros",
+    "create": "Nueva Colección",
+    "fields": "campos",
+    "recordsCount": "registros",
+    "noDescription": "Sin descripción",
+    "import": "Importar",
+    "editSchema": "Editar Schema",
+    "records": "Registros",
+    "deleteAll": "Eliminar Todos",
+    "noRecords": "Ningún registro encontrado",
+    "importFirst": "Importar Registros",
+    "empty": {
+      "title": "Sin colecciones de datos",
+      "description": "Crea colecciones para estructurar tus datos, como inventario de recursos, controles de baseline o indicadores de OKRs.",
+      "action": "Crear primera colección"
+    },
+    "createDialog": {
+      "title": "Crear Nueva Colección",
+      "description": "Define la estructura de datos para tu colección."
+    },
+    "editDialog": {
+      "title": "Editar Colección"
+    },
+    "deleteDialog": {
+      "title": "Eliminar Colección",
+      "description": "Esta acción no se puede deshacer. Todos los registros de esta colección serán eliminados permanentemente."
+    },
+    "importDialog": {
+      "title": "Importar Registros",
+      "description": "Sube un archivo CSV con los registros para importar.",
+      "downloadTemplate": "Descargar Plantilla",
+      "templateHint": "Usa la plantilla para asegurar el formato correcto",
+      "dropzone": "Haz clic para seleccionar archivo CSV",
+      "errors": "Errores encontrados",
+      "preview": "Vista previa de datos",
+      "importing": "Importando...",
+      "import": "Importar"
+    },
+    "form": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "domain": "Dominio",
+      "type": "Tipo"
+    },
+    "schema": {
+      "title": "Estructura de Campos",
+      "fieldName": "Nombre del Campo",
+      "label": "Etiqueta",
+      "type": "Tipo",
+      "required": "Obligatorio",
+      "options": "Opciones (separadas por coma)",
+      "addField": "Agregar Campo",
+      "empty": "Ningún campo definido",
+      "addFirst": "Agregar primer campo"
+    },
+    "schemaTitle": "Estructura de Campos",
+    "noSchema": "Ningún campo definido"
   }
 }

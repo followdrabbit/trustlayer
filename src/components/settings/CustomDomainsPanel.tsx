@@ -14,6 +14,7 @@ import {
   ChevronRight,
   ToggleLeft,
   ToggleRight,
+  ArrowRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,7 +48,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Separator } from '@/components/ui/separator';
 import { useCustomDomains, CustomDomain, CreateCustomDomainInput } from '@/hooks/useCustomDomains';
+import { useDataCollections } from '@/hooks/useDataCollections';
+import { DataCollectionsPanel } from '@/components/settings/DataCollectionsPanel';
 import { cn } from '@/lib/utils';
 
 const DOMAIN_ICONS = [
@@ -115,11 +119,24 @@ export function CustomDomainsPanel() {
   const { t } = useTranslation();
   const { domains, isLoading, createDomain, updateDomain, deleteDomain } = useCustomDomains();
   
+  const [viewMode, setViewMode] = useState<'domains' | 'collections'>('domains');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedDomain, setSelectedDomain] = useState<CustomDomain | null>(null);
   const [formData, setFormData] = useState<DomainFormData>(initialFormData);
+
+  const { collections } = useDataCollections(selectedDomain?.id);
+
+  const handleViewCollections = (domain: CustomDomain) => {
+    setSelectedDomain(domain);
+    setViewMode('collections');
+  };
+
+  const handleBackToDomains = () => {
+    setSelectedDomain(null);
+    setViewMode('domains');
+  };
 
   const handleCreate = () => {
     setFormData(initialFormData);
@@ -206,6 +223,36 @@ export function CustomDomainsPanel() {
     );
   }
 
+  // Collections View
+  if (viewMode === 'collections' && selectedDomain) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="sm" onClick={handleBackToDomains} className="gap-2">
+            <ChevronRight className="h-4 w-4 rotate-180" />
+            {t('common.back', 'Voltar')}
+          </Button>
+          <Separator orientation="vertical" className="h-6" />
+          <div className="flex items-center gap-3">
+            <div className={cn(
+              'h-10 w-10 rounded-lg flex items-center justify-center',
+              `bg-${selectedDomain.color}-500/10`
+            )}>
+              <DomainIcon iconName={selectedDomain.icon} className={cn('h-5 w-5', `text-${selectedDomain.color}-500`)} />
+            </div>
+            <div>
+              <h3 className="font-medium">{selectedDomain.name}</h3>
+              <p className="text-sm text-muted-foreground">
+                {t('settings.customDomains.collectionsFor', 'Coleções de dados para este domínio')}
+              </p>
+            </div>
+          </div>
+        </div>
+        <DataCollectionsPanel selectedDomainId={selectedDomain.id} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -283,9 +330,21 @@ export function CustomDomainsPanel() {
                       {domain.description || t('settings.customDomains.noDescription', 'Sem descrição')}
                     </p>
                     <div className="flex items-center justify-between">
-                      <Badge variant="outline" className="text-xs">
-                        {DOMAIN_CATEGORIES.find(c => c.value === domain.category)?.label ?? domain.category}
-                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-xs">
+                          {DOMAIN_CATEGORIES.find(c => c.value === domain.category)?.label ?? domain.category}
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 gap-1.5 text-xs"
+                          onClick={() => handleViewCollections(domain)}
+                        >
+                          <Database className="h-3.5 w-3.5" />
+                          {t('settings.customDomains.collections', 'Coleções')}
+                          <ArrowRight className="h-3 w-3" />
+                        </Button>
+                      </div>
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                           variant="ghost"
