@@ -61,9 +61,9 @@ const ENTITY_COLORS = {
 };
 
 const SEVERITY_COLORS = {
-  high: 'text-red-600 bg-red-500/10 border-red-500/30',
-  medium: 'text-amber-600 bg-amber-500/10 border-amber-500/30',
-  low: 'text-blue-600 bg-blue-500/10 border-blue-500/30',
+  high: 'text-destructive bg-destructive/10 border-destructive/30',
+  medium: 'text-warning bg-warning/10 border-warning/30',
+  low: 'text-primary bg-primary/10 border-primary/30',
 };
 
 export function AuditLogsPanel() {

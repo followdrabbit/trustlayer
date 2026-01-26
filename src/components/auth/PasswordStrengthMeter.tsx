@@ -80,9 +80,9 @@ export function PasswordStrengthMeter({ password, className }: PasswordStrengthM
 
   const strengthColors = {
     weak: 'bg-destructive',
-    fair: 'bg-amber-500',
-    good: 'bg-blue-500',
-    strong: 'bg-green-500',
+    fair: 'bg-warning',
+    good: 'bg-primary',
+    strong: 'bg-success',
   };
 
   const strengthLabels = {
@@ -102,9 +102,9 @@ export function PasswordStrengthMeter({ password, className }: PasswordStrengthM
             className={cn(
               'text-xs font-medium',
               level === 'weak' && 'text-destructive',
-              level === 'fair' && 'text-amber-500',
-              level === 'good' && 'text-blue-500',
-              level === 'strong' && 'text-green-500'
+              level === 'fair' && 'text-warning',
+              level === 'good' && 'text-primary',
+              level === 'strong' && 'text-success'
             )}
           >
             {strengthLabels[level]}
@@ -125,7 +125,7 @@ export function PasswordStrengthMeter({ password, className }: PasswordStrengthM
             key={req.key}
             className={cn(
               'flex items-center gap-2 text-xs transition-colors duration-200',
-              req.met ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'
+              req.met ? 'text-success' : 'text-muted-foreground'
             )}
           >
             {req.met ? (
