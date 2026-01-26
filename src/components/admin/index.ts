@@ -17,3 +17,6 @@ export { TemplateGallery } from './TemplateGallery';
 export { EditorModeSelector, type EditorMode } from './EditorModeSelector';
 export { LivePreviewPanel } from './LivePreviewPanel';
 export { CanvasEditor } from './CanvasEditor';
+export { DraggablePaletteItem, PaletteItemDragOverlay } from './DraggablePaletteItem';
+export { DraggableComponentPalette } from './DraggableComponentPalette';
+export { DroppableCanvas, DropZoneCell } from './DroppableCanvas';
