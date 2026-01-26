@@ -1532,5 +1532,38 @@
       "text": "Your profile is configured. You can now explore dashboards, start assessments, and track your organization's security maturity.",
       "summary": "Summary:"
     }
+  },
+  "tour": {
+    "stepOf": "Step {{current}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "skipHint": "Press ESC to skip the tour",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to TrustLayer!",
+        "description": "Let's take a quick tour of the platform's main features."
+      },
+      "dashboard": {
+        "title": "Executive Dashboards",
+        "description": "View security maturity with customized dashboards for different profiles: Executive, GRC, and Specialist."
+      },
+      "assessment": {
+        "title": "Security Assessments",
+        "description": "Answer structured questionnaires based on recognized frameworks like NIST, ISO 27001, and LGPD."
+      },
+      "aiAssistant": {
+        "title": "AI Assistant",
+        "description": "Use the intelligent assistant to get recommendations, clarify questions, and accelerate your assessments."
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "Customize your experience, manage frameworks, and configure voice and notification preferences."
+      },
+      "complete": {
+        "title": "Ready to get started!",
+        "description": "You've seen the main features. Explore the platform and start your first maturity assessment."
+      }
+    }
   }
 }
