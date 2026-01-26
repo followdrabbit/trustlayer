@@ -140,6 +140,7 @@ export function FullscreenEditorShell({
   
   // Snap state
   const [snapZone, setSnapZone] = useState<SnapZone>(null);
+  const [isSnapping, setIsSnapping] = useState(false);
   const [preSnapState, setPreSnapState] = useState<{
     position: WindowPosition;
     size: WindowSize;
@@ -282,7 +283,7 @@ export function FullscreenEditorShell({
     return null;
   }, []);
 
-  // Apply snap to a specific zone
+  // Apply snap to a specific zone with smooth animation
   const applySnap = useCallback((zone: SnapZone) => {
     if (!zone) return;
     
@@ -298,6 +299,9 @@ export function FullscreenEditorShell({
         windowState,
       });
     }
+    
+    // Enable snap animation
+    setIsSnapping(true);
     
     switch (zone) {
       case 'top':
@@ -350,6 +354,9 @@ export function FullscreenEditorShell({
     }
     
     setSnapZone(null);
+    
+    // Disable snap animation after transition completes
+    setTimeout(() => setIsSnapping(false), 400);
   }, [position, size, windowState, preSnapState]);
 
   // Handle drag events
@@ -740,16 +747,46 @@ export function FullscreenEditorShell({
       </AnimatePresence>
 
       {/* Snap Zone Preview */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {isDragging && snapZone && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.15 }}
+            key={snapZone}
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ 
+              opacity: 1, 
+              scale: 1,
+              transition: {
+                type: 'spring',
+                damping: 18,
+                stiffness: 400,
+                mass: 0.6
+              }
+            }}
+            exit={{ 
+              opacity: 0, 
+              scale: 0.95,
+              transition: {
+                duration: 0.15,
+                ease: 'easeOut'
+              }
+            }}
             style={getSnapPreviewStyles()}
-            className="fixed z-45 rounded-xl border-2 border-primary/50 bg-primary/10 backdrop-blur-sm pointer-events-none"
-          />
+            className="fixed z-45 rounded-xl border-2 border-primary bg-primary/15 backdrop-blur-sm pointer-events-none shadow-lg shadow-primary/10"
+          >
+            {/* Subtle pulse animation for active zone */}
+            <motion.div
+              className="absolute inset-0 rounded-xl border-2 border-primary/30"
+              animate={{
+                opacity: [0.5, 0.8, 0.5],
+                scale: [1, 1.005, 1],
+              }}
+              transition={{
+                duration: 1.5,
+                repeat: Infinity,
+                ease: 'easeInOut'
+              }}
+            />
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -760,14 +797,30 @@ export function FullscreenEditorShell({
         animate={{ 
           opacity: 1, 
           scale: 1,
-          transition: { type: 'spring', damping: 25, stiffness: 300 }
         }}
         exit={{ opacity: 0, scale: 0.95 }}
+        transition={
+          isSnapping
+            ? {
+                type: 'spring',
+                damping: 28,
+                stiffness: 350,
+                mass: 0.9,
+              }
+            : isDragging || isResizing
+            ? { duration: 0 }
+            : {
+                type: 'spring',
+                damping: 25,
+                stiffness: 300,
+              }
+        }
         style={getPositionStyles()}
         className={cn(
           'fixed z-50 bg-background border flex flex-col overflow-hidden',
           getWindowStyles(),
-          isTransitioning && 'transition-all duration-300',
+          isTransitioning && 'transition-all duration-300 ease-out',
+          isSnapping && 'transition-[border-radius,box-shadow] duration-300 ease-out',
           (isDragging || isResizing) && 'select-none',
           className
         )}
