@@ -18,6 +18,7 @@ import {
   DomainRoadmapHelp,
   FrameworkCategoryHelp,
 } from '@/components/HelpTooltip';
+import { ContextualTooltip } from '@/components/ui/contextual-tooltip';
 import { OverallMetrics, CriticalGap, RoadmapItem, FrameworkCoverage } from '@/lib/scoring';
 import { frameworkCategoryLabels, frameworkCategoryColors, FrameworkCategoryId } from '@/lib/frameworkCategories';
 import { Input } from '@/components/ui/input';
@@ -568,7 +569,10 @@ export function ExecutiveDashboard({
               <h3 className="font-semibold text-sm">{currentDomainConfig.title}</h3>
               <p className="text-xs text-muted-foreground mt-0.5">{currentDomainConfig.description}</p>
             </div>
-            <DomainFunctionHelp securityDomainId={securityDomainId} />
+            <div className="flex items-center gap-1">
+              <DomainFunctionHelp securityDomainId={securityDomainId} />
+              <ContextualTooltip content={t('tooltips.chartRadarFunction')} />
+            </div>
           </div>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -615,6 +619,7 @@ export function ExecutiveDashboard({
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-sm">Maturidade por Domínio</h3>
               <DomainMetricsHelpAware securityDomainId={securityDomainId} />
+              <ContextualTooltip content={t('tooltips.chartDomainMaturity')} />
             </div>
             {nistFilter !== 'all' && (
               <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
@@ -662,8 +667,11 @@ export function ExecutiveDashboard({
           style={{ animationDelay: '500ms', animationFillMode: 'backwards' }}
         >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-sm">Distribuição de Riscos</h3>
-            <DomainRiskDistributionHelp securityDomainId={securityDomainId} />
+            <div className="flex items-center gap-2">
+              <h3 className="font-semibold text-sm">Distribuição de Riscos</h3>
+              <DomainRiskDistributionHelp securityDomainId={securityDomainId} />
+              <ContextualTooltip content={t('tooltips.chartRiskDistribution')} />
+            </div>
           </div>
           {riskDistribution.length > 0 ? (
             <>
