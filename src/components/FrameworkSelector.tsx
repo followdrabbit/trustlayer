@@ -1,15 +1,19 @@
 import { useState, useMemo, useEffect } from 'react';
 import { frameworks, Framework, getFrameworksBySecurityDomain } from '@/lib/frameworks';
 import { useAnswersStore } from '@/lib/stores';
+import { useSystemSettings } from '@/hooks/useSystemSettings';
+import { useAssessmentCount } from '@/hooks/useAssessmentCount';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronDown, AlertTriangle, Lock, Info, Settings } from 'lucide-react';
+import { ChevronLeft, ChevronDown, AlertTriangle, Lock, Info, Settings, Ban } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { toast } from 'sonner';
 import { 
   SecurityDomain, 
   getSecurityDomainById, 
@@ -37,10 +41,22 @@ const categoryColors: Record<string, string> = {
 };
 
 export function FrameworkSelector({ onStartAssessment, onBackToDomainSelector }: FrameworkSelectorProps) {
-  const { enabledFrameworks, selectedFrameworks, setSelectedFrameworks, selectedSecurityDomain } = useAnswersStore();
+  const { enabledFrameworks, selectedFrameworks, setSelectedFrameworks, selectedSecurityDomain, answers } = useAnswersStore();
+  const { settings } = useSystemSettings();
+  const { count: assessmentCount } = useAssessmentCount();
+  
   const [currentDomain, setCurrentDomain] = useState<SecurityDomain | null>(null);
   const [allDomains, setAllDomains] = useState<SecurityDomain[]>([]);
   const [showUnavailable, setShowUnavailable] = useState(false);
+  
+  // Check if user has reached the assessment limit
+  const maxAssessments = settings.max_assessments_per_user;
+  // Check if user already has answers in the current domain (not counted as new assessment)
+  const hasAnswersInCurrentDomain = useMemo(() => {
+    return Array.from(answers.values()).some(a => a.frameworkId && selectedSecurityDomain);
+  }, [answers, selectedSecurityDomain]);
+  
+  const isAtLimit = maxAssessments > 0 && assessmentCount >= maxAssessments && !hasAnswersInCurrentDomain;
   
   // Load domain info
   useEffect(() => {
@@ -112,6 +128,14 @@ export function FrameworkSelector({ onStartAssessment, onBackToDomainSelector }:
   };
 
   const handleStart = async () => {
+    // Check assessment limit before starting
+    if (isAtLimit) {
+      toast.error('Limite de avaliações atingido', {
+        description: `Você já possui ${assessmentCount} avaliações e o limite é de ${maxAssessments}. Contate o administrador para aumentar o limite.`,
+      });
+      return;
+    }
+    
     await setSelectedFrameworks(localSelected);
     onStartAssessment();
   };
@@ -157,6 +181,27 @@ export function FrameworkSelector({ onStartAssessment, onBackToDomainSelector }:
 
   return (
     <div className="space-y-6">
+      {/* Assessment limit warning */}
+      {isAtLimit && (
+        <Alert variant="destructive" className="bg-destructive/10 border-destructive/30">
+          <Ban className="h-4 w-4" />
+          <AlertDescription className="flex items-center gap-2">
+            <Lock className="h-4 w-4" />
+            Você atingiu o limite de {maxAssessments} avaliação(ões). Contate o administrador para aumentar seu limite.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Assessment limit info (when close to limit) */}
+      {!isAtLimit && maxAssessments > 0 && (
+        <Alert className="border-muted">
+          <Info className="h-4 w-4" />
+          <AlertDescription>
+            Avaliações: {assessmentCount} de {maxAssessments} utilizadas
+            {hasAnswersInCurrentDomain && ' (esta avaliação já foi iniciada)'}
+          </AlertDescription>
+        </Alert>
+      )}
       {/* Domain context header */}
       {currentDomain && (
         <div className={cn(
@@ -336,9 +381,17 @@ export function FrameworkSelector({ onStartAssessment, onBackToDomainSelector }:
         <Button 
           size="lg" 
           onClick={handleStart}
-          disabled={localSelected.length === 0}
+          disabled={localSelected.length === 0 || isAtLimit}
+          className={cn(isAtLimit && "opacity-50")}
         >
-          Iniciar Avaliação ({localSelected.length} framework{localSelected.length !== 1 ? 's' : ''})
+          {isAtLimit ? (
+            <>
+              <Ban className="h-4 w-4 mr-2" />
+              Limite Atingido
+            </>
+          ) : (
+            `Iniciar Avaliação (${localSelected.length} framework${localSelected.length !== 1 ? 's' : ''})`
+          )}
         </Button>
         
         {localSelected.length === 0 && (
