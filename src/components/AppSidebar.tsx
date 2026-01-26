@@ -20,6 +20,7 @@ import {
   ChevronRight,
   Check,
   User,
+  ShieldAlert,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -49,6 +50,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useAnswersStore } from '@/lib/stores';
 import { SecurityDomain, getAllSecurityDomains, DOMAIN_COLORS } from '@/lib/securityDomains';
+import { useUserRole } from '@/hooks/useUserRole';
 import { toast } from 'sonner';
 
 const ICON_COMPONENTS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -78,6 +80,7 @@ export function AppSidebar() {
   };
   
   const { selectedSecurityDomain, setSelectedSecurityDomain } = useAnswersStore();
+  const { isAdmin } = useUserRole();
   const [domains, setDomains] = useState<SecurityDomain[]>([]);
   const [currentDomain, setCurrentDomain] = useState<SecurityDomain | null>(null);
 
@@ -351,6 +354,21 @@ export function AppSidebar() {
                   <span>Meu Perfil</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+
+              {/* Admin - Only for admins */}
+              {isAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    onClick={() => handleNavigate('/admin')}
+                    isActive={isActive('/admin')}
+                    tooltip="Administração"
+                    className="text-destructive hover:text-destructive"
+                  >
+                    <ShieldAlert className="h-4 w-4" />
+                    <span>Administração</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
