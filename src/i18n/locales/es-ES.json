@@ -1532,5 +1532,38 @@
       "text": "Tu perfil está configurado. Ahora puedes explorar los paneles, iniciar evaluaciones y dar seguimiento a la madurez de seguridad de tu organización.",
       "summary": "Resumen:"
     }
+  },
+  "tour": {
+    "stepOf": "Paso {{current}} de {{total}}",
+    "back": "Volver",
+    "next": "Siguiente",
+    "finish": "Finalizar",
+    "skipHint": "Presiona ESC para saltar el tour",
+    "steps": {
+      "welcome": {
+        "title": "¡Bienvenido a TrustLayer!",
+        "description": "Hagamos un recorrido rápido por las principales funciones de la plataforma."
+      },
+      "dashboard": {
+        "title": "Paneles Ejecutivos",
+        "description": "Visualiza la madurez de seguridad con paneles personalizados para diferentes perfiles: Ejecutivo, GRC y Especialista."
+      },
+      "assessment": {
+        "title": "Evaluaciones de Seguridad",
+        "description": "Responde cuestionarios estructurados basados en frameworks reconocidos como NIST, ISO 27001 y LGPD."
+      },
+      "aiAssistant": {
+        "title": "Asistente de IA",
+        "description": "Usa el asistente inteligente para obtener recomendaciones, aclarar dudas y acelerar tus evaluaciones."
+      },
+      "settings": {
+        "title": "Configuración",
+        "description": "Personaliza tu experiencia, gestiona frameworks y configura preferencias de voz y notificaciones."
+      },
+      "complete": {
+        "title": "¡Listo para comenzar!",
+        "description": "Conociste las principales funciones. Explora la plataforma y comienza tu primera evaluación de madurez."
+      }
+    }
   }
 }

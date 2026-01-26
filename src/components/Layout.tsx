@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
@@ -7,12 +8,24 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSelector } from '@/components/LanguageSelector';
 import { AIAssistantPanel } from '@/components/ai-assistant';
 import { OnboardingFlow } from '@/components/onboarding';
+import { ProductTour } from '@/components/tour';
 import { useOnboarding } from '@/hooks/useOnboarding';
 import { Loader2 } from 'lucide-react';
 
 export default function Layout() {
   const { t } = useTranslation();
   const { isLoading, showOnboarding, onboardingStep, completeOnboarding } = useOnboarding();
+  const [showTour, setShowTour] = useState(false);
+
+  const handleOnboardingComplete = () => {
+    completeOnboarding();
+    // Start tour after onboarding
+    setShowTour(true);
+  };
+
+  const handleTourComplete = () => {
+    setShowTour(false);
+  };
 
   // Show loading while checking onboarding status
   if (isLoading) {
@@ -46,7 +59,7 @@ export default function Layout() {
           </main>
 
           {/* AI Assistant FAB */}
-          <AIAssistantPanel />
+          <AIAssistantPanel data-tour="ai-fab" />
 
           {/* Footer */}
           <footer className="border-t border-border py-3 px-4">
@@ -60,9 +73,14 @@ export default function Layout() {
       {/* Onboarding overlay */}
       {showOnboarding && (
         <OnboardingFlow 
-          onComplete={completeOnboarding} 
+          onComplete={handleOnboardingComplete} 
           initialStep={onboardingStep}
         />
+      )}
+
+      {/* Product Tour */}
+      {showTour && (
+        <ProductTour onComplete={handleTourComplete} />
       )}
     </SidebarProvider>
   );
