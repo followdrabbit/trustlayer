@@ -1,42 +1,34 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { 
-  Settings2, 
-  Users, 
-  Plug, 
-  Database, 
   Shield,
-  Server,
-  BookMarked,
-  Activity,
-  Bot,
+  Users,
   Layers,
-  BarChart3,
+  Database,
+  BookMarked,
 } from 'lucide-react';
-import { AdminIntegrationsPanel } from '@/components/admin/AdminIntegrationsPanel';
-import { AdminUsersPanel } from '@/components/admin/AdminUsersPanel';
-import { AdminSystemPanel } from '@/components/admin/AdminSystemPanel';
-import { AdminContentPanel } from '@/components/admin/AdminContentPanel';
-import { AdminUsageDashboard } from '@/components/admin/AdminUsageDashboard';
-import { AuditLogsPanel } from '@/components/settings/AuditLogsPanel';
-import { SIEMIntegrationsPanel } from '@/components/settings/SIEMIntegrationsPanel';
-import { SIEMHealthPanel } from '@/components/settings/SIEMHealthPanel';
-import { AIProvidersPanel } from '@/components/settings/AIProvidersPanel';
-import { StaggerContainer, StaggerItem } from '@/components/settings/AnimatedTabContent';
 
 export default function Admin() {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState('usage');
+  const location = useLocation();
+  const navigate = useNavigate();
   const [stats, setStats] = useState({
     usersCount: 0,
     domainsCount: 0,
     frameworksCount: 0,
     questionsCount: 0,
   });
+
+  // Redirect to usage if on /admin root
+  useEffect(() => {
+    if (location.pathname === '/admin') {
+      navigate('/admin/usage', { replace: true });
+    }
+  }, [location.pathname, navigate]);
 
   useEffect(() => {
     loadStats();
@@ -127,171 +119,8 @@ export default function Admin() {
         </Card>
       </div>
 
-      {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-8 h-auto p-1 bg-muted/50">
-          <TabsTrigger value="usage" className="flex flex-col items-center gap-1 py-3 data-[state=active]:bg-background">
-            <BarChart3 className="h-4 w-4" />
-            <span className="text-xs font-medium">{t('admin.usage', 'Uso')}</span>
-          </TabsTrigger>
-          <TabsTrigger value="content" className="flex flex-col items-center gap-1 py-3 data-[state=active]:bg-background">
-            <BookMarked className="h-4 w-4" />
-            <span className="text-xs font-medium">{t('admin.content', 'Conteúdo')}</span>
-          </TabsTrigger>
-          <TabsTrigger value="integrations" className="flex flex-col items-center gap-1 py-3 data-[state=active]:bg-background">
-            <Plug className="h-4 w-4" />
-            <span className="text-xs font-medium">{t('admin.integrations', 'Integrações')}</span>
-          </TabsTrigger>
-          <TabsTrigger value="ai" className="flex flex-col items-center gap-1 py-3 data-[state=active]:bg-background">
-            <Bot className="h-4 w-4" />
-            <span className="text-xs font-medium">{t('admin.ai', 'IA')}</span>
-          </TabsTrigger>
-          <TabsTrigger value="siem" className="flex flex-col items-center gap-1 py-3 data-[state=active]:bg-background">
-            <Server className="h-4 w-4" />
-            <span className="text-xs font-medium">{t('admin.siem', 'SIEM')}</span>
-          </TabsTrigger>
-          <TabsTrigger value="users" className="flex flex-col items-center gap-1 py-3 data-[state=active]:bg-background">
-            <Users className="h-4 w-4" />
-            <span className="text-xs font-medium">{t('admin.users', 'Usuários')}</span>
-          </TabsTrigger>
-          <TabsTrigger value="audit" className="flex flex-col items-center gap-1 py-3 data-[state=active]:bg-background">
-            <Activity className="h-4 w-4" />
-            <span className="text-xs font-medium">{t('admin.audit', 'Auditoria')}</span>
-          </TabsTrigger>
-          <TabsTrigger value="system" className="flex flex-col items-center gap-1 py-3 data-[state=active]:bg-background">
-            <Settings2 className="h-4 w-4" />
-            <span className="text-xs font-medium">{t('admin.system', 'Sistema')}</span>
-          </TabsTrigger>
-        </TabsList>
-
-        {/* Usage Dashboard Tab */}
-        <TabsContent value="usage" className="space-y-4">
-          <StaggerContainer className="space-y-6">
-            <StaggerItem>
-              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <BarChart3 className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h2 className="font-semibold">{t('admin.usageTitle', 'Dashboard de Uso')}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {t('admin.usageDesc', 'Estatísticas de uso da plataforma e métricas de engajamento')}
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-            <StaggerItem>
-              <AdminUsageDashboard />
-            </StaggerItem>
-          </StaggerContainer>
-        </TabsContent>
-
-        {/* Content Tab */}
-        <TabsContent value="content" className="space-y-4">
-          <StaggerContainer className="space-y-6">
-            <StaggerItem>
-              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <BookMarked className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h2 className="font-semibold">{t('settings.manageContent')}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {t('settings.manageContentDesc')}
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-            <StaggerItem>
-              <AdminContentPanel />
-            </StaggerItem>
-          </StaggerContainer>
-        </TabsContent>
-
-        {/* Integrations Tab */}
-        <TabsContent value="integrations" className="space-y-4">
-          <AdminIntegrationsPanel />
-        </TabsContent>
-
-        {/* AI Tab */}
-        <TabsContent value="ai" className="space-y-4">
-          <StaggerContainer className="space-y-6">
-            <StaggerItem>
-              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Bot className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h2 className="font-semibold">{t('aiProviders.title', 'Provedores de IA')}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {t('aiProviders.description', 'Configure provedores de IA para o assistente')}
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-            <StaggerItem>
-              <AIProvidersPanel />
-            </StaggerItem>
-          </StaggerContainer>
-        </TabsContent>
-
-        {/* SIEM Tab */}
-        <TabsContent value="siem" className="space-y-4">
-          <StaggerContainer className="space-y-6">
-            <StaggerItem>
-              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Server className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h2 className="font-semibold">{t('siem.title')}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {t('siem.description')}
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-            <StaggerItem>
-              <SIEMIntegrationsPanel />
-            </StaggerItem>
-            <StaggerItem>
-              <SIEMHealthPanel />
-            </StaggerItem>
-          </StaggerContainer>
-        </TabsContent>
-
-        {/* Users Tab */}
-        <TabsContent value="users" className="space-y-4">
-          <AdminUsersPanel />
-        </TabsContent>
-
-        {/* Audit Tab */}
-        <TabsContent value="audit" className="space-y-4">
-          <StaggerContainer className="space-y-6">
-            <StaggerItem>
-              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Activity className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h2 className="font-semibold">{t('auditLogs.title')}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {t('auditLogs.description')}
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-            <StaggerItem>
-              <AuditLogsPanel />
-            </StaggerItem>
-          </StaggerContainer>
-        </TabsContent>
-
-        {/* System Tab */}
-        <TabsContent value="system" className="space-y-4">
-          <AdminSystemPanel />
-        </TabsContent>
-      </Tabs>
+      {/* Content from nested routes */}
+      <Outlet />
     </div>
   );
 }

@@ -26,6 +26,18 @@ import Profile from "./pages/Profile";
 import Demo from "./pages/Demo";
 import NotFound from "./pages/NotFound";
 
+// Admin sub-pages
+import {
+  AdminUsage,
+  AdminContent,
+  AdminIntegrations,
+  AdminAI,
+  AdminSIEM,
+  AdminUsers,
+  AdminAudit,
+  AdminSystem,
+} from "./pages/admin";
+
 const queryClient = new QueryClient();
 
 function AppContent() {
@@ -71,11 +83,23 @@ function AppContent() {
           <Route path="dashboard/specialist" element={<DashboardSpecialist />} />
           <Route path="settings" element={<Settings />} />
           <Route path="profile" element={<Profile />} />
+          
+          {/* Admin routes with nested pages */}
           <Route path="admin" element={
             <AdminGuard>
               <Admin />
             </AdminGuard>
-          } />
+          }>
+            <Route index element={<Navigate to="/admin/usage" replace />} />
+            <Route path="usage" element={<AdminUsage />} />
+            <Route path="content" element={<AdminContent />} />
+            <Route path="integrations" element={<AdminIntegrations />} />
+            <Route path="ai" element={<AdminAI />} />
+            <Route path="siem" element={<AdminSIEM />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="audit" element={<AdminAudit />} />
+            <Route path="system" element={<AdminSystem />} />
+          </Route>
         </Route>
         
         <Route path="*" element={<NotFound />} />
