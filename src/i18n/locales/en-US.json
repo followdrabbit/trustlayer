@@ -1716,6 +1716,47 @@
           "more": "other types"
         }
       }
+    },
+    "bulkAudit": {
+      "title": "Global Audit Export",
+      "description": "Export complete history of administrative actions",
+      "exportCsv": "Export CSV",
+      "exportExcel": "Export Excel",
+      "exporting": "Exporting...",
+      "success": "{{count}} audit records exported successfully",
+      "error": "Error exporting audit records",
+      "noData": "No audit records found",
+      "sheets": {
+        "summary": "Audit Summary",
+        "details": "User Details",
+        "statistics": "Statistics",
+        "metadata": "Metadata"
+      },
+      "columns": {
+        "date": "Date",
+        "action": "Action",
+        "performedBy": "Performed By",
+        "affectedCount": "Affected Users",
+        "affectedUsers": "Users",
+        "affectedUser": "Affected User",
+        "affectedEmail": "Affected Email",
+        "details": "Details",
+        "ipAddress": "IP Address",
+        "actionType": "Action Type",
+        "count": "Count",
+        "totalAffected": "Total Affected",
+        "total": "Total",
+        "property": "Property",
+        "value": "Value"
+      },
+      "meta": {
+        "exportDate": "Export Date",
+        "totalRecords": "Total Records",
+        "totalUsersAffected": "Total Users Affected",
+        "periodFrom": "Period From",
+        "periodTo": "Period To",
+        "uniqueAdmins": "Unique Administrators"
+      }
     }
   },
   "errors": {

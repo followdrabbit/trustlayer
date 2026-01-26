@@ -35,6 +35,8 @@ import {
   Clock,
   LineChart,
   TrendingUp,
+  FileSpreadsheet,
+  FileText,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -85,6 +87,8 @@ import { format } from 'date-fns';
 import { ptBR, es, enUS } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import i18n from '@/i18n';
+import { toast } from 'sonner';
+import { fetchAllAuditLogs, exportAuditLogsToCSV, exportAuditLogsToExcel } from '@/lib/bulkAuditExport';
 
 const profileIcons: Record<string, React.ReactNode> = {
   'eye': <Eye className="h-3 w-3" />,
@@ -127,6 +131,7 @@ export function BulkUserManagement() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState<UserWithProfile | null>(null);
+  const [bulkAuditExporting, setBulkAuditExporting] = useState<'csv' | 'excel' | null>(null);
   
   const {
     users,
@@ -204,6 +209,32 @@ export function BulkUserManagement() {
         {t(`admin.userManagement.roles.${role}`)}
       </Badge>
     );
+  };
+
+  // Bulk audit export handlers
+  const handleBulkAuditExport = async (format: 'csv' | 'excel') => {
+    setBulkAuditExporting(format);
+    try {
+      const logs = await fetchAllAuditLogs();
+      
+      if (logs.length === 0) {
+        toast.warning(t('admin.bulkAudit.noData'));
+        return;
+      }
+
+      if (format === 'csv') {
+        await exportAuditLogsToCSV(logs, t);
+      } else {
+        await exportAuditLogsToExcel(logs, t);
+      }
+
+      toast.success(t('admin.bulkAudit.success', { count: logs.length }));
+    } catch (error) {
+      console.error('Error exporting bulk audit logs:', error);
+      toast.error(t('admin.bulkAudit.error'));
+    } finally {
+      setBulkAuditExporting(null);
+    }
   };
 
   if (loading) {
@@ -347,6 +378,39 @@ export function BulkUserManagement() {
                 <RefreshCw className={`h-4 w-4 mr-2 ${actionInProgress ? 'animate-spin' : ''}`} />
                 {t('common.refresh')}
               </Button>
+              
+              {/* Bulk Audit Export Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={bulkAuditExporting !== null}
+                  >
+                    {bulkAuditExporting ? (
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Download className="h-4 w-4 mr-2" />
+                    )}
+                    {bulkAuditExporting 
+                      ? t('admin.bulkAudit.exporting')
+                      : t('admin.bulkAudit.title')
+                    }
+                    <ChevronDown className="h-4 w-4 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-background">
+                  <DropdownMenuItem onClick={() => handleBulkAuditExport('csv')}>
+                    <FileText className="h-4 w-4 mr-2" />
+                    {t('admin.bulkAudit.exportCsv')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleBulkAuditExport('excel')}>
+                    <FileSpreadsheet className="h-4 w-4 mr-2" />
+                    {t('admin.bulkAudit.exportExcel')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
               <Button
                 variant="outline"
                 size="sm"
