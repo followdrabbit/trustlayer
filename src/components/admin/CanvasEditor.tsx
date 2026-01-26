@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -51,6 +51,9 @@ import {
   Magnet,
   Undo2,
   Redo2,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -61,6 +64,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import {
   DashboardComponent,
@@ -395,6 +404,36 @@ export function CanvasEditor({
   const [isOverCanvas, setIsOverCanvas] = useState(false);
   const [snapEnabled, setSnapEnabled] = useState(true);
   const [showGrid, setShowGrid] = useState(true);
+  const [zoomLevel, setZoomLevel] = useState(100);
+  const canvasRef = useCallback((node: HTMLDivElement | null) => {
+    if (node) {
+      canvasNodeRef.current = node;
+    }
+  }, []);
+  const canvasNodeRef = useRef<HTMLDivElement | null>(null);
+
+  // Zoom presets
+  const ZOOM_LEVELS = [50, 75, 100, 125, 150, 200];
+  const MIN_ZOOM = 50;
+  const MAX_ZOOM = 200;
+  const ZOOM_STEP = 25;
+
+  // Zoom handlers
+  const zoomIn = useCallback(() => {
+    setZoomLevel((prev) => Math.min(MAX_ZOOM, prev + ZOOM_STEP));
+  }, []);
+
+  const zoomOut = useCallback(() => {
+    setZoomLevel((prev) => Math.max(MIN_ZOOM, prev - ZOOM_STEP));
+  }, []);
+
+  const resetZoom = useCallback(() => {
+    setZoomLevel(100);
+  }, []);
+
+  const setZoom = useCallback((level: number) => {
+    setZoomLevel(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, level)));
+  }, []);
 
   // History state for undo/redo
   const {
@@ -428,27 +467,84 @@ export function CanvasEditor({
   // Enable keyboard shortcuts
   useHistoryKeyboardShortcuts(undo, redo, canUndo, canRedo, true);
 
-  // Handle delete key for selected component
+  // Handle keyboard shortcuts for zoom and delete
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
 
+      // Delete component
       if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIndex !== null) {
         event.preventDefault();
         onRemoveComponent(selectedIndex);
         setSelectedIndex(null);
         toast.info('Componente removido');
+        return;
       }
 
+      // Escape to deselect
       if (event.key === 'Escape') {
         setSelectedIndex(null);
+        return;
+      }
+
+      // Zoom shortcuts (Ctrl/Cmd + Plus/Minus)
+      if ((event.ctrlKey || event.metaKey) && (event.key === '+' || event.key === '=')) {
+        event.preventDefault();
+        zoomIn();
+        return;
+      }
+
+      if ((event.ctrlKey || event.metaKey) && event.key === '-') {
+        event.preventDefault();
+        zoomOut();
+        return;
+      }
+
+      // Reset zoom (Ctrl/Cmd + 0)
+      if ((event.ctrlKey || event.metaKey) && event.key === '0') {
+        event.preventDefault();
+        resetZoom();
+        return;
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIndex, onRemoveComponent]);
+  }, [selectedIndex, onRemoveComponent, zoomIn, zoomOut, resetZoom]);
+
+  // Handle mouse wheel zoom (Ctrl + Scroll)
+  useEffect(() => {
+    const handleWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      
+      // Check if mouse is over the canvas area
+      const canvasNode = canvasNodeRef.current;
+      if (!canvasNode) return;
+      
+      const rect = canvasNode.getBoundingClientRect();
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      
+      // Zoom in/out based on scroll direction
+      if (event.deltaY < 0) {
+        zoomIn();
+      } else {
+        zoomOut();
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    return () => window.removeEventListener('wheel', handleWheel);
+  }, [zoomIn, zoomOut]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -664,6 +760,80 @@ export function CanvasEditor({
               
               <div className="h-4 w-px bg-border mx-1" />
               
+              {/* Zoom controls */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={zoomOut}
+                    disabled={zoomLevel <= MIN_ZOOM}
+                  >
+                    <ZoomOut className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Zoom out (Ctrl+-)</TooltipContent>
+              </Tooltip>
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-2 text-xs font-medium min-w-[60px]"
+                  >
+                    {zoomLevel}%
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="center" className="min-w-[100px]">
+                  {ZOOM_LEVELS.map((level) => (
+                    <DropdownMenuItem
+                      key={level}
+                      onClick={() => setZoom(level)}
+                      className={cn(
+                        'justify-center',
+                        zoomLevel === level && 'bg-primary/10 text-primary font-medium'
+                      )}
+                    >
+                      {level}%
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={zoomIn}
+                    disabled={zoomLevel >= MAX_ZOOM}
+                  >
+                    <ZoomIn className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Zoom in (Ctrl++)</TooltipContent>
+              </Tooltip>
+              
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={resetZoom}
+                    disabled={zoomLevel === 100}
+                  >
+                    <Maximize2 className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Reset zoom (Ctrl+0)</TooltipContent>
+              </Tooltip>
+              
+              <div className="h-4 w-px bg-border mx-1" />
+              
               <span className="text-sm font-medium">Canvas</span>
               <Badge variant="outline" className="text-xs">
                 {layoutColumns} colunas
@@ -690,6 +860,7 @@ export function CanvasEditor({
 
           {/* Canvas Grid */}
           <div 
+            ref={canvasRef}
             className={cn(
               "flex-1 p-4 overflow-auto transition-all",
               showGrid && "canvas-grid-bg"
@@ -700,10 +871,17 @@ export function CanvasEditor({
                 linear-gradient(to right, hsl(var(--border) / 0.3) 1px, transparent 1px),
                 linear-gradient(to bottom, hsl(var(--border) / 0.3) 1px, transparent 1px)
               `,
-              backgroundSize: `${GRID_SIZE}px ${GRID_SIZE}px`,
+              backgroundSize: `${GRID_SIZE * (zoomLevel / 100)}px ${GRID_SIZE * (zoomLevel / 100)}px`,
             } : undefined}
           >
-            <DroppableCanvasArea isEmpty={components.length === 0} isOver={isOverCanvas}>
+            <div 
+              className="transition-transform duration-200 origin-top-left"
+              style={{ 
+                transform: `scale(${zoomLevel / 100})`,
+                width: `${100 / (zoomLevel / 100)}%`,
+              }}
+            >
+              <DroppableCanvasArea isEmpty={components.length === 0} isOver={isOverCanvas}>
               {components.length === 0 ? (
                 <div className="h-full min-h-[300px] flex flex-col items-center justify-center p-8">
                   <Layers className="h-16 w-16 text-muted-foreground/20 mb-4" />
@@ -761,6 +939,7 @@ export function CanvasEditor({
                 </SortableContext>
               )}
             </DroppableCanvasArea>
+            </div>
           </div>
 
           {/* Selected component properties */}
@@ -798,12 +977,13 @@ export function CanvasEditor({
           </AnimatePresence>
 
           {/* Help text */}
+          {/* Help text */}
           <div className="p-2 border-t text-center">
             <p className="text-[10px] text-muted-foreground">
-              💡 <kbd className="px-1 py-0.5 rounded bg-muted text-[9px]">Ctrl+Z</kbd> Desfazer • 
-              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+Y</kbd> Refazer • 
-              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Del</kbd> Remover • 
-              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Esc</kbd> Desselecionar
+              💡 <kbd className="px-1 py-0.5 rounded bg-muted text-[9px]">Ctrl++/-</kbd> Zoom • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+0</kbd> Reset • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+Scroll</kbd> Zoom rápido • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Del</kbd> Remover
             </p>
           </div>
         </div>
