@@ -122,6 +122,7 @@ function CanvasCell({
   onRemove,
   onUpdate,
   isSelected,
+  isPartOfMultiSelect,
   onSelect,
 }: {
   component: DashboardComponent;
@@ -131,7 +132,8 @@ function CanvasCell({
   onRemove: (index: number) => void;
   onUpdate: (index: number, updates: Partial<DashboardComponent>) => void;
   isSelected: boolean;
-  onSelect: (index: number) => void;
+  isPartOfMultiSelect: boolean;
+  onSelect: (index: number, event: React.MouseEvent) => void;
 }) {
   const { t } = useTranslation();
   const meta = COMPONENT_TYPE_METADATA[component.componentType];
@@ -176,11 +178,15 @@ function CanvasCell({
       }}
       className={cn(
         'group relative rounded-xl border-2 bg-card overflow-hidden transition-all',
-        isSelected ? 'ring-2 ring-primary border-primary shadow-lg' : 'border-border hover:border-primary/50 hover:shadow-md',
+        isSelected 
+          ? isPartOfMultiSelect 
+            ? 'ring-2 ring-primary/70 border-primary/70 shadow-md' 
+            : 'ring-2 ring-primary border-primary shadow-lg'
+          : 'border-border hover:border-primary/50 hover:shadow-md',
         isDragging && 'shadow-2xl z-50',
         colors.bg
       )}
-      onClick={(e) => { e.stopPropagation(); onSelect(index); }}
+      onClick={(e) => { e.stopPropagation(); onSelect(index, e); }}
     >
       {/* Drag handle */}
       <div
@@ -399,7 +405,7 @@ export function CanvasEditor({
   const { t } = useTranslation();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activePaletteType, setActivePaletteType] = useState<DashboardComponentType | null>(null);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
   const [showPalette, setShowPalette] = useState(true);
   const [isOverCanvas, setIsOverCanvas] = useState(false);
   const [snapEnabled, setSnapEnabled] = useState(true);
@@ -467,24 +473,62 @@ export function CanvasEditor({
   // Enable keyboard shortcuts
   useHistoryKeyboardShortcuts(undo, redo, canUndo, canRedo, true);
 
+  // Handle selection with shift for multi-select
+  const handleSelect = useCallback((index: number, event: React.MouseEvent) => {
+    if (event.shiftKey) {
+      // Multi-select: toggle the index in the selection
+      setSelectedIndices((prev) => {
+        if (prev.includes(index)) {
+          return prev.filter((i) => i !== index);
+        }
+        return [...prev, index];
+      });
+    } else if (event.ctrlKey || event.metaKey) {
+      // Ctrl/Cmd click: add to selection without removing others
+      setSelectedIndices((prev) => {
+        if (prev.includes(index)) {
+          return prev.filter((i) => i !== index);
+        }
+        return [...prev, index];
+      });
+    } else {
+      // Normal click: single select
+      setSelectedIndices([index]);
+    }
+  }, []);
+
   // Handle keyboard shortcuts for zoom and delete
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
 
-      // Delete component
-      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIndex !== null) {
+      // Delete selected components
+      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIndices.length > 0) {
         event.preventDefault();
-        onRemoveComponent(selectedIndex);
-        setSelectedIndex(null);
-        toast.info('Componente removido');
+        // Remove in reverse order to maintain correct indices
+        const sortedIndices = [...selectedIndices].sort((a, b) => b - a);
+        sortedIndices.forEach((idx) => onRemoveComponent(idx));
+        setSelectedIndices([]);
+        toast.info(
+          selectedIndices.length > 1 
+            ? `${selectedIndices.length} componentes removidos` 
+            : 'Componente removido'
+        );
         return;
       }
 
-      // Escape to deselect
+      // Escape to deselect all
       if (event.key === 'Escape') {
-        setSelectedIndex(null);
+        setSelectedIndices([]);
+        return;
+      }
+
+      // Select all (Ctrl+A)
+      if ((event.ctrlKey || event.metaKey) && event.key === 'a') {
+        event.preventDefault();
+        setSelectedIndices(components.map((_, i) => i));
+        toast.info(`${components.length} componentes selecionados`);
         return;
       }
 
@@ -511,7 +555,7 @@ export function CanvasEditor({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIndex, onRemoveComponent, zoomIn, zoomOut, resetZoom]);
+  }, [selectedIndices, onRemoveComponent, zoomIn, zoomOut, resetZoom, components.length]);
 
   // Handle mouse wheel zoom (Ctrl + Scroll)
   useEffect(() => {
@@ -628,7 +672,7 @@ export function CanvasEditor({
   };
 
   const handleCanvasClick = () => {
-    setSelectedIndex(null);
+    setSelectedIndices([]);
   };
 
   return (
@@ -930,8 +974,9 @@ export function CanvasEditor({
                           onToggleVisibility={onToggleVisibility}
                           onRemove={onRemoveComponent}
                           onUpdate={handleUpdate}
-                          isSelected={selectedIndex === index}
-                          onSelect={setSelectedIndex}
+                          isSelected={selectedIndices.includes(index)}
+                          isPartOfMultiSelect={selectedIndices.length > 1 && selectedIndices.includes(index)}
+                          onSelect={handleSelect}
                         />
                       ))}
                     </AnimatePresence>
@@ -944,7 +989,7 @@ export function CanvasEditor({
 
           {/* Selected component properties */}
           <AnimatePresence>
-            {selectedIndex !== null && components[selectedIndex] && (
+            {selectedIndices.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -954,36 +999,69 @@ export function CanvasEditor({
                 <div className="flex items-center gap-4 flex-wrap">
                   <div className="flex items-center gap-2">
                     <Settings className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm font-medium">Propriedades</span>
+                    <span className="text-sm font-medium">
+                      {selectedIndices.length === 1 ? 'Propriedades' : `${selectedIndices.length} selecionados`}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Label className="text-xs">Título:</Label>
-                    <Input
-                      value={components[selectedIndex].title || ''}
-                      onChange={(e) => handleUpdate(selectedIndex, { title: e.target.value })}
-                      placeholder="Título do componente"
-                      className="h-7 text-xs w-40"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Label className="text-xs">Dimensões:</Label>
-                    <Badge variant="outline">
-                      {components[selectedIndex].width}×{components[selectedIndex].height}
-                    </Badge>
-                  </div>
+                  
+                  {selectedIndices.length === 1 && components[selectedIndices[0]] && (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <Label className="text-xs">Título:</Label>
+                        <Input
+                          value={components[selectedIndices[0]].title || ''}
+                          onChange={(e) => handleUpdate(selectedIndices[0], { title: e.target.value })}
+                          placeholder="Título do componente"
+                          className="h-7 text-xs w-40"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Label className="text-xs">Dimensões:</Label>
+                        <Badge variant="outline">
+                          {components[selectedIndices[0]].width}×{components[selectedIndices[0]].height}
+                        </Badge>
+                      </div>
+                    </>
+                  )}
+                  
+                  {selectedIndices.length > 1 && (
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs gap-1 text-destructive hover:text-destructive"
+                        onClick={() => {
+                          const sortedIndices = [...selectedIndices].sort((a, b) => b - a);
+                          sortedIndices.forEach((idx) => onRemoveComponent(idx));
+                          setSelectedIndices([]);
+                          toast.info(`${selectedIndices.length} componentes removidos`);
+                        }}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        Remover selecionados
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs"
+                        onClick={() => setSelectedIndices([])}
+                      >
+                        Limpar seleção
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
 
           {/* Help text */}
-          {/* Help text */}
           <div className="p-2 border-t text-center">
             <p className="text-[10px] text-muted-foreground">
-              💡 <kbd className="px-1 py-0.5 rounded bg-muted text-[9px]">Ctrl++/-</kbd> Zoom • 
-              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+0</kbd> Reset • 
-              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+Scroll</kbd> Zoom rápido • 
-              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Del</kbd> Remover
+              💡 <kbd className="px-1 py-0.5 rounded bg-muted text-[9px]">Shift+Click</kbd> Multi-seleção • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+A</kbd> Selecionar todos • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Del</kbd> Remover • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+Scroll</kbd> Zoom
             </p>
           </div>
         </div>
