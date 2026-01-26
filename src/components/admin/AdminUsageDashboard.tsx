@@ -24,6 +24,8 @@ import {
   Users,
   ClipboardCheck,
   TrendingUp,
+  TrendingDown,
+  Minus,
   Activity,
   Shield,
   FileSpreadsheet,
@@ -41,7 +43,11 @@ type PeriodFilter = '7d' | '30d' | '90d' | '1y';
 interface UsageStats {
   totalUsers: number;
   activeUsersInPeriod: number;
+  activeUsersPreviousPeriod: number;
   totalAssessments: number;
+  assessmentsPreviousPeriod: number;
+  totalAnswers: number;
+  answersPreviousPeriod: number;
   assessmentsByDomain: { domain: string; count: number; color: string }[];
   recentActivity: { date: string; count: number }[];
   mostUsedFeatures: { feature: string; count: number; icon: string }[];
@@ -76,6 +82,20 @@ const getPeriodStartDate = (period: PeriodFilter): Date => {
   }
 };
 
+const getPreviousPeriodDates = (period: PeriodFilter): { start: Date; end: Date } => {
+  const currentStart = getPeriodStartDate(period);
+  switch (period) {
+    case '7d': 
+      return { start: subDays(currentStart, 7), end: currentStart };
+    case '30d': 
+      return { start: subDays(currentStart, 30), end: currentStart };
+    case '90d': 
+      return { start: subDays(currentStart, 90), end: currentStart };
+    case '1y': 
+      return { start: subYears(currentStart, 1), end: currentStart };
+  }
+};
+
 const getActivityDays = (period: PeriodFilter): number => {
   switch (period) {
     case '7d': return 7;
@@ -92,7 +112,11 @@ export function AdminUsageDashboard() {
   const [stats, setStats] = useState<UsageStats>({
     totalUsers: 0,
     activeUsersInPeriod: 0,
+    activeUsersPreviousPeriod: 0,
     totalAssessments: 0,
+    assessmentsPreviousPeriod: 0,
+    totalAnswers: 0,
+    answersPreviousPeriod: 0,
     assessmentsByDomain: [],
     recentActivity: [],
     mostUsedFeatures: [],
@@ -107,6 +131,9 @@ export function AdminUsageDashboard() {
     try {
       setLoading(true);
       const periodStart = getPeriodStartDate(period).toISOString();
+      const previousPeriod = getPreviousPeriodDates(period);
+      const previousStart = previousPeriod.start.toISOString();
+      const previousEnd = previousPeriod.end.toISOString();
 
       // Get total users
       const { count: totalUsers } = await supabase
@@ -121,6 +148,15 @@ export function AdminUsageDashboard() {
 
       const uniqueActiveInPeriod = new Set(activeUsersData?.map(a => a.user_id) || []).size;
 
+      // Get active users in previous period
+      const { data: previousActiveUsersData } = await supabase
+        .from('answers')
+        .select('user_id')
+        .gte('updated_at', previousStart)
+        .lt('updated_at', previousEnd);
+
+      const uniqueActivePreviousPeriod = new Set(previousActiveUsersData?.map(a => a.user_id) || []).size;
+
       // Get total assessments in period
       const { data: assessmentsData } = await supabase
         .from('answers')
@@ -130,6 +166,19 @@ export function AdminUsageDashboard() {
       const uniqueAssessments = new Set(
         assessmentsData?.map(a => `${a.user_id}-${a.security_domain_id}`) || []
       );
+      const totalAnswers = assessmentsData?.length || 0;
+
+      // Get assessments in previous period
+      const { data: previousAssessmentsData } = await supabase
+        .from('answers')
+        .select('user_id, security_domain_id')
+        .gte('updated_at', previousStart)
+        .lt('updated_at', previousEnd);
+
+      const uniquePreviousAssessments = new Set(
+        previousAssessmentsData?.map(a => `${a.user_id}-${a.security_domain_id}`) || []
+      );
+      const previousAnswers = previousAssessmentsData?.length || 0;
 
       // Assessments by domain in period
       const domainCounts: Record<string, number> = {};
@@ -229,7 +278,11 @@ export function AdminUsageDashboard() {
       setStats({
         totalUsers: totalUsers || 0,
         activeUsersInPeriod: uniqueActiveInPeriod,
+        activeUsersPreviousPeriod: uniqueActivePreviousPeriod,
         totalAssessments: uniqueAssessments.size,
+        assessmentsPreviousPeriod: uniquePreviousAssessments.size,
+        totalAnswers,
+        answersPreviousPeriod: previousAnswers,
         assessmentsByDomain,
         recentActivity,
         mostUsedFeatures,
@@ -240,6 +293,40 @@ export function AdminUsageDashboard() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const calculateTrend = (current: number, previous: number): { percentage: number; direction: 'up' | 'down' | 'neutral' } => {
+    if (previous === 0) {
+      return { percentage: current > 0 ? 100 : 0, direction: current > 0 ? 'up' : 'neutral' };
+    }
+    const change = ((current - previous) / previous) * 100;
+    return {
+      percentage: Math.abs(Math.round(change)),
+      direction: change > 0 ? 'up' : change < 0 ? 'down' : 'neutral',
+    };
+  };
+
+  const TrendIndicator = ({ current, previous, positiveIsGood = true }: { current: number; previous: number; positiveIsGood?: boolean }) => {
+    const trend = calculateTrend(current, previous);
+    
+    if (trend.direction === 'neutral') {
+      return (
+        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+          <Minus className="h-3 w-3" />
+          Sem alteração
+        </span>
+      );
+    }
+    
+    const isPositive = trend.direction === 'up';
+    const isGood = positiveIsGood ? isPositive : !isPositive;
+    
+    return (
+      <span className={`flex items-center gap-1 text-xs ${isGood ? 'text-green-600' : 'text-red-500'}`}>
+        {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+        {trend.percentage}% vs período anterior
+      </span>
+    );
   };
 
   const getPeriodLabel = () => {
@@ -544,6 +631,12 @@ export function AdminUsageDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.activeUsersInPeriod}</div>
+            <div className="mt-1">
+              <TrendIndicator 
+                current={stats.activeUsersInPeriod} 
+                previous={stats.activeUsersPreviousPeriod} 
+              />
+            </div>
             <div className="mt-2">
               <Progress value={activeUserPercentage} className="h-1" />
               <p className="text-xs text-muted-foreground mt-1">
@@ -560,31 +653,29 @@ export function AdminUsageDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalAssessments}</div>
-            <p className="text-xs text-muted-foreground">
-              Avaliações no período
+            <TrendIndicator 
+              current={stats.totalAssessments} 
+              previous={stats.assessmentsPreviousPeriod} 
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              {stats.totalAnswers} respostas registradas
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Domínios Ativos</CardTitle>
-            <Shield className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Respostas ({getPeriodLabel()})</CardTitle>
+            <FileSpreadsheet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-2">
-              {stats.assessmentsByDomain.length > 0 ? (
-                stats.assessmentsByDomain.map((d, i) => (
-                  <Badge key={i} variant="outline" className="text-xs">
-                    {d.domain.split(' ')[0]}
-                  </Badge>
-                ))
-              ) : (
-                <span className="text-muted-foreground text-sm">Nenhum</span>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              Domínios com avaliações
+            <div className="text-2xl font-bold">{stats.totalAnswers}</div>
+            <TrendIndicator 
+              current={stats.totalAnswers} 
+              previous={stats.answersPreviousPeriod} 
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              {stats.assessmentsByDomain.length} domínios ativos
             </p>
           </CardContent>
         </Card>
