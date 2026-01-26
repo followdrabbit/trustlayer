@@ -22,6 +22,8 @@ import {
   Wand2,
   PanelLeftClose,
   PanelLeft,
+  FolderOpen,
+  LayoutTemplate,
 } from 'lucide-react';
 import { DashboardVisualGrid } from './DashboardVisualGrid';
 import { ComponentPalette } from './ComponentPalette';
@@ -32,6 +34,8 @@ import { TemplateGallery } from './TemplateGallery';
 import { EditorModeSelector, EditorMode } from './EditorModeSelector';
 import { CanvasEditor } from './CanvasEditor';
 import { LivePreviewPanel } from './LivePreviewPanel';
+import { SaveTemplateDialog } from './SaveTemplateDialog';
+import { LoadTemplateDialog } from './LoadTemplateDialog';
 import { DashboardTemplate, getTemplateById } from '@/lib/dashboardTemplates';
 import {
   Dialog,
@@ -159,6 +163,8 @@ export function DashboardEditorDialog({
   const [showPalette, setShowPalette] = useState(true);
   const [editorMode, setEditorMode] = useState<EditorMode>('wizard');
   const [showLivePreview, setShowLivePreview] = useState(false);
+  const [showSaveTemplateDialog, setShowSaveTemplateDialog] = useState(false);
+  const [showLoadTemplateDialog, setShowLoadTemplateDialog] = useState(false);
 
   // Calculate current step index for wizard
   const currentStepIndex = useMemo(() => {
@@ -857,6 +863,40 @@ export function DashboardEditorDialog({
                       {showPalette ? 'Ocultar' : 'Mostrar'} Paleta
                     </Button>
                   )}
+                  
+                  <div className="h-4 w-px bg-border" />
+                  
+                  {/* Template actions */}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowLoadTemplateDialog(true)}
+                        className="gap-2"
+                      >
+                        <FolderOpen className="h-4 w-4" />
+                        Carregar
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Carregar layout de um template salvo</TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowSaveTemplateDialog(true)}
+                        disabled={components.length === 0}
+                        className="gap-2"
+                      >
+                        <LayoutTemplate className="h-4 w-4" />
+                        Salvar como Template
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Salvar layout atual como template reutilizável</TooltipContent>
+                  </Tooltip>
                 </div>
               </div>
               
@@ -1061,6 +1101,34 @@ export function DashboardEditorDialog({
           )}
         </div>
       </DialogContent>
+      
+      {/* Save Template Dialog */}
+      <SaveTemplateDialog
+        open={showSaveTemplateDialog}
+        onOpenChange={setShowSaveTemplateDialog}
+        components={components}
+        layoutConfig={formData.layoutConfig}
+        filtersConfig={formData.filtersConfig}
+        dashboardName={formData.name}
+        dashboardIcon={formData.icon}
+        dashboardColor={formData.color}
+      />
+      
+      {/* Load Template Dialog */}
+      <LoadTemplateDialog
+        open={showLoadTemplateDialog}
+        onOpenChange={setShowLoadTemplateDialog}
+        onLoadTemplate={(loadedComponents, layoutConfig, filtersConfig, templateName, templateIcon, templateColor) => {
+          setComponents(loadedComponents);
+          setFormData(prev => ({
+            ...prev,
+            layoutConfig,
+            filtersConfig,
+            icon: templateIcon,
+            color: templateColor,
+          }));
+        }}
+      />
     </Dialog>
   );
 }
