@@ -4,6 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { AdminPageSkeleton, type AdminSkeletonVariant } from '@/components/admin/AdminPageSkeleton';
@@ -202,51 +203,62 @@ export default function Admin() {
       </div>
 
       {/* Quick Navigation Cards */}
-      <motion.div 
-        className="grid gap-3 grid-cols-2 md:grid-cols-4 lg:grid-cols-7"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {adminSections.map((section) => {
-          const Icon = section.icon;
-          const isActive = location.pathname.startsWith(section.path);
-          
-          return (
-            <motion.div
-              key={section.path}
-              variants={cardVariants}
-              whileHover="hover"
-              whileTap="tap"
-              initial="rest"
-              animate="rest"
-            >
-              <Card
-                className={cn(
-                  "cursor-pointer transition-all duration-200 hover:shadow-lg",
-                  isActive && "ring-2 ring-primary shadow-md bg-primary/5"
-                )}
-                onClick={() => navigate(section.path)}
-              >
-                <CardContent className="p-3 flex flex-col items-center text-center gap-2">
-                  <motion.div 
-                    className={cn("p-2 rounded-lg", section.color)}
-                    variants={iconVariants}
+      <TooltipProvider delayDuration={300}>
+        <motion.div 
+          className="grid gap-3 grid-cols-2 md:grid-cols-4 lg:grid-cols-7"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {adminSections.map((section) => {
+            const Icon = section.icon;
+            const isActive = location.pathname.startsWith(section.path);
+            
+            return (
+              <Tooltip key={section.path}>
+                <TooltipTrigger asChild>
+                  <motion.div
+                    variants={cardVariants}
+                    whileHover="hover"
+                    whileTap="tap"
+                    initial="rest"
+                    animate="rest"
                   >
-                    <Icon className="h-5 w-5" />
+                    <Card
+                      className={cn(
+                        "cursor-pointer transition-all duration-200 hover:shadow-lg",
+                        isActive && "ring-2 ring-primary shadow-md bg-primary/5"
+                      )}
+                      onClick={() => navigate(section.path)}
+                    >
+                      <CardContent className="p-3 flex flex-col items-center text-center gap-2">
+                        <motion.div 
+                          className={cn("p-2 rounded-lg", section.color)}
+                          variants={iconVariants}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </motion.div>
+                        <span className={cn(
+                          "text-xs font-medium transition-colors",
+                          isActive ? "text-primary" : "text-muted-foreground"
+                        )}>
+                          {section.label}
+                        </span>
+                      </CardContent>
+                    </Card>
                   </motion.div>
-                  <span className={cn(
-                    "text-xs font-medium transition-colors",
-                    isActive ? "text-primary" : "text-muted-foreground"
-                  )}>
-                    {section.label}
-                  </span>
-                </CardContent>
-              </Card>
-            </motion.div>
-          );
-        })}
-      </motion.div>
+                </TooltipTrigger>
+                <TooltipContent 
+                  side="bottom" 
+                  className="max-w-[200px] text-center"
+                >
+                  <p className="text-sm">{section.description}</p>
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
+        </motion.div>
+      </TooltipProvider>
 
       {/* Admin Stats */}
       <div className="grid gap-4 md:grid-cols-4">
