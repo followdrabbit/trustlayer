@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
   Settings2,
@@ -12,10 +12,20 @@ import {
   Loader2,
   Eye,
   Sparkles,
+  Palette,
+  Grid3X3,
+  SlidersHorizontal,
+  Layers,
+  Check,
+  ChevronRight,
+  ChevronLeft,
+  Wand2,
 } from 'lucide-react';
-import { DashboardComponentGrid } from './DashboardComponentGrid';
+import { DashboardVisualGrid } from './DashboardVisualGrid';
+import { ComponentPalette } from './ComponentPalette';
 import { DashboardPreview } from './DashboardPreview';
 import { DashboardTemplateSelector } from './DashboardTemplateSelector';
+import { DashboardBuilderWizard, BuilderQuickTips, BuilderNavigation } from './DashboardBuilderWizard';
 import { DashboardTemplate, getTemplateById } from '@/lib/dashboardTemplates';
 import {
   Dialog,
@@ -36,6 +46,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
 import {
   Select,
   SelectContent,
@@ -46,6 +57,11 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import {
@@ -65,6 +81,7 @@ import {
   setDashboardAccess,
   DashboardAccessProfile,
 } from '@/lib/dashboardConfig';
+import { cn } from '@/lib/utils';
 
 interface DashboardEditorDialogProps {
   open: boolean;
@@ -79,6 +96,9 @@ interface AccessProfile {
   displayName: string;
   color: string;
 }
+
+const STEP_TABS = ['templates', 'general', 'components', 'preview', 'access'] as const;
+type StepTab = typeof STEP_TABS[number];
 
 export function DashboardEditorDialog({
   open,
@@ -127,21 +147,43 @@ export function DashboardEditorDialog({
   const [dashboardAccess, setDashboardAccess] = useState<DashboardAccessProfile[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState('general');
+  const [activeTab, setActiveTab] = useState<StepTab>('general');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>(undefined);
-  const [showTemplates, setShowTemplates] = useState(false);
+  const [showWizard, setShowWizard] = useState(false);
+  const [showPalette, setShowPalette] = useState(true);
+
+  // Calculate current step index for wizard
+  const currentStepIndex = useMemo(() => {
+    const availableTabs: readonly StepTab[] = isNew ? STEP_TABS : STEP_TABS.filter(t => t !== 'templates');
+    return availableTabs.indexOf(activeTab);
+  }, [activeTab, isNew]);
+
+  const totalSteps = isNew ? 5 : 4;
+
+  // Validation state
+  const canProceed = useMemo(() => {
+    switch (activeTab) {
+      case 'templates':
+        return true;
+      case 'general':
+        return formData.dashboardKey.length >= 3 && formData.name.length >= 3;
+      case 'components':
+        return components.length > 0;
+      default:
+        return true;
+    }
+  }, [activeTab, formData.dashboardKey, formData.name, components.length]);
 
   // Load data when dialog opens
   useEffect(() => {
     if (open) {
       loadData();
-      // Show templates for new dashboards
       if (!dashboard?.id) {
-        setShowTemplates(true);
+        setShowWizard(true);
         setSelectedTemplateId('blank');
         setActiveTab('templates');
       } else {
-        setShowTemplates(false);
+        setShowWizard(false);
         setSelectedTemplateId(undefined);
         setActiveTab('general');
       }
@@ -301,8 +343,7 @@ export function DashboardEditorDialog({
         // Update existing
         await updateDashboard(dashboardId, formData);
         
-        // Update components (simplified - in production would need proper diffing)
-        // For now, we update existing and add new ones
+        // Update components
         for (const comp of components) {
           if (comp.id) {
             await updateDashboardComponent(comp.id, comp);
@@ -411,12 +452,30 @@ export function DashboardEditorDialog({
     }
   };
 
+  const handleStepChange = (step: number) => {
+    const availableTabs = isNew ? STEP_TABS : STEP_TABS.filter(t => t !== 'templates');
+    if (step >= 0 && step < availableTabs.length) {
+      setActiveTab(availableTabs[step]);
+    }
+  };
+
+  const handleNext = () => {
+    handleStepChange(currentStepIndex + 1);
+  };
+
+  const handlePrevious = () => {
+    handleStepChange(currentStepIndex - 1);
+  };
+
   if (loading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl h-[80vh]">
+        <DialogContent className="max-w-5xl h-[85vh]">
           <div className="flex items-center justify-center h-full">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <div className="text-center">
+              <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
+              <p className="text-muted-foreground">{t('common.loading', 'Carregando...')}</p>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
@@ -425,72 +484,94 @@ export function DashboardEditorDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl h-[80vh] flex flex-col p-0">
-        <DialogHeader className="px-6 py-4 border-b">
-          <DialogTitle className="flex items-center gap-2">
-            <LayoutDashboard className="h-5 w-5" />
-            {isNew 
-              ? t('admin.dashboards.createTitle', 'Criar Novo Dashboard')
-              : t('admin.dashboards.editTitle', 'Editar Dashboard')
-            }
-          </DialogTitle>
-        </DialogHeader>
-        
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-          <TabsList className="mx-6 mt-2 justify-start flex-wrap">
-            {isNew && showTemplates && (
-              <TabsTrigger value="templates" className="gap-2">
-                <Sparkles className="h-4 w-4" />
-                {t('admin.dashboards.tabs.templates', 'Templates')}
-              </TabsTrigger>
+      <DialogContent className="max-w-5xl h-[85vh] flex flex-col p-0 gap-0">
+        {/* Header */}
+        <DialogHeader className="px-6 py-4 border-b bg-gradient-to-r from-primary/5 to-transparent">
+          <div className="flex items-center justify-between">
+            <DialogTitle className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <LayoutDashboard className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <span className="block">
+                  {isNew 
+                    ? t('admin.dashboards.createTitle', 'Criar Novo Dashboard')
+                    : t('admin.dashboards.editTitle', 'Editar Dashboard')
+                  }
+                </span>
+                {formData.name && (
+                  <span className="text-sm font-normal text-muted-foreground">
+                    {formData.name}
+                  </span>
+                )}
+              </div>
+            </DialogTitle>
+
+            {isNew && (
+              <Badge variant="secondary" className="gap-1">
+                <Wand2 className="h-3 w-3" />
+                {t('admin.dashboards.wizardMode', 'Modo Assistido')}
+              </Badge>
             )}
-            <TabsTrigger value="general" className="gap-2">
-              <Settings2 className="h-4 w-4" />
-              {t('admin.dashboards.tabs.general', 'Geral')}
-            </TabsTrigger>
-            <TabsTrigger value="components" className="gap-2">
-              <Puzzle className="h-4 w-4" />
-              {t('admin.dashboards.tabs.components', 'Componentes')}
-              <Badge variant="secondary" className="ml-1">{components.length}</Badge>
-            </TabsTrigger>
-            <TabsTrigger value="preview" className="gap-2">
-              <Eye className="h-4 w-4" />
-              {t('admin.dashboards.tabs.preview', 'Preview')}
-            </TabsTrigger>
-            <TabsTrigger value="access" className="gap-2">
-              <Users className="h-4 w-4" />
-              {t('admin.dashboards.tabs.access', 'Acesso')}
-            </TabsTrigger>
-          </TabsList>
+          </div>
+        </DialogHeader>
+
+        {/* Wizard Progress (for new dashboards) */}
+        {isNew && (
+          <div className="px-6 py-3 border-b bg-muted/30">
+            <DashboardBuilderWizard
+              currentStep={currentStepIndex}
+              totalSteps={totalSteps}
+              onStepChange={handleStepChange}
+              stepLabels={[
+                t('admin.dashboards.tabs.templates', 'Template'),
+                t('admin.dashboards.tabs.general', 'Configuração'),
+                t('admin.dashboards.tabs.components', 'Componentes'),
+                t('admin.dashboards.tabs.preview', 'Preview'),
+                t('admin.dashboards.tabs.access', 'Acesso'),
+              ]}
+            />
+          </div>
+        )}
+        
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as StepTab)} className="flex-1 flex flex-col overflow-hidden">
+          {/* Tab Navigation (hidden in wizard mode for new, visible for edit) */}
+          {!isNew && (
+            <TabsList className="mx-6 mt-3 justify-start flex-wrap">
+              <TabsTrigger value="general" className="gap-2">
+                <Settings2 className="h-4 w-4" />
+                {t('admin.dashboards.tabs.general', 'Geral')}
+              </TabsTrigger>
+              <TabsTrigger value="components" className="gap-2">
+                <Puzzle className="h-4 w-4" />
+                {t('admin.dashboards.tabs.components', 'Componentes')}
+                <Badge variant="secondary" className="ml-1">{components.length}</Badge>
+              </TabsTrigger>
+              <TabsTrigger value="preview" className="gap-2">
+                <Eye className="h-4 w-4" />
+                {t('admin.dashboards.tabs.preview', 'Preview')}
+              </TabsTrigger>
+              <TabsTrigger value="access" className="gap-2">
+                <Users className="h-4 w-4" />
+                {t('admin.dashboards.tabs.access', 'Acesso')}
+              </TabsTrigger>
+            </TabsList>
+          )}
           
           <ScrollArea className="flex-1 px-6 py-4">
             {/* Templates Tab (only for new dashboards) */}
-            {isNew && showTemplates && (
+            {isNew && (
               <TabsContent value="templates" className="mt-0 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium">{t('admin.dashboards.templates.title', 'Escolha um Template')}</h4>
-                    <p className="text-sm text-muted-foreground">
-                      {t('admin.dashboards.templates.description', 'Comece com um template pré-configurado ou crie do zero')}
-                    </p>
-                  </div>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => {
-                      setActiveTab('general');
-                    }}
-                  >
-                    {t('admin.dashboards.templates.skip', 'Pular')}
-                  </Button>
-                </div>
+                <BuilderQuickTips step={0} />
                 
                 <DashboardTemplateSelector
                   selectedId={selectedTemplateId}
                   onSelect={(template) => {
                     handleTemplateSelect(template);
-                    // Auto-advance to general tab after selection
-                    setTimeout(() => setActiveTab('general'), 300);
+                    toast({
+                      title: t('admin.dashboards.templates.selected', 'Template selecionado'),
+                      description: t(template.nameKey, template.id),
+                    });
                   }}
                 />
               </TabsContent>
@@ -498,8 +579,14 @@ export function DashboardEditorDialog({
             
             {/* General Tab */}
             <TabsContent value="general" className="mt-0 space-y-6">
+              {isNew && <BuilderQuickTips step={1} />}
+              
               {isNew && selectedTemplateId && selectedTemplateId !== 'blank' && (
-                <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/5 border border-primary/20">
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-center gap-2 p-3 rounded-lg bg-primary/5 border border-primary/20"
+                >
                   <Sparkles className="h-4 w-4 text-primary" />
                   <span className="text-sm">
                     {t('admin.dashboards.templates.applied', 'Template aplicado:')} <strong>{selectedTemplateId}</strong>
@@ -512,7 +599,7 @@ export function DashboardEditorDialog({
                   >
                     {t('admin.dashboards.templates.change', 'Trocar')}
                   </Button>
-                </div>
+                </motion.div>
               )}
               
               <div className="grid gap-4 md:grid-cols-2">
@@ -603,169 +690,180 @@ export function DashboardEditorDialog({
               
               <Separator />
               
-              <div className="space-y-4">
-                <h4 className="font-medium">{t('admin.dashboards.filters.title', 'Configurações de Filtros')}</h4>
-                
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="showDomainSwitcher">
-                      {t('admin.dashboards.filters.domainSwitcher', 'Seletor de Domínio')}
-                    </Label>
-                    <Switch
-                      id="showDomainSwitcher"
-                      checked={formData.filtersConfig.showDomainSwitcher}
-                      onCheckedChange={(v) => setFormData({
-                        ...formData,
-                        filtersConfig: { ...formData.filtersConfig, showDomainSwitcher: v }
-                      })}
-                    />
-                  </div>
-                  
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="showFrameworkSelector">
-                      {t('admin.dashboards.filters.frameworkSelector', 'Filtro de Frameworks')}
-                    </Label>
-                    <Switch
-                      id="showFrameworkSelector"
-                      checked={formData.filtersConfig.showFrameworkSelector}
-                      onCheckedChange={(v) => setFormData({
-                        ...formData,
-                        filtersConfig: { ...formData.filtersConfig, showFrameworkSelector: v }
-                      })}
-                    />
-                  </div>
-                  
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="showExport">
-                      {t('admin.dashboards.filters.export', 'Botão de Exportação')}
-                    </Label>
-                    <Switch
-                      id="showExport"
-                      checked={formData.filtersConfig.showExport}
-                      onCheckedChange={(v) => setFormData({
-                        ...formData,
-                        filtersConfig: { ...formData.filtersConfig, showExport: v }
-                      })}
-                    />
-                  </div>
-                  
-                  {formData.filtersConfig.showExport && (
-                    <div className="space-y-2">
-                      <Label>{t('admin.dashboards.filters.exportFormat', 'Formato de Exportação')}</Label>
-                      <Select
-                        value={formData.filtersConfig.exportFormat}
-                        onValueChange={(v: 'html' | 'xlsx' | 'pdf') => setFormData({
+              <div className="grid gap-6 md:grid-cols-2">
+                {/* Filters Config */}
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <SlidersHorizontal className="h-4 w-4" />
+                      {t('admin.dashboards.filters.title', 'Filtros')}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="showDomainSwitcher" className="text-sm">
+                        {t('admin.dashboards.filters.domainSwitcher', 'Seletor de Domínio')}
+                      </Label>
+                      <Switch
+                        id="showDomainSwitcher"
+                        checked={formData.filtersConfig.showDomainSwitcher}
+                        onCheckedChange={(v) => setFormData({
                           ...formData,
-                          filtersConfig: { ...formData.filtersConfig, exportFormat: v }
+                          filtersConfig: { ...formData.filtersConfig, showDomainSwitcher: v }
                         })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="html">HTML</SelectItem>
-                          <SelectItem value="xlsx">Excel (XLSX)</SelectItem>
-                          <SelectItem value="pdf">PDF</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      />
                     </div>
-                  )}
-                </div>
-              </div>
-              
-              <Separator />
-              
-              <div className="space-y-4">
-                <h4 className="font-medium">{t('admin.dashboards.layout.title', 'Layout')}</h4>
-                
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label>{t('admin.dashboards.layout.columns', 'Colunas')}</Label>
-                    <Select
-                      value={String(formData.layoutConfig.columns)}
-                      onValueChange={(v) => setFormData({
-                        ...formData,
-                        layoutConfig: { ...formData.layoutConfig, columns: Number(v) }
-                      })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="1">1 coluna</SelectItem>
-                        <SelectItem value="2">2 colunas</SelectItem>
-                        <SelectItem value="3">3 colunas</SelectItem>
-                        <SelectItem value="4">4 colunas</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="displayOrder">
-                      {t('admin.dashboards.fields.displayOrder', 'Ordem de Exibição')}
-                    </Label>
-                    <Input
-                      id="displayOrder"
-                      type="number"
-                      value={formData.displayOrder}
-                      onChange={(e) => setFormData({ ...formData, displayOrder: Number(e.target.value) })}
-                      min={0}
-                    />
-                  </div>
-                </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="showFrameworkSelector" className="text-sm">
+                        {t('admin.dashboards.filters.frameworkSelector', 'Filtro de Frameworks')}
+                      </Label>
+                      <Switch
+                        id="showFrameworkSelector"
+                        checked={formData.filtersConfig.showFrameworkSelector}
+                        onCheckedChange={(v) => setFormData({
+                          ...formData,
+                          filtersConfig: { ...formData.filtersConfig, showFrameworkSelector: v }
+                        })}
+                      />
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="showExport" className="text-sm">
+                        {t('admin.dashboards.filters.export', 'Botão de Exportação')}
+                      </Label>
+                      <Switch
+                        id="showExport"
+                        checked={formData.filtersConfig.showExport}
+                        onCheckedChange={(v) => setFormData({
+                          ...formData,
+                          filtersConfig: { ...formData.filtersConfig, showExport: v }
+                        })}
+                      />
+                    </div>
+                    
+                    {formData.filtersConfig.showExport && (
+                      <div className="pt-2">
+                        <Label className="text-xs">{t('admin.dashboards.filters.exportFormat', 'Formato')}</Label>
+                        <Select
+                          value={formData.filtersConfig.exportFormat}
+                          onValueChange={(v: 'html' | 'xlsx' | 'pdf') => setFormData({
+                            ...formData,
+                            filtersConfig: { ...formData.filtersConfig, exportFormat: v }
+                          })}
+                        >
+                          <SelectTrigger className="mt-1">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="html">HTML</SelectItem>
+                            <SelectItem value="xlsx">Excel (XLSX)</SelectItem>
+                            <SelectItem value="pdf">PDF</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Layout Config */}
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <Grid3X3 className="h-4 w-4" />
+                      {t('admin.dashboards.layout.title', 'Layout')}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="space-y-2">
+                      <Label className="text-sm">{t('admin.dashboards.layout.columns', 'Colunas')}</Label>
+                      <div className="flex gap-2">
+                        {[1, 2, 3, 4].map((cols) => (
+                          <Button
+                            key={cols}
+                            variant={formData.layoutConfig.columns === cols ? 'default' : 'outline'}
+                            size="sm"
+                            className="flex-1"
+                            onClick={() => setFormData({
+                              ...formData,
+                              layoutConfig: { ...formData.layoutConfig, columns: cols }
+                            })}
+                          >
+                            {cols}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="displayOrder" className="text-sm">
+                        {t('admin.dashboards.fields.displayOrder', 'Ordem de Exibição')}
+                      </Label>
+                      <Input
+                        id="displayOrder"
+                        type="number"
+                        value={formData.displayOrder}
+                        onChange={(e) => setFormData({ ...formData, displayOrder: Number(e.target.value) })}
+                        min={0}
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             </TabsContent>
             
             {/* Components Tab */}
             <TabsContent value="components" className="mt-0 space-y-4">
-              <div className="flex items-center justify-between">
-                <h4 className="font-medium">
+              {isNew && <BuilderQuickTips step={2} />}
+              
+              <div className="flex items-center justify-between gap-4">
+                <h4 className="font-medium flex items-center gap-2">
+                  <Puzzle className="h-4 w-4" />
                   {t('admin.dashboards.componentsTitle', 'Componentes do Dashboard')}
                 </h4>
-                <Select onValueChange={(v) => handleAddComponent(v as DashboardComponentType)}>
-                  <SelectTrigger className="w-[200px]">
-                    <Plus className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder={t('admin.dashboards.addComponent', 'Adicionar Componente')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(COMPONENT_TYPE_METADATA).map(([type, meta]) => (
-                      <SelectItem key={type} value={type}>
-                        {t(meta.labelKey, type)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowPalette(!showPalette)}
+                  className="gap-2"
+                >
+                  <Palette className="h-4 w-4" />
+                  {showPalette ? t('common.hide', 'Ocultar') : t('common.show', 'Mostrar')} {t('admin.dashboards.palette.title', 'Paleta')}
+                </Button>
               </div>
               
-              {components.length === 0 ? (
-                <Card className="border-dashed">
-                  <CardContent className="flex flex-col items-center justify-center py-8 text-center">
-                    <Puzzle className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                    <p className="text-muted-foreground">
-                      {t('admin.dashboards.noComponents', 'Nenhum componente adicionado')}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {t('admin.dashboards.addComponentHint', 'Use o botão acima para adicionar componentes')}
-                    </p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <DashboardComponentGrid
-                  components={components}
-                  layoutColumns={formData.layoutConfig.columns}
-                  onComponentsChange={handleComponentsChange}
-                  onRemoveComponent={handleRemoveComponent}
-                  onToggleVisibility={handleToggleComponentVisibility}
-                />
-              )}
-              
-              <p className="text-xs text-muted-foreground mt-4">
-                {t('admin.dashboards.dragHint', '💡 Arraste os componentes para reordenar. Use os controles de tamanho para ajustar largura e altura.')}
-              </p>
+              <div className={cn("grid gap-4", showPalette ? "lg:grid-cols-[1fr_280px]" : "")}>
+                {/* Visual Grid */}
+                <div className="space-y-4">
+                  <DashboardVisualGrid
+                    components={components}
+                    layoutColumns={formData.layoutConfig.columns}
+                    onComponentsChange={handleComponentsChange}
+                    onRemoveComponent={handleRemoveComponent}
+                    onToggleVisibility={handleToggleComponentVisibility}
+                  />
+                </div>
+                
+                {/* Component Palette */}
+                <AnimatePresence>
+                  {showPalette && (
+                    <motion.div
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 20 }}
+                      className="border rounded-lg p-3 bg-card h-fit sticky top-0"
+                    >
+                      <ComponentPalette onAddComponent={handleAddComponent} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </TabsContent>
             
             {/* Preview Tab */}
             <TabsContent value="preview" className="mt-0 space-y-4">
+              {isNew && <BuilderQuickTips step={3} />}
+              
               <p className="text-sm text-muted-foreground">
                 {t('admin.dashboards.previewDescription', 'Visualização em tempo real do dashboard com a configuração atual.')}
               </p>
@@ -778,15 +876,20 @@ export function DashboardEditorDialog({
                 components={components}
               />
               
-              <div className="p-3 rounded-lg bg-muted/50 border">
-                <p className="text-xs text-muted-foreground">
-                  {t('admin.dashboards.previewHint', '💡 Este é um preview visual simplificado. O dashboard real renderizará os componentes com dados reais.')}
-                </p>
-              </div>
+              <Card className="bg-muted/50">
+                <CardContent className="p-3">
+                  <p className="text-xs text-muted-foreground flex items-center gap-2">
+                    <Eye className="h-4 w-4" />
+                    {t('admin.dashboards.previewHint', 'Este é um preview visual simplificado. O dashboard real renderizará os componentes com dados reais.')}
+                  </p>
+                </CardContent>
+              </Card>
             </TabsContent>
             
             {/* Access Tab */}
             <TabsContent value="access" className="mt-0 space-y-4">
+              {isNew && <BuilderQuickTips step={4} />}
+              
               <p className="text-sm text-muted-foreground">
                 {t('admin.dashboards.accessDescription', 'Defina quais perfis de acesso podem visualizar e exportar este dashboard.')}
               </p>
@@ -795,9 +898,11 @@ export function DashboardEditorDialog({
                 {accessProfiles.map(profile => {
                   const access = dashboardAccess.find(a => a.profileId === profile.id);
                   return (
-                    <div
+                    <motion.div
                       key={profile.id}
-                      className="flex items-center justify-between p-3 rounded-lg border bg-card"
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
                     >
                       <div className="flex items-center gap-3">
                         <Badge 
@@ -812,14 +917,14 @@ export function DashboardEditorDialog({
                       </div>
                       
                       <div className="flex items-center gap-4">
-                        <label className="flex items-center gap-2 text-sm">
+                        <label className="flex items-center gap-2 text-sm cursor-pointer">
                           <Checkbox
                             checked={access?.canView || false}
                             onCheckedChange={() => handleToggleProfileAccess(profile.id, 'canView')}
                           />
                           {t('admin.dashboards.canView', 'Visualizar')}
                         </label>
-                        <label className="flex items-center gap-2 text-sm">
+                        <label className="flex items-center gap-2 text-sm cursor-pointer">
                           <Checkbox
                             checked={access?.canExport || false}
                             onCheckedChange={() => handleToggleProfileAccess(profile.id, 'canExport')}
@@ -827,28 +932,53 @@ export function DashboardEditorDialog({
                           {t('admin.dashboards.canExport', 'Exportar')}
                         </label>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
+                
+                {accessProfiles.length === 0 && (
+                  <Card className="border-dashed">
+                    <CardContent className="flex flex-col items-center justify-center py-8 text-center">
+                      <Users className="h-8 w-8 text-muted-foreground/50 mb-2" />
+                      <p className="text-sm text-muted-foreground">
+                        {t('admin.dashboards.noProfiles', 'Nenhum perfil de acesso configurado')}
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
             </TabsContent>
           </ScrollArea>
         </Tabs>
         
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 px-6 py-4 border-t">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            <X className="h-4 w-4 mr-2" />
-            {t('common.cancel', 'Cancelar')}
-          </Button>
-          <Button onClick={handleSave} disabled={saving}>
-            {saving ? (
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4 mr-2" />
-            )}
-            {t('common.save', 'Salvar')}
-          </Button>
+        <div className="px-6 py-4 border-t bg-muted/30">
+          {isNew ? (
+            <BuilderNavigation
+              currentStep={currentStepIndex}
+              totalSteps={totalSteps}
+              onPrevious={handlePrevious}
+              onNext={handleNext}
+              onFinish={handleSave}
+              canProceed={canProceed}
+              isLoading={saving}
+            />
+          ) : (
+            <div className="flex items-center justify-end gap-2">
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
+                <X className="h-4 w-4 mr-2" />
+                {t('common.cancel', 'Cancelar')}
+              </Button>
+              <Button onClick={handleSave} disabled={saving}>
+                {saving ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4 mr-2" />
+                )}
+                {t('common.save', 'Salvar')}
+              </Button>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
