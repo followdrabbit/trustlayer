@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -49,6 +49,8 @@ import {
   PanelLeftClose,
   PanelLeft,
   Magnet,
+  Undo2,
+  Redo2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -67,6 +69,8 @@ import {
 } from '@/lib/dashboardConfig';
 import { DraggableComponentPalette } from './DraggableComponentPalette';
 import { PaletteItemDragOverlay } from './DraggablePaletteItem';
+import { useHistoryState, useHistoryKeyboardShortcuts } from '@/hooks/useHistoryState';
+import { toast } from 'sonner';
 
 interface CanvasEditorProps {
   components: DashboardComponent[];
@@ -392,6 +396,60 @@ export function CanvasEditor({
   const [snapEnabled, setSnapEnabled] = useState(true);
   const [showGrid, setShowGrid] = useState(true);
 
+  // History state for undo/redo
+  const {
+    state: historyComponents,
+    setState: setHistoryComponents,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    historyLength,
+    futureLength,
+  } = useHistoryState<DashboardComponent[]>(components, {
+    onUndo: () => toast.info('Desfazer', { description: 'Alteração revertida', duration: 1500 }),
+    onRedo: () => toast.info('Refazer', { description: 'Alteração reaplicada', duration: 1500 }),
+  });
+
+  // Sync history state with parent when history changes
+  useEffect(() => {
+    if (historyComponents !== components) {
+      onComponentsChange(historyComponents);
+    }
+  }, [historyComponents]);
+
+  // Sync external changes to history (without adding to history stack)
+  useEffect(() => {
+    if (JSON.stringify(components) !== JSON.stringify(historyComponents)) {
+      setHistoryComponents(components, true);
+    }
+  }, [components]);
+
+  // Enable keyboard shortcuts
+  useHistoryKeyboardShortcuts(undo, redo, canUndo, canRedo, true);
+
+  // Handle delete key for selected component
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+
+      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIndex !== null) {
+        event.preventDefault();
+        onRemoveComponent(selectedIndex);
+        setSelectedIndex(null);
+        toast.info('Componente removido');
+      }
+
+      if (event.key === 'Escape') {
+        setSelectedIndex(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedIndex, onRemoveComponent]);
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 8 },
@@ -413,6 +471,7 @@ export function CanvasEditor({
     () => components.find((c, i) => (c.id || `temp-${i}`) === activeId),
     [components, activeId]
   );
+
 
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
@@ -566,12 +625,57 @@ export function CanvasEditor({
               
               <div className="h-4 w-px bg-border mx-1" />
               
+              {/* Undo/Redo buttons */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={undo}
+                    disabled={!canUndo}
+                  >
+                    <Undo2 className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  Desfazer (Ctrl+Z)
+                  {historyLength > 0 && <span className="ml-1 opacity-70">({historyLength})</span>}
+                </TooltipContent>
+              </Tooltip>
+              
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={redo}
+                    disabled={!canRedo}
+                  >
+                    <Redo2 className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  Refazer (Ctrl+Y)
+                  {futureLength > 0 && <span className="ml-1 opacity-70">({futureLength})</span>}
+                </TooltipContent>
+              </Tooltip>
+              
+              <div className="h-4 w-px bg-border mx-1" />
+              
               <span className="text-sm font-medium">Canvas</span>
               <Badge variant="outline" className="text-xs">
                 {layoutColumns} colunas
               </Badge>
             </div>
             <div className="flex items-center gap-3">
+              {(canUndo || canRedo) && (
+                <Badge variant="outline" className="text-[10px] gap-1">
+                  <Undo2 className="h-3 w-3" />
+                  {historyLength} | {futureLength}
+                </Badge>
+              )}
               {snapEnabled && (
                 <Badge variant="secondary" className="text-[10px] gap-1">
                   <Magnet className="h-3 w-3" />
@@ -696,8 +800,10 @@ export function CanvasEditor({
           {/* Help text */}
           <div className="p-2 border-t text-center">
             <p className="text-[10px] text-muted-foreground">
-              💡 Arraste da paleta para adicionar • Arraste componentes para reordenar • 
-              {snapEnabled && <span className="text-primary"> Snap ativo ({GRID_SIZE}px)</span>}
+              💡 <kbd className="px-1 py-0.5 rounded bg-muted text-[9px]">Ctrl+Z</kbd> Desfazer • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+Y</kbd> Refazer • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Del</kbd> Remover • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Esc</kbd> Desselecionar
             </p>
           </div>
         </div>
