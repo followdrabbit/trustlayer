@@ -397,6 +397,146 @@ graph LR
     useVoiceProfile --> SpeakerVerifier
 ```
 
+### Sistema de Branding Customizável
+
+O sistema permite que administradores personalizem a identidade visual da aplicação globalmente.
+
+```mermaid
+graph TB
+    subgraph "Admin Panel"
+        AdminSystem[AdminSystemPanel]
+        BrandingForm[Branding Form]
+        LogoUpload[Logo Upload]
+        NameInput[App Name Input]
+    end
+    
+    subgraph "Storage"
+        Bucket[branding bucket]
+        Settings[system_settings table]
+    end
+    
+    subgraph "Components"
+        AppBranding[AppBranding]
+        Sidebar[AppSidebar]
+        Login[Login Page]
+        Home[Home Page]
+    end
+    
+    AdminSystem --> BrandingForm
+    BrandingForm --> LogoUpload
+    BrandingForm --> NameInput
+    
+    LogoUpload --> Bucket
+    NameInput --> Settings
+    
+    Bucket --> AppBranding
+    Settings --> AppBranding
+    
+    AppBranding --> Sidebar
+    AppBranding --> Login
+    AppBranding --> Home
+```
+
+#### Componentes do Sistema de Branding
+
+| Componente | Arquivo | Descrição |
+|------------|---------|-----------|
+| `AppBranding` | `src/components/AppBranding.tsx` | Componente reutilizável para exibir logo e nome |
+| `useBranding` | `src/components/AppBranding.tsx` | Hook para acessar valores de branding |
+| `useSystemSettings` | `src/hooks/useSystemSettings.ts` | Hook para configurações do sistema |
+| `AdminSystemPanel` | `src/components/admin/AdminSystemPanel.tsx` | UI de administração do branding |
+
+#### Fluxo de Upload de Logo
+
+```mermaid
+sequenceDiagram
+    participant Admin as Administrador
+    participant Form as BrandingForm
+    participant Storage as Supabase Storage
+    participant DB as system_settings
+    participant UI as AppBranding
+
+    Admin->>Form: Seleciona arquivo
+    Form->>Form: Valida tipo (PNG/JPG/GIF/SVG/WebP)
+    Form->>Form: Valida tamanho (≤2MB)
+    Form->>Form: Preview local
+    
+    Admin->>Form: Clica "Salvar"
+    Form->>Storage: Upload para bucket 'branding'
+    Storage-->>Form: URL pública
+    Form->>DB: UPDATE app_logo_url
+    DB-->>Form: Sucesso
+    
+    UI->>DB: useSystemSettings()
+    DB-->>UI: app_logo_url, app_name
+    UI->>UI: Renderiza branding atualizado
+```
+
+#### Validações
+
+| Campo | Validação | Mensagem |
+|-------|-----------|----------|
+| Nome | Mínimo 2 caracteres | "Nome deve ter pelo menos 2 caracteres" |
+| Nome | Máximo 50 caracteres | "Nome deve ter no máximo 50 caracteres" |
+| Nome | Obrigatório | "Nome é obrigatório" |
+| Logo | Tipos permitidos | PNG, JPG, JPEG, GIF, SVG, WebP |
+| Logo | Tamanho máximo | 2MB |
+
+#### Uso do Componente AppBranding
+
+```tsx
+import { AppBranding, useBranding } from '@/components/AppBranding';
+
+// Uso como componente
+<AppBranding 
+  showLogo={true} 
+  showName={true} 
+  size="md" // 'sm' | 'md' | 'lg'
+  className="my-custom-class"
+/>
+
+// Uso como hook para valores individuais
+function MyComponent() {
+  const { appName, appLogoUrl, loading } = useBranding();
+  
+  return (
+    <div>
+      <h1>{appName}</h1>
+      {appLogoUrl && <img src={appLogoUrl} alt={appName} />}
+    </div>
+  );
+}
+```
+
+#### Configurações de Tamanho
+
+| Size | Logo | Ícone Fallback | Texto |
+|------|------|----------------|-------|
+| `sm` | 24x24px | 16x16px | `text-base font-semibold` |
+| `md` | 32x32px | 20x20px | `text-lg font-semibold` |
+| `lg` | 48x48px | 32x32px | `text-2xl font-bold` |
+
+#### Políticas RLS do Bucket
+
+```sql
+-- Bucket de branding (público para leitura)
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('branding', 'branding', true);
+
+-- Qualquer usuário autenticado pode ler
+CREATE POLICY "Branding assets are publicly accessible"
+ON storage.objects FOR SELECT
+USING (bucket_id = 'branding');
+
+-- Apenas admins podem fazer upload/atualizar/deletar
+CREATE POLICY "Only admins can manage branding"
+ON storage.objects FOR INSERT
+WITH CHECK (
+  bucket_id = 'branding' 
+  AND public.has_role('admin', auth.uid())
+);
+```
+
 ### Voice Profile System
 
 O sistema de perfil de voz permite cadastrar e verificar a identidade do usuário através de características vocais.
