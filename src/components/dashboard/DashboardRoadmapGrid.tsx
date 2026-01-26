@@ -29,19 +29,19 @@ const defaultColumnConfig = {
 
 const priorityStyles = {
   immediate: { 
-    color: 'border-red-500', 
-    bg: 'bg-red-50 dark:bg-red-950/20',
-    dotColor: 'bg-red-500' 
+    color: 'border-destructive', 
+    bg: 'bg-destructive/5',
+    dotColor: 'bg-destructive' 
   },
   short: { 
-    color: 'border-amber-500', 
-    bg: 'bg-amber-50 dark:bg-amber-950/20',
-    dotColor: 'bg-amber-500' 
+    color: 'border-warning', 
+    bg: 'bg-warning/5',
+    dotColor: 'bg-warning' 
   },
   medium: { 
-    color: 'border-blue-500', 
-    bg: 'bg-blue-50 dark:bg-blue-950/20',
-    dotColor: 'bg-blue-500' 
+    color: 'border-primary', 
+    bg: 'bg-primary/5',
+    dotColor: 'bg-primary' 
   },
 };
 

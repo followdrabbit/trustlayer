@@ -48,13 +48,13 @@ export interface VersionTagOption {
 }
 
 export const VERSION_TAG_OPTIONS: VersionTagOption[] = [
-  { id: 'approved', label: 'Aprovado', color: 'bg-green-500/10 text-green-600 border-green-500/30' },
-  { id: 'reviewed', label: 'Revisado', color: 'bg-blue-500/10 text-blue-600 border-blue-500/30' },
-  { id: 'baseline', label: 'Baseline', color: 'bg-purple-500/10 text-purple-600 border-purple-500/30' },
-  { id: 'draft', label: 'Rascunho', color: 'bg-yellow-500/10 text-yellow-600 border-yellow-500/30' },
-  { id: 'deprecated', label: 'Descontinuado', color: 'bg-red-500/10 text-red-600 border-red-500/30' },
-  { id: 'audit', label: 'Auditoria', color: 'bg-orange-500/10 text-orange-600 border-orange-500/30' },
-  { id: 'compliance', label: 'Compliance', color: 'bg-teal-500/10 text-teal-600 border-teal-500/30' },
+  { id: 'approved', label: 'Aprovado', color: 'bg-success/10 text-success border-success/30' },
+  { id: 'reviewed', label: 'Revisado', color: 'bg-primary/10 text-primary border-primary/30' },
+  { id: 'baseline', label: 'Baseline', color: 'bg-secondary text-secondary-foreground border-border' },
+  { id: 'draft', label: 'Rascunho', color: 'bg-warning/10 text-warning border-warning/30' },
+  { id: 'deprecated', label: 'Descontinuado', color: 'bg-destructive/10 text-destructive border-destructive/30' },
+  { id: 'audit', label: 'Auditoria', color: 'bg-muted text-muted-foreground border-border' },
+  { id: 'compliance', label: 'Compliance', color: 'bg-accent text-accent-foreground border-border' },
 ];
 
 export interface VersionDiff {
