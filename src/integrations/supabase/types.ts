@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_profiles: {
+        Row: {
+          color: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          display_name: string
+          icon: string | null
+          id: string
+          is_active: boolean
+          is_default: boolean
+          name: string
+          permissions: Json
+          profile_type: Database["public"]["Enums"]["profile_type"]
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          display_name: string
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          name: string
+          permissions?: Json
+          profile_type?: Database["public"]["Enums"]["profile_type"]
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          display_name?: string
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          name?: string
+          permissions?: Json
+          profile_type?: Database["public"]["Enums"]["profile_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_providers: {
         Row: {
           api_key_encrypted: string | null
@@ -143,6 +191,42 @@ export type Database = {
           updated_at?: string | null
           user_id?: string | null
           version?: string | null
+        }
+        Relationships: []
+      }
+      bulk_action_logs: {
+        Row: {
+          action_type: string
+          affected_count: number
+          affected_users: string[]
+          details: Json
+          id: string
+          ip_address: unknown
+          performed_at: string
+          performed_by: string
+          user_agent: string | null
+        }
+        Insert: {
+          action_type: string
+          affected_count: number
+          affected_users: string[]
+          details?: Json
+          id?: string
+          ip_address?: unknown
+          performed_at?: string
+          performed_by: string
+          user_agent?: string | null
+        }
+        Update: {
+          action_type?: string
+          affected_count?: number
+          affected_users?: string[]
+          details?: Json
+          id?: string
+          ip_address?: unknown
+          performed_at?: string
+          performed_by?: string
+          user_agent?: string | null
         }
         Relationships: []
       }
@@ -590,10 +674,14 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          deactivated_at: string | null
+          deactivated_by: string | null
           display_name: string | null
           email: string | null
           id: string
+          is_active: boolean
           language: string | null
+          last_login_at: string | null
           notify_assessment_updates: boolean | null
           notify_new_features: boolean | null
           notify_security_alerts: boolean | null
@@ -618,10 +706,14 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          deactivated_at?: string | null
+          deactivated_by?: string | null
           display_name?: string | null
           email?: string | null
           id?: string
+          is_active?: boolean
           language?: string | null
+          last_login_at?: string | null
           notify_assessment_updates?: boolean | null
           notify_new_features?: boolean | null
           notify_security_alerts?: boolean | null
@@ -646,10 +738,14 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deactivated_at?: string | null
+          deactivated_by?: string | null
           display_name?: string | null
           email?: string | null
           id?: string
+          is_active?: boolean
           language?: string | null
+          last_login_at?: string | null
           notify_assessment_updates?: boolean | null
           notify_new_features?: boolean | null
           notify_security_alerts?: boolean | null
@@ -1040,6 +1136,44 @@ export type Database = {
         }
         Relationships: []
       }
+      user_access_profiles: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          profile_id: string
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          expires_at?: string | null
+          id?: string
+          notes?: string | null
+          profile_id: string
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          expires_at?: string | null
+          id?: string
+          notes?: string | null
+          profile_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_access_profiles_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "access_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string | null
@@ -1155,6 +1289,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_permission: {
+        Args: { _permission: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1169,6 +1307,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
+      profile_type: "system" | "custom"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1297,6 +1436,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
+      profile_type: ["system", "custom"],
     },
   },
 } as const

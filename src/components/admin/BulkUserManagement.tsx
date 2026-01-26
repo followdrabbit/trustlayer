@@ -1,0 +1,566 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Users, 
+  UserCheck, 
+  UserX, 
+  Shield, 
+  Download, 
+  Trash2, 
+  Search,
+  Filter,
+  ChevronDown,
+  Check,
+  X,
+  RefreshCw,
+  Building,
+  Calendar,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  ShieldAlert,
+  ClipboardCheck,
+  BarChart2,
+  AlertTriangle,
+} from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from '@/components/ui/select';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useBulkUserManagement, UserWithProfile } from '@/hooks/useBulkUserManagement';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+
+const profileIcons: Record<string, React.ReactNode> = {
+  'eye': <Eye className="h-3 w-3" />,
+  'search': <Search className="h-3 w-3" />,
+  'shield-alert': <ShieldAlert className="h-3 w-3" />,
+  'bar-chart-2': <BarChart2 className="h-3 w-3" />,
+  'clipboard-check': <ClipboardCheck className="h-3 w-3" />,
+  'user': <Users className="h-3 w-3" />,
+};
+
+const profileColors: Record<string, string> = {
+  gray: 'bg-muted text-muted-foreground',
+  blue: 'bg-primary/10 text-primary',
+  red: 'bg-destructive/10 text-destructive',
+  green: 'bg-success/10 text-success',
+  purple: 'bg-primary/10 text-primary',
+};
+
+const roleColors: Record<string, string> = {
+  admin: 'bg-destructive/10 text-destructive',
+  moderator: 'bg-warning/10 text-warning-foreground',
+  user: 'bg-muted text-muted-foreground',
+};
+
+export function BulkUserManagement() {
+  const { t } = useTranslation();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  
+  const {
+    users,
+    allUsers,
+    accessProfiles,
+    loading,
+    selectedUserIds,
+    filters,
+    setFilters,
+    actionInProgress,
+    organizations,
+    selectAll,
+    clearSelection,
+    toggleSelection,
+    bulkToggleStatus,
+    bulkChangeRole,
+    bulkAssignProfile,
+    bulkDeleteUsers,
+    exportUsersToCSV,
+    refetch,
+  } = useBulkUserManagement();
+
+  const hasSelection = selectedUserIds.length > 0;
+  const allSelected = users.length > 0 && selectedUserIds.length === users.length;
+
+  const handleSelectAll = () => {
+    if (allSelected) {
+      clearSelection();
+    } else {
+      selectAll();
+    }
+  };
+
+  const getRoleBadge = (user: UserWithProfile) => {
+    const role = user.user_roles[0]?.role || 'user';
+    return (
+      <Badge variant="secondary" className={roleColors[role] || roleColors.user}>
+        {t(`admin.userManagement.roles.${role}`)}
+      </Badge>
+    );
+  };
+
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-4 w-64" />
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {[...Array(5)].map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full" />
+          ))}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Header with stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card className="p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Users className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold">{allUsers.length}</p>
+              <p className="text-sm text-muted-foreground">{t('admin.userManagement.stats.total')}</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-success/10">
+              <UserCheck className="h-5 w-5 text-success" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold">{allUsers.filter(u => u.is_active).length}</p>
+              <p className="text-sm text-muted-foreground">{t('admin.userManagement.stats.active')}</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-destructive/10">
+              <UserX className="h-5 w-5 text-destructive" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold">{allUsers.filter(u => !u.is_active).length}</p>
+              <p className="text-sm text-muted-foreground">{t('admin.userManagement.stats.inactive')}</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Shield className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold">
+                {allUsers.filter(u => u.user_roles.some(r => r.role === 'admin')).length}
+              </p>
+              <p className="text-sm text-muted-foreground">{t('admin.userManagement.stats.admins')}</p>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Main card */}
+      <Card>
+        <CardHeader className="border-b">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="h-5 w-5" />
+                {t('admin.users.title')}
+              </CardTitle>
+              <CardDescription>
+                {t('admin.users.description', { count: users.length, selected: selectedUserIds.length })}
+              </CardDescription>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={refetch}
+                disabled={actionInProgress}
+              >
+                <RefreshCw className={`h-4 w-4 mr-2 ${actionInProgress ? 'animate-spin' : ''}`} />
+                {t('common.refresh')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowFilters(!showFilters)}
+              >
+                <Filter className="h-4 w-4 mr-2" />
+                {t('common.filters')}
+                <ChevronDown className={`h-4 w-4 ml-1 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
+              </Button>
+            </div>
+          </div>
+
+          {/* Filters */}
+          <AnimatePresence>
+            {showFilters && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder={t('admin.users.searchPlaceholder')}
+                      value={filters.search || ''}
+                      onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                      className="pl-9"
+                    />
+                  </div>
+                  <Select
+                    value={filters.status || 'all'}
+                    onValueChange={(v) => setFilters({ ...filters, status: v as 'active' | 'inactive' | 'all' })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={t('admin.users.filterStatus')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('admin.users.statusAll')}</SelectItem>
+                      <SelectItem value="active">{t('admin.users.statusActive')}</SelectItem>
+                      <SelectItem value="inactive">{t('admin.users.statusInactive')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select
+                    value={filters.role || 'all'}
+                    onValueChange={(v) => setFilters({ ...filters, role: v === 'all' ? undefined : v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={t('admin.users.filterRole')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('admin.users.roleAll')}</SelectItem>
+                      <SelectItem value="admin">{t('admin.users.roles.admin')}</SelectItem>
+                      <SelectItem value="moderator">{t('admin.users.roles.moderator')}</SelectItem>
+                      <SelectItem value="user">{t('admin.users.roles.user')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {organizations.length > 0 && (
+                    <Select
+                      value={filters.organization || 'all'}
+                      onValueChange={(v) => setFilters({ ...filters, organization: v === 'all' ? undefined : v })}
+                    >
+                      <SelectTrigger>
+                        <Building className="h-4 w-4 mr-2" />
+                        <SelectValue placeholder={t('admin.users.filterOrg')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">{t('admin.users.orgAll')}</SelectItem>
+                        {organizations.map(org => (
+                          <SelectItem key={org} value={org}>{org}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </CardHeader>
+
+        <CardContent className="p-0">
+          {/* Bulk actions bar */}
+          <AnimatePresence>
+            {hasSelection && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="bg-muted/50 border-b px-4 py-3"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-medium">
+                    {t('admin.users.selected', { count: selectedUserIds.length })}
+                  </span>
+                  <div className="flex-1" />
+                  
+                  {/* Activate/Deactivate */}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => bulkToggleStatus(selectedUserIds, true)}
+                    disabled={actionInProgress}
+                  >
+                    <UserCheck className="h-4 w-4 mr-2" />
+                    {t('admin.users.bulk.activate')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => bulkToggleStatus(selectedUserIds, false)}
+                    disabled={actionInProgress}
+                  >
+                    <UserX className="h-4 w-4 mr-2" />
+                    {t('admin.users.bulk.deactivate')}
+                  </Button>
+
+                  {/* Change Role */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="sm" disabled={actionInProgress}>
+                        <Shield className="h-4 w-4 mr-2" />
+                        {t('admin.users.bulk.changeRole')}
+                        <ChevronDown className="h-4 w-4 ml-1" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="bg-background">
+                      <DropdownMenuItem onClick={() => bulkChangeRole(selectedUserIds, 'admin')}>
+                        <ShieldCheck className="h-4 w-4 mr-2 text-destructive" />
+                        {t('admin.userManagement.roles.admin')}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => bulkChangeRole(selectedUserIds, 'moderator')}>
+                        <Shield className="h-4 w-4 mr-2 text-warning" />
+                        {t('admin.userManagement.roles.moderator')}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => bulkChangeRole(selectedUserIds, 'user')}>
+                        <Users className="h-4 w-4 mr-2 text-muted-foreground" />
+                        {t('admin.userManagement.roles.user')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+
+                  {/* Assign Profile */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="sm" disabled={actionInProgress}>
+                        <ShieldCheck className="h-4 w-4 mr-2" />
+                        {t('admin.users.bulk.assignProfile')}
+                        <ChevronDown className="h-4 w-4 ml-1" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="bg-background">
+                      {accessProfiles.map(profile => (
+                        <DropdownMenuItem 
+                          key={profile.id}
+                          onClick={() => bulkAssignProfile(selectedUserIds, profile.id)}
+                        >
+                          <span className={`mr-2 p-1 rounded ${profileColors[profile.color || 'gray']}`}>
+                            {profileIcons[profile.icon || 'user']}
+                          </span>
+                          {profile.display_name}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+
+                  {/* Export */}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => exportUsersToCSV(selectedUserIds)}
+                    disabled={actionInProgress}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    {t('admin.users.bulk.export')}
+                  </Button>
+
+                  {/* Delete */}
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => setDeleteDialogOpen(true)}
+                    disabled={actionInProgress}
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    {t('admin.users.bulk.delete')}
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={clearSelection}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* User list */}
+          <ScrollArea className="h-[500px]">
+            <div className="divide-y">
+              {/* Header row */}
+              <div className="flex items-center gap-4 px-4 py-3 bg-muted/30 sticky top-0 z-10">
+                <Checkbox
+                  checked={allSelected}
+                  onCheckedChange={handleSelectAll}
+                />
+                <div className="flex-1 grid grid-cols-12 gap-4 text-sm font-medium text-muted-foreground">
+                  <div className="col-span-4">{t('admin.users.columns.user')}</div>
+                  <div className="col-span-2">{t('admin.users.columns.role')}</div>
+                  <div className="col-span-2">{t('admin.users.columns.status')}</div>
+                  <div className="col-span-2">{t('admin.users.columns.profiles')}</div>
+                  <div className="col-span-2">{t('admin.users.columns.lastLogin')}</div>
+                </div>
+              </div>
+
+              {/* User rows */}
+              {users.map((user, index) => (
+                <motion.div
+                  key={user.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.02 }}
+                  className={`flex items-center gap-4 px-4 py-3 hover:bg-muted/50 transition-colors ${
+                    selectedUserIds.includes(user.id) ? 'bg-primary/5' : ''
+                  }`}
+                >
+                  <Checkbox
+                    checked={selectedUserIds.includes(user.id)}
+                    onCheckedChange={() => toggleSelection(user.id)}
+                  />
+                  <div className="flex-1 grid grid-cols-12 gap-4 items-center">
+                    {/* User info */}
+                    <div className="col-span-4">
+                      <div className="font-medium truncate">{user.display_name || user.email}</div>
+                      <div className="text-sm text-muted-foreground truncate">{user.email}</div>
+                      {user.organization && (
+                        <div className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                          <Building className="h-3 w-3" />
+                          {user.organization}
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Role */}
+                    <div className="col-span-2">
+                      {getRoleBadge(user)}
+                    </div>
+                    
+                    {/* Status */}
+                    <div className="col-span-2">
+                      <Badge 
+                        variant={user.is_active ? 'default' : 'secondary'}
+                        className={user.is_active 
+                          ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' 
+                          : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
+                        }
+                      >
+                        {user.is_active ? (
+                          <><Check className="h-3 w-3 mr-1" />{t('admin.users.active')}</>
+                        ) : (
+                          <><X className="h-3 w-3 mr-1" />{t('admin.users.inactive')}</>
+                        )}
+                      </Badge>
+                    </div>
+                    
+                    {/* Access Profiles */}
+                    <div className="col-span-2 flex flex-wrap gap-1">
+                      {user.access_profiles.slice(0, 2).map(profile => (
+                        <Badge 
+                          key={profile.profile_id} 
+                          variant="outline" 
+                          className="text-xs"
+                        >
+                          {profile.profile_display_name}
+                        </Badge>
+                      ))}
+                      {user.access_profiles.length > 2 && (
+                        <Badge variant="outline" className="text-xs">
+                          +{user.access_profiles.length - 2}
+                        </Badge>
+                      )}
+                    </div>
+                    
+                    {/* Last login */}
+                    <div className="col-span-2 text-sm text-muted-foreground">
+                      {user.last_login_at ? (
+                        <div className="flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {format(new Date(user.last_login_at), 'dd/MM/yy HH:mm', { locale: ptBR })}
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground/50">{t('admin.users.neverLoggedIn')}</span>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+
+              {users.length === 0 && (
+                <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+                  <Users className="h-12 w-12 mb-4 opacity-50" />
+                  <p>{t('admin.users.noResults')}</p>
+                </div>
+              )}
+            </div>
+          </ScrollArea>
+        </CardContent>
+      </Card>
+
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+              {t('admin.users.deleteConfirm.title')}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('admin.users.deleteConfirm.description', { count: selectedUserIds.length })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                bulkDeleteUsers(selectedUserIds);
+                setDeleteDialogOpen(false);
+              }}
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              {t('admin.users.deleteConfirm.confirm')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
