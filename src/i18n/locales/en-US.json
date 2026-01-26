@@ -1692,6 +1692,19 @@
           "method": "Method",
           "true": "Active",
           "false": "Inactive"
+        },
+        "pdf": {
+          "export": "PDF",
+          "exportTooltip": "Export filtered history to PDF for auditing",
+          "exportSuccess": "PDF report exported successfully",
+          "exportError": "Error exporting PDF report",
+          "title": "Audit Report - Action History",
+          "filtersApplied": "Filters Applied",
+          "noFilters": "No filters applied - showing all events",
+          "totalEvents": "Total Events",
+          "eventsList": "Events List",
+          "noEvents": "No events recorded for this period",
+          "complianceNote": "Document generated for audit and compliance purposes"
         }
       }
     }

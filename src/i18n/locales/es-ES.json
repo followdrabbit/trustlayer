@@ -1692,6 +1692,19 @@
           "method": "Método",
           "true": "Activo",
           "false": "Inactivo"
+        },
+        "pdf": {
+          "export": "PDF",
+          "exportTooltip": "Exportar historial filtrado a PDF para auditoría",
+          "exportSuccess": "Informe PDF exportado con éxito",
+          "exportError": "Error al exportar informe PDF",
+          "title": "Informe de Auditoría - Historial de Acciones",
+          "filtersApplied": "Filtros Aplicados",
+          "noFilters": "Sin filtros aplicados - mostrando todos los eventos",
+          "totalEvents": "Total de Eventos",
+          "eventsList": "Lista de Eventos",
+          "noEvents": "Ningún evento registrado para este período",
+          "complianceNote": "Documento generado con fines de auditoría y cumplimiento"
         }
       }
     }

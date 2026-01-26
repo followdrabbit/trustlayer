@@ -21,6 +21,8 @@ import {
   X,
   CalendarIcon,
   Key,
+  FileDown,
+  Loader2,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -41,8 +43,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import i18n from '@/i18n';
+import { generateTimelinePDF } from '@/lib/userTimelinePdfExport';
 
 interface TimelineEvent {
   id: string;
@@ -56,6 +66,7 @@ interface TimelineEvent {
 interface UserActionTimelineProps {
   userId: string;
   userName?: string;
+  userEmail?: string;
   maxHeight?: string;
 }
 
@@ -127,6 +138,7 @@ const getActionColor = (actionType: string): string => {
 export function UserActionTimeline({ 
   userId, 
   userName,
+  userEmail,
   maxHeight = '400px' 
 }: UserActionTimelineProps) {
   const { t } = useTranslation();
@@ -134,6 +146,7 @@ export function UserActionTimeline({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedEvents, setExpandedEvents] = useState<Set<string>>(new Set());
+  const [exporting, setExporting] = useState(false);
   
   // Filter states
   const [eventTypeFilter, setEventTypeFilter] = useState<EventTypeFilter>('all');
@@ -242,6 +255,30 @@ export function UserActionTimeline({
     setPeriodFilter('all');
     setCustomStartDate(undefined);
     setCustomEndDate(undefined);
+  };
+
+  const handleExportPDF = async () => {
+    setExporting(true);
+    try {
+      await generateTimelinePDF({
+        events: filteredEvents,
+        userName: userName || userId,
+        userEmail,
+        generatedAt: new Date(),
+        filters: {
+          eventType: eventTypeFilter,
+          period: periodFilter,
+          startDate: customStartDate,
+          endDate: customEndDate,
+        },
+      });
+      toast.success(t('admin.userManagement.timeline.pdf.exportSuccess'));
+    } catch (err) {
+      console.error('Error exporting timeline PDF:', err);
+      toast.error(t('admin.userManagement.timeline.pdf.exportError'));
+    } finally {
+      setExporting(false);
+    }
   };
 
   const toggleEventExpanded = (eventId: string) => {
@@ -384,7 +421,7 @@ export function UserActionTimeline({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-sm font-medium flex items-center gap-2">
             <History className="h-4 w-4" />
             {t('admin.userManagement.timeline.title')}
@@ -394,20 +431,47 @@ export function UserActionTimeline({
               </Badge>
             )}
           </CardTitle>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowFilters(!showFilters)}
-            className="h-8"
-          >
-            <Filter className="h-4 w-4 mr-1" />
-            {t('admin.userManagement.timeline.filters.title')}
-            {activeFiltersCount > 0 && (
-              <Badge variant="secondary" className="ml-1 h-5 px-1.5">
-                {activeFiltersCount}
-              </Badge>
-            )}
-          </Button>
+          <div className="flex items-center gap-2">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleExportPDF}
+                    disabled={exporting || filteredEvents.length === 0}
+                    className="h-8"
+                  >
+                    {exporting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileDown className="h-4 w-4" />
+                    )}
+                    <span className="sr-only md:not-sr-only md:ml-1">
+                      {t('admin.userManagement.timeline.pdf.export')}
+                    </span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {t('admin.userManagement.timeline.pdf.exportTooltip')}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowFilters(!showFilters)}
+              className="h-8"
+            >
+              <Filter className="h-4 w-4 mr-1" />
+              {t('admin.userManagement.timeline.filters.title')}
+              {activeFiltersCount > 0 && (
+                <Badge variant="secondary" className="ml-1 h-5 px-1.5">
+                  {activeFiltersCount}
+                </Badge>
+              )}
+            </Button>
+          </div>
         </div>
 
         {/* Filters Panel */}
