@@ -73,6 +73,15 @@ const PERIOD_FILTERS = [
   { value: '1y', label: '1 ano' },
 ];
 
+type DomainFilter = 'all' | 'AI_SECURITY' | 'CLOUD_SECURITY' | 'DEVSECOPS';
+
+const DOMAIN_FILTERS: { value: DomainFilter; label: string }[] = [
+  { value: 'all', label: 'Todos os Domínios' },
+  { value: 'AI_SECURITY', label: 'AI Security' },
+  { value: 'CLOUD_SECURITY', label: 'Cloud Security' },
+  { value: 'DEVSECOPS', label: 'DevSecOps' },
+];
+
 const getPeriodStartDate = (period: PeriodFilter): Date => {
   switch (period) {
     case '7d': return subDays(new Date(), 7);
@@ -109,6 +118,7 @@ export function AdminUsageDashboard() {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<PeriodFilter>('30d');
+  const [domainFilter, setDomainFilter] = useState<DomainFilter>('all');
   const [stats, setStats] = useState<UsageStats>({
     totalUsers: 0,
     activeUsersInPeriod: 0,
@@ -125,7 +135,7 @@ export function AdminUsageDashboard() {
 
   useEffect(() => {
     loadUsageStats();
-  }, [period]);
+  }, [period, domainFilter]);
 
   const loadUsageStats = async () => {
     try {
@@ -140,40 +150,56 @@ export function AdminUsageDashboard() {
         .from('profiles')
         .select('id', { count: 'exact', head: true });
 
-      // Get active users in selected period
-      const { data: activeUsersData } = await supabase
+      // Get active users in selected period (with domain filter)
+      let activeUsersQuery = supabase
         .from('answers')
         .select('user_id')
         .gte('updated_at', periodStart);
+      if (domainFilter !== 'all') {
+        activeUsersQuery = activeUsersQuery.eq('security_domain_id', domainFilter);
+      }
+      const { data: activeUsersData } = await activeUsersQuery;
 
       const uniqueActiveInPeriod = new Set(activeUsersData?.map(a => a.user_id) || []).size;
 
-      // Get active users in previous period
-      const { data: previousActiveUsersData } = await supabase
+      // Get active users in previous period (with domain filter)
+      let previousActiveUsersQuery = supabase
         .from('answers')
         .select('user_id')
         .gte('updated_at', previousStart)
         .lt('updated_at', previousEnd);
+      if (domainFilter !== 'all') {
+        previousActiveUsersQuery = previousActiveUsersQuery.eq('security_domain_id', domainFilter);
+      }
+      const { data: previousActiveUsersData } = await previousActiveUsersQuery;
 
       const uniqueActivePreviousPeriod = new Set(previousActiveUsersData?.map(a => a.user_id) || []).size;
 
-      // Get total assessments in period
-      const { data: assessmentsData } = await supabase
+      // Get total assessments in period (with domain filter)
+      let assessmentsQuery = supabase
         .from('answers')
         .select('user_id, security_domain_id')
         .gte('updated_at', periodStart);
+      if (domainFilter !== 'all') {
+        assessmentsQuery = assessmentsQuery.eq('security_domain_id', domainFilter);
+      }
+      const { data: assessmentsData } = await assessmentsQuery;
 
       const uniqueAssessments = new Set(
         assessmentsData?.map(a => `${a.user_id}-${a.security_domain_id}`) || []
       );
       const totalAnswers = assessmentsData?.length || 0;
 
-      // Get assessments in previous period
-      const { data: previousAssessmentsData } = await supabase
+      // Get assessments in previous period (with domain filter)
+      let previousAssessmentsQuery = supabase
         .from('answers')
         .select('user_id, security_domain_id')
         .gte('updated_at', previousStart)
         .lt('updated_at', previousEnd);
+      if (domainFilter !== 'all') {
+        previousAssessmentsQuery = previousAssessmentsQuery.eq('security_domain_id', domainFilter);
+      }
+      const { data: previousAssessmentsData } = await previousAssessmentsQuery;
 
       const uniquePreviousAssessments = new Set(
         previousAssessmentsData?.map(a => `${a.user_id}-${a.security_domain_id}`) || []
@@ -193,7 +219,7 @@ export function AdminUsageDashboard() {
         color: DOMAIN_COLORS[domain] || 'hsl(var(--chart-4))',
       }));
 
-      // Recent activity based on period
+      // Recent activity based on period (with domain filter)
       const recentActivity: { date: string; count: number }[] = [];
       const activityPoints = getActivityDays(period);
       
@@ -203,11 +229,15 @@ export function AdminUsageDashboard() {
           const monthStart = subMonths(startOfDay(new Date()), i);
           const monthEnd = subMonths(startOfDay(new Date()), i - 1);
           
-          const { count } = await supabase
+          let monthQuery = supabase
             .from('answers')
             .select('id', { count: 'exact', head: true })
             .gte('updated_at', monthStart.toISOString())
             .lt('updated_at', monthEnd.toISOString());
+          if (domainFilter !== 'all') {
+            monthQuery = monthQuery.eq('security_domain_id', domainFilter);
+          }
+          const { count } = await monthQuery;
 
           recentActivity.push({
             date: format(monthStart, 'MMM', { locale: ptBR }),
@@ -220,11 +250,15 @@ export function AdminUsageDashboard() {
           const date = startOfDay(subDays(new Date(), i));
           const nextDate = startOfDay(subDays(new Date(), i - 1));
           
-          const { count } = await supabase
+          let dayQuery = supabase
             .from('answers')
             .select('id', { count: 'exact', head: true })
             .gte('updated_at', date.toISOString())
             .lt('updated_at', nextDate.toISOString());
+          if (domainFilter !== 'all') {
+            dayQuery = dayQuery.eq('security_domain_id', domainFilter);
+          }
+          const { count } = await dayQuery;
 
           recentActivity.push({
             date: format(date, 'dd/MM', { locale: ptBR }),
@@ -254,11 +288,15 @@ export function AdminUsageDashboard() {
           icon: getFeatureIcon(feature),
         }));
 
-      // Framework usage from answers in period
-      const { data: frameworkData } = await supabase
+      // Framework usage from answers in period (with domain filter)
+      let frameworkQuery = supabase
         .from('answers')
         .select('framework_id')
         .gte('updated_at', periodStart);
+      if (domainFilter !== 'all') {
+        frameworkQuery = frameworkQuery.eq('security_domain_id', domainFilter);
+      }
+      const { data: frameworkData } = await frameworkQuery;
 
       const frameworkCounts: Record<string, number> = {};
       frameworkData?.forEach(a => {
@@ -576,16 +614,43 @@ export function AdminUsageDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Period Filter and Export Buttons */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <DashboardFilterBar
-          filters={PERIOD_FILTERS.map(f => ({
-            value: f.value,
-            label: f.label,
-          }))}
-          activeFilter={period}
-          onFilterChange={(value) => setPeriod(value as PeriodFilter)}
-        />
+      {/* Period Filter, Domain Filter and Export Buttons */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row gap-4">
+          <DashboardFilterBar
+            filters={PERIOD_FILTERS.map(f => ({
+              value: f.value,
+              label: f.label,
+            }))}
+            activeFilter={period}
+            onFilterChange={(value) => setPeriod(value as PeriodFilter)}
+          />
+          
+          {/* Domain Filter */}
+          <div className="flex items-center gap-1 p-1 bg-muted/50 rounded-lg">
+            {DOMAIN_FILTERS.map((filter) => (
+              <Button
+                key={filter.value}
+                variant={domainFilter === filter.value ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setDomainFilter(filter.value)}
+                className="h-8 text-xs gap-1.5"
+              >
+                {filter.value !== 'all' && (
+                  <div 
+                    className="w-2 h-2 rounded-full" 
+                    style={{ backgroundColor: DOMAIN_COLORS[filter.value] || 'hsl(var(--primary))' }}
+                  />
+                )}
+                {filter.value === 'all' && <Shield className="h-3 w-3" />}
+                <span className="hidden sm:inline">{filter.label}</span>
+                <span className="sm:hidden">
+                  {filter.value === 'all' ? 'Todos' : filter.label.split(' ')[0]}
+                </span>
+              </Button>
+            ))}
+          </div>
+        </div>
         
         <div className="flex gap-2">
           <Button
@@ -608,6 +673,27 @@ export function AdminUsageDashboard() {
           </Button>
         </div>
       </div>
+      
+      {/* Active Domain Filter Badge */}
+      {domainFilter !== 'all' && (
+        <div className="flex items-center gap-2">
+          <Badge variant="secondary" className="gap-1.5 py-1">
+            <div 
+              className="w-2 h-2 rounded-full" 
+              style={{ backgroundColor: DOMAIN_COLORS[domainFilter] }}
+            />
+            Filtrando por: {DOMAIN_LABELS[domainFilter]}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-4 w-4 p-0 ml-1 hover:bg-transparent"
+              onClick={() => setDomainFilter('all')}
+            >
+              ×
+            </Button>
+          </Badge>
+        </div>
+      )}
 
       {/* KPI Cards */}
       <div className="grid gap-4 md:grid-cols-4">
