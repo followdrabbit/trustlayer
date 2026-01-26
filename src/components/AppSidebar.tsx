@@ -165,6 +165,7 @@ export function AppSidebar() {
 
   // Admin submenu items
   const adminSubItems = [
+    { path: '/admin', label: t('admin.overview', 'Visão Geral'), icon: Shield, description: t('admin.overviewDesc', 'Painel principal') },
     { path: '/admin/usage', label: t('admin.usage', 'Uso'), icon: BarChart3, description: t('admin.usageDesc', 'Estatísticas e métricas') },
     { path: '/admin/dashboards', label: t('admin.dashboards', 'Dashboards'), icon: LayoutDashboard, description: t('admin.dashboardsDesc', 'Personalizar dashboards') },
     { path: '/admin/content', label: t('admin.content', 'Conteúdo'), icon: BookMarked, description: t('admin.contentDesc', 'Domínios e frameworks') },
