@@ -89,6 +89,7 @@ import { DraggableComponentPalette } from './DraggableComponentPalette';
 import { PaletteItemDragOverlay } from './DraggablePaletteItem';
 import { useHistoryState, useHistoryKeyboardShortcuts } from '@/hooks/useHistoryState';
 import { CanvasMinimap } from './CanvasMinimap';
+import { useMarqueeSelection, MarqueeOverlay, rectsIntersect } from './MarqueeSelection';
 import { toast } from 'sonner';
 
 interface CanvasEditorProps {
@@ -181,6 +182,8 @@ function CanvasCell({
       ref={setNodeRef}
       style={style}
       layout
+      data-component="true"
+      data-component-index={index}
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{
         opacity: isDragging ? 0.5 : component.isVisible ? 1 : 0.5,
@@ -860,6 +863,51 @@ export function CanvasEditor({
     }
   }, []);
 
+  // Grid container ref for marquee selection
+  const gridContainerRef = useRef<HTMLDivElement>(null);
+
+  // Handle marquee selection complete
+  const handleMarqueeSelectionComplete = useCallback((selectionRect: DOMRect) => {
+    if (!gridContainerRef.current) return;
+    
+    const componentElements = gridContainerRef.current.querySelectorAll('[data-component="true"]');
+    const newSelectedIndices: number[] = [];
+    
+    componentElements.forEach((element) => {
+      const index = parseInt(element.getAttribute('data-component-index') || '-1', 10);
+      if (index < 0) return;
+      
+      const elementRect = element.getBoundingClientRect();
+      const containerRect = gridContainerRef.current!.getBoundingClientRect();
+      
+      // Get element position relative to grid container
+      const scale = zoomLevel / 100;
+      const relativeRect = new DOMRect(
+        (elementRect.left - containerRect.left + (scrollContainerRef.current?.scrollLeft || 0)) / scale,
+        (elementRect.top - containerRect.top + (scrollContainerRef.current?.scrollTop || 0)) / scale,
+        elementRect.width / scale,
+        elementRect.height / scale
+      );
+      
+      if (rectsIntersect(selectionRect, relativeRect)) {
+        newSelectedIndices.push(index);
+      }
+    });
+    
+    if (newSelectedIndices.length > 0) {
+      setSelectedIndices(newSelectedIndices);
+      toast.info(`${newSelectedIndices.length} componentes selecionados`);
+    }
+  }, [zoomLevel]);
+
+  // Marquee selection hook
+  const { isSelecting, marqueeRect, handleMouseDown: handleMarqueeMouseDown } = useMarqueeSelection({
+    containerRef: gridContainerRef,
+    onSelectionComplete: handleMarqueeSelectionComplete,
+    isEnabled: components.length > 0,
+    zoomLevel,
+  });
+
   return (
     <DndContext
       sensors={sensors}
@@ -1146,8 +1194,10 @@ export function CanvasEditor({
               ) : (
                 <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
                   <div
-                    className="grid gap-4 p-4"
+                    ref={gridContainerRef}
+                    className="grid gap-4 p-4 relative"
                     style={{ gridTemplateColumns: `repeat(${layoutColumns}, minmax(0, 1fr))` }}
+                    onMouseDown={handleMarqueeMouseDown}
                   >
                     <AnimatePresence mode="popLayout">
                       {components.map((component, index) => (
@@ -1165,6 +1215,13 @@ export function CanvasEditor({
                         />
                       ))}
                     </AnimatePresence>
+                    
+                    {/* Marquee selection overlay */}
+                    <MarqueeOverlay 
+                      marqueeRect={marqueeRect} 
+                      isSelecting={isSelecting} 
+                      zoomLevel={zoomLevel}
+                    />
                   </div>
                 </SortableContext>
               )}
@@ -1410,11 +1467,11 @@ export function CanvasEditor({
           {/* Help text */}
           <div className="p-2 border-t text-center">
             <p className="text-[10px] text-muted-foreground">
-              💡 <kbd className="px-1 py-0.5 rounded bg-muted text-[9px]">Shift+Click</kbd> Multi-seleção • 
+              💡 <kbd className="px-1 py-0.5 rounded bg-muted text-[9px]">Arrastar</kbd> Seleção retangular • 
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Shift+Click</kbd> Multi-seleção • 
               <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+A</kbd> Selecionar todos • 
               <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+D</kbd> Duplicar • 
-              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Del</kbd> Remover • 
-              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Ctrl+Scroll</kbd> Zoom
+              <kbd className="px-1 py-0.5 rounded bg-muted text-[9px] ml-1">Del</kbd> Remover
             </p>
           </div>
         </div>
