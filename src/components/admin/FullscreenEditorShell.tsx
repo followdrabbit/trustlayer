@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Keyboard,
   GripHorizontal,
+  RotateCcw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -83,6 +84,15 @@ const saveWindowPreferences = (prefs: WindowPreferences): void => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
   } catch (e) {
     console.warn('Failed to save window preferences:', e);
+  }
+};
+
+// Clear preferences from localStorage
+const clearWindowPreferences = (): void => {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {
+    console.warn('Failed to clear window preferences:', e);
   }
 };
 
@@ -500,6 +510,16 @@ export function FullscreenEditorShell({
     setTimeout(() => setIsTransitioning(false), 300);
   }, []);
 
+  const handleResetPreferences = useCallback(() => {
+    setIsTransitioning(true);
+    clearWindowPreferences();
+    setWindowState('fullscreen');
+    setPosition({ x: 0, y: 0 });
+    setSize({ width: 0, height: 0 });
+    setPreSnapState(null);
+    setTimeout(() => setIsTransitioning(false), 300);
+  }, []);
+
   const handleTitleBarMouseDown = useCallback((e: React.MouseEvent) => {
     if (windowState === 'fullscreen' || windowState === 'minimized') return;
     if ((e.target as HTMLElement).closest('button')) return;
@@ -902,6 +922,23 @@ export function FullscreenEditorShell({
             )}
             
             <div className="w-px h-5 bg-border mx-1" />
+
+            {/* Reset Preferences */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 hover:bg-muted"
+                  onClick={handleResetPreferences}
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {t('admin.dashboards.resetWindow', 'Resetar janela')}
+              </TooltipContent>
+            </Tooltip>
             
             {/* Minimize */}
             <Tooltip>
