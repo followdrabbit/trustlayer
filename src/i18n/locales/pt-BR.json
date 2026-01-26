@@ -364,9 +364,18 @@
     "selectResponse": "Selecione sua resposta",
     "selectEvidence": "Selecione o status da evidência"
   },
-  "settings": {
+"settings": {
     "title": "Configurações",
     "subtitle": "Gerencie a estrutura, biblioteca e configurações da plataforma",
+    "myPreferences": "Minhas Preferências",
+    "myPreferencesDesc": "Personalize sua experiência na plataforma",
+    "myAssessment": "Minha Avaliação",
+    "myAssessmentDesc": "Configure preferências da sua avaliação pessoal",
+    "assessmentPreferences": "Preferências de Avaliação",
+    "assessmentPreferencesDesc": "Configure como você deseja ver e interagir com suas avaliações",
+    "assessmentNote": "As configurações de frameworks, questões e conteúdo são gerenciadas pelos administradores do sistema.",
+    "goToAssessment": "Ir para Avaliação",
+    "preferenceSaved": "Preferência salva!",
     "frameworks": "Frameworks",
     "frameworkManagement": "Gerenciamento de Frameworks",
     "domains": "Domínios",
