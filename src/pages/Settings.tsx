@@ -465,7 +465,7 @@ export default function Settings() {
                             className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-4 py-2 gap-2"
                           >
                             <Sun className="h-4 w-4" />
-                            <span className="hidden sm:inline">{t('profile.light')}</span>
+                            <span className="hidden sm:inline">{t('profile.lightMode')}</span>
                           </ToggleGroupItem>
                           <ToggleGroupItem
                             value="dark"
@@ -473,7 +473,7 @@ export default function Settings() {
                             className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-4 py-2 gap-2"
                           >
                             <Moon className="h-4 w-4" />
-                            <span className="hidden sm:inline">{t('profile.dark')}</span>
+                            <span className="hidden sm:inline">{t('profile.darkMode')}</span>
                           </ToggleGroupItem>
                           <ToggleGroupItem
                             value="system"
@@ -481,7 +481,7 @@ export default function Settings() {
                             className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-4 py-2 gap-2"
                           >
                             <Monitor className="h-4 w-4" />
-                            <span className="hidden sm:inline">{t('profile.system')}</span>
+                            <span className="hidden sm:inline">{t('profile.systemMode')}</span>
                           </ToggleGroupItem>
                         </ToggleGroup>
                       </CardContent>
