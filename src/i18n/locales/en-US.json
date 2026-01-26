@@ -1782,6 +1782,15 @@
         "periodTo": "Period To",
         "uniqueAdmins": "Unique Administrators",
         "filtersApplied": "Filters Applied"
+      },
+      "preview": {
+        "title": "Data Preview",
+        "loading": "Loading preview...",
+        "records": "{{count}} records",
+        "usersAffected": "{{count}} users affected",
+        "actionsSummary": "Actions Summary",
+        "noRecords": "No records found",
+        "loadPreview": "Load Preview"
       }
     }
   },

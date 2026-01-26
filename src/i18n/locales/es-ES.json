@@ -1782,6 +1782,15 @@
         "periodTo": "Período Hasta",
         "uniqueAdmins": "Administradores Únicos",
         "filtersApplied": "Filtros Aplicados"
+      },
+      "preview": {
+        "title": "Vista Previa",
+        "loading": "Cargando vista previa...",
+        "records": "{{count}} registros",
+        "usersAffected": "{{count}} usuarios afectados",
+        "actionsSummary": "Resumen por Acción",
+        "noRecords": "No se encontraron registros",
+        "loadPreview": "Cargar Vista Previa"
       }
     }
   },

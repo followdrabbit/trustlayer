@@ -137,6 +137,12 @@ export function BulkUserManagement() {
   const [auditDateTo, setAuditDateTo] = useState<Date | undefined>();
   const [auditActionType, setAuditActionType] = useState<string>('all');
   const [auditPeriodPreset, setAuditPeriodPreset] = useState<string>('custom');
+  const [auditPreview, setAuditPreview] = useState<{
+    loading: boolean;
+    totalRecords: number;
+    totalAffected: number;
+    actionSummary: { action: string; count: number }[];
+  } | null>(null);
   
   const {
     users,
@@ -253,9 +259,48 @@ export function BulkUserManagement() {
     setAuditDateTo(undefined);
     setAuditActionType('all');
     setAuditPeriodPreset('custom');
+    setAuditPreview(null);
   };
 
   const hasAuditFilters = auditDateFrom || auditDateTo || auditActionType !== 'all';
+
+  // Load preview data for audit export
+  const loadAuditPreview = useCallback(async () => {
+    setAuditPreview({ loading: true, totalRecords: 0, totalAffected: 0, actionSummary: [] });
+    try {
+      const filters = {
+        dateFrom: auditDateFrom,
+        dateTo: auditDateTo,
+        actionTypes: auditActionType !== 'all' ? [auditActionType] : undefined,
+      };
+      
+      const logs = await fetchAllAuditLogs(filters);
+      
+      // Calculate summary
+      const actionCounts = new Map<string, number>();
+      let totalAffected = 0;
+      
+      logs.forEach(log => {
+        const current = actionCounts.get(log.action_type) || 0;
+        actionCounts.set(log.action_type, current + 1);
+        totalAffected += log.affected_count;
+      });
+      
+      const actionSummary = Array.from(actionCounts.entries())
+        .map(([action, count]) => ({ action, count }))
+        .sort((a, b) => b.count - a.count);
+      
+      setAuditPreview({
+        loading: false,
+        totalRecords: logs.length,
+        totalAffected,
+        actionSummary,
+      });
+    } catch (error) {
+      console.error('Error loading audit preview:', error);
+      setAuditPreview({ loading: false, totalRecords: 0, totalAffected: 0, actionSummary: [] });
+    }
+  }, [auditDateFrom, auditDateTo, auditActionType]);
 
   // Quick period presets for audit export
   const PERIOD_PRESETS = [
@@ -611,6 +656,73 @@ export function BulkUserManagement() {
                           ))}
                         </SelectContent>
                       </Select>
+                    </div>
+
+                    {/* Preview Section */}
+                    <div className="space-y-2 pt-2 border-t">
+                      <div className="flex items-center justify-between">
+                        <label className="text-sm font-medium">{t('admin.bulkAudit.preview.title')}</label>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={loadAuditPreview}
+                          disabled={auditPreview?.loading}
+                        >
+                          {auditPreview?.loading ? (
+                            <RefreshCw className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <Eye className="h-3 w-3" />
+                          )}
+                          <span className="ml-1 text-xs">{t('admin.bulkAudit.preview.loadPreview')}</span>
+                        </Button>
+                      </div>
+                      
+                      {auditPreview?.loading && (
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <RefreshCw className="h-3 w-3 animate-spin" />
+                          {t('admin.bulkAudit.preview.loading')}
+                        </div>
+                      )}
+                      
+                      {auditPreview && !auditPreview.loading && (
+                        <div className="space-y-2 text-sm">
+                          {auditPreview.totalRecords === 0 ? (
+                            <p className="text-muted-foreground">{t('admin.bulkAudit.preview.noRecords')}</p>
+                          ) : (
+                            <>
+                              <div className="flex items-center gap-4">
+                                <Badge variant="secondary" className="font-mono">
+                                  {t('admin.bulkAudit.preview.records', { count: auditPreview.totalRecords })}
+                                </Badge>
+                                <Badge variant="outline" className="font-mono">
+                                  {t('admin.bulkAudit.preview.usersAffected', { count: auditPreview.totalAffected })}
+                                </Badge>
+                              </div>
+                              
+                              {auditPreview.actionSummary.length > 0 && (
+                                <div className="space-y-1">
+                                  <p className="text-xs text-muted-foreground">{t('admin.bulkAudit.preview.actionsSummary')}:</p>
+                                  <div className="flex flex-wrap gap-1">
+                                    {auditPreview.actionSummary.slice(0, 5).map(({ action, count }) => {
+                                      const actionType = ACTION_TYPES.find(a => a.value === action);
+                                      return (
+                                        <Badge key={action} variant="outline" className="text-xs">
+                                          {actionType ? t(actionType.labelKey) : action}: {count}
+                                        </Badge>
+                                      );
+                                    })}
+                                    {auditPreview.actionSummary.length > 5 && (
+                                      <Badge variant="outline" className="text-xs">
+                                        +{auditPreview.actionSummary.length - 5}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {/* Export Buttons */}
