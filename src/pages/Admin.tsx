@@ -20,6 +20,7 @@ import {
   Activity,
   Settings2,
   ChevronRight,
+  Loader2,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -82,12 +83,18 @@ export default function Admin() {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
+  const [loadingSection, setLoadingSection] = useState<string | null>(null);
   const [stats, setStats] = useState({
     usersCount: 0,
     domainsCount: 0,
     frameworksCount: 0,
     questionsCount: 0,
   });
+
+  // Clear loading state when route changes
+  useEffect(() => {
+    setLoadingSection(null);
+  }, [location.pathname]);
 
   // Admin sections with icons and descriptions
   const adminSections: AdminSection[] = [
@@ -213,6 +220,14 @@ export default function Admin() {
           {adminSections.map((section) => {
             const Icon = section.icon;
             const isActive = location.pathname.startsWith(section.path);
+            const isLoading = loadingSection === section.path;
+            
+            const handleClick = () => {
+              if (!isActive && !isLoading) {
+                setLoadingSection(section.path);
+                navigate(section.path);
+              }
+            };
             
             return (
               <Tooltip key={section.path}>
@@ -227,20 +242,26 @@ export default function Admin() {
                     <Card
                       className={cn(
                         "cursor-pointer transition-all duration-200 hover:shadow-lg",
-                        isActive && "ring-2 ring-primary shadow-md bg-primary/5"
+                        isActive && "ring-2 ring-primary shadow-md bg-primary/5",
+                        isLoading && "opacity-80 pointer-events-none"
                       )}
-                      onClick={() => navigate(section.path)}
+                      onClick={handleClick}
                     >
                       <CardContent className="p-3 flex flex-col items-center text-center gap-2">
                         <motion.div 
-                          className={cn("p-2 rounded-lg", section.color)}
+                          className={cn("p-2 rounded-lg relative", section.color)}
                           variants={iconVariants}
                         >
-                          <Icon className="h-5 w-5" />
+                          {isLoading ? (
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                          ) : (
+                            <Icon className="h-5 w-5" />
+                          )}
                         </motion.div>
                         <span className={cn(
                           "text-xs font-medium transition-colors",
-                          isActive ? "text-primary" : "text-muted-foreground"
+                          isActive ? "text-primary" : "text-muted-foreground",
+                          isLoading && "animate-pulse"
                         )}>
                           {section.label}
                         </span>
