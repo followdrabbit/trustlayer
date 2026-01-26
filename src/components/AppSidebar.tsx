@@ -22,6 +22,13 @@ import {
   User,
   ShieldAlert,
   Ban,
+  BarChart3,
+  BookMarked,
+  Plug,
+  Bot,
+  Users,
+  Activity,
+  Settings2,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -154,6 +161,18 @@ export function AppSidebar() {
     },
   ];
 
+  // Admin submenu items
+  const adminSubItems = [
+    { path: '/admin/usage', label: t('admin.usage', 'Uso'), icon: BarChart3 },
+    { path: '/admin/content', label: t('admin.content', 'Conteúdo'), icon: BookMarked },
+    { path: '/admin/integrations', label: t('admin.integrations', 'Integrações'), icon: Plug },
+    { path: '/admin/ai', label: t('admin.ai', 'IA'), icon: Bot },
+    { path: '/admin/siem', label: t('admin.siem', 'SIEM'), icon: Server },
+    { path: '/admin/users', label: t('admin.users', 'Usuários'), icon: Users },
+    { path: '/admin/audit', label: t('admin.audit', 'Auditoria'), icon: Activity },
+    { path: '/admin/system', label: t('admin.system', 'Sistema'), icon: Settings2 },
+  ];
+
   useEffect(() => {
     const loadDomains = async () => {
       const data = await getAllSecurityDomains();
@@ -187,6 +206,7 @@ export function AppSidebar() {
 
   const isActive = (path: string) => location.pathname === path;
   const isDashboardActive = location.pathname.startsWith('/dashboard');
+  const isAdminActive = location.pathname.startsWith('/admin');
 
   const DomainIcon = currentDomain ? (ICON_COMPONENTS[currentDomain.icon] || Shield) : Shield;
   const domainColors = currentDomain ? (DOMAIN_COLORS[currentDomain.color] || DOMAIN_COLORS.blue) : DOMAIN_COLORS.blue;
@@ -429,43 +449,110 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
-              {/* Admin - Only for admins */}
+              {/* Admin - Only for admins with submenu */}
               {isAdmin && (
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    onClick={() => handleNavigate('/admin')}
-                    isActive={isActive('/admin')}
-                    tooltip={`Administração${disabledFeaturesCount > 0 ? ` (${disabledFeaturesCount} recursos desabilitados)` : ''}`}
-                    className="text-destructive hover:text-destructive"
+                isCollapsed ? (
+                  <SidebarMenuItem>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <SidebarMenuButton
+                          tooltip="Administração"
+                          className={cn(
+                            isAdminActive && 'bg-accent text-accent-foreground',
+                            "text-destructive hover:text-destructive"
+                          )}
+                        >
+                          <ShieldAlert className="h-4 w-4" />
+                          <span className="flex items-center gap-2">
+                            Administração
+                            {disabledFeaturesCount > 0 && (
+                              <span className="inline-flex items-center justify-center rounded-full text-[10px] font-medium min-w-[18px] h-[18px] px-1 bg-muted text-muted-foreground border border-border">
+                                {disabledFeaturesCount}
+                              </span>
+                            )}
+                          </span>
+                        </SidebarMenuButton>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent side="right" align="start" className="min-w-[200px]">
+                        {adminSubItems.map((item) => (
+                          <DropdownMenuItem
+                            key={item.path}
+                            onClick={() => handleNavigate(item.path)}
+                            className={cn(
+                              "cursor-pointer gap-2 min-h-[44px]",
+                              isActive(item.path) && "bg-accent text-accent-foreground"
+                            )}
+                          >
+                            <item.icon className="h-4 w-4" />
+                            <span>{item.label}</span>
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </SidebarMenuItem>
+                ) : (
+                  <Collapsible
+                    asChild
+                    defaultOpen={isAdminActive}
+                    className="group/collapsible"
                   >
-                    <ShieldAlert className="h-4 w-4" />
-                    <span className="flex items-center gap-2">
-                      Administração
-                      {disabledFeaturesCount > 0 && (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="inline-flex items-center justify-center rounded-full text-[10px] font-medium min-w-[18px] h-[18px] px-1 bg-muted text-muted-foreground border border-border cursor-help">
-                              {disabledFeaturesCount}
-                            </span>
-                          </TooltipTrigger>
-                          <TooltipContent side="right" className="max-w-[220px]">
-                            <div className="space-y-1.5">
-                              <p className="font-medium text-xs">Recursos desabilitados:</p>
-                              <ul className="text-xs space-y-0.5">
-                                {disabledFeatures.map((feature, idx) => (
-                                  <li key={idx} className="flex items-center gap-1.5">
-                                    <Ban className="h-3 w-3 text-muted-foreground shrink-0" />
-                                    <span>{feature}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      )}
-                    </span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton
+                          tooltip={`Administração${disabledFeaturesCount > 0 ? ` (${disabledFeaturesCount} recursos desabilitados)` : ''}`}
+                          className={cn(
+                            isAdminActive && 'bg-accent text-accent-foreground',
+                            "text-destructive hover:text-destructive"
+                          )}
+                        >
+                          <ShieldAlert className="h-4 w-4" />
+                          <span className="flex items-center gap-2">
+                            Administração
+                            {disabledFeaturesCount > 0 && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span className="inline-flex items-center justify-center rounded-full text-[10px] font-medium min-w-[18px] h-[18px] px-1 bg-muted text-muted-foreground border border-border cursor-help">
+                                    {disabledFeaturesCount}
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="right" className="max-w-[220px]">
+                                  <div className="space-y-1.5">
+                                    <p className="font-medium text-xs">Recursos desabilitados:</p>
+                                    <ul className="text-xs space-y-0.5">
+                                      {disabledFeatures.map((feature, idx) => (
+                                        <li key={idx} className="flex items-center gap-1.5">
+                                          <Ban className="h-3 w-3 text-muted-foreground shrink-0" />
+                                          <span>{feature}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                </TooltipContent>
+                              </Tooltip>
+                            )}
+                          </span>
+                          <ChevronDown className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <SidebarMenuSub>
+                          {adminSubItems.map((item) => (
+                            <SidebarMenuSubItem key={item.path}>
+                              <SidebarMenuSubButton
+                                onClick={() => handleNavigate(item.path)}
+                                isActive={isActive(item.path)}
+                                className="cursor-pointer min-h-[44px] md:min-h-0"
+                              >
+                                <item.icon className="h-3.5 w-3.5" />
+                                <span>{item.label}</span>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </SidebarMenuItem>
+                  </Collapsible>
+                )
               )}
             </SidebarMenu>
           </SidebarGroupContent>
