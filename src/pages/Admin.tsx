@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
+import { AdminPageSkeleton, type AdminSkeletonVariant } from '@/components/admin/AdminPageSkeleton';
 import { 
   Shield,
   Users,
@@ -55,6 +56,18 @@ const iconVariants = {
   },
   tap: { scale: 0.95 },
 };
+
+// Helper to determine skeleton variant based on path
+function getSkeletonVariant(pathname: string): AdminSkeletonVariant {
+  if (pathname.includes('/admin/usage')) return 'usage';
+  if (pathname.includes('/admin/content')) return 'content';
+  if (pathname.includes('/admin/ai')) return 'ai';
+  if (pathname.includes('/admin/siem')) return 'siem';
+  if (pathname.includes('/admin/users')) return 'users';
+  if (pathname.includes('/admin/audit')) return 'audit';
+  if (pathname.includes('/admin/system')) return 'system';
+  return 'usage';
+}
 
 interface AdminSection {
   path: string;
@@ -291,7 +304,9 @@ export default function Admin() {
           exit={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
         >
-          <Outlet />
+          <Suspense fallback={<AdminPageSkeleton variant={getSkeletonVariant(location.pathname)} />}>
+            <Outlet />
+          </Suspense>
         </motion.div>
       </AnimatePresence>
     </div>
