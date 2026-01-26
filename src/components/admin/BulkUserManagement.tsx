@@ -7,6 +7,7 @@ import {
   UserCheck, 
   UserX, 
   UserPlus,
+  UserCog,
   Shield, 
   Download,
   Upload,
@@ -79,6 +80,7 @@ import { useBulkUserManagement, UserWithProfile, PAGE_SIZE_OPTIONS } from '@/hoo
 import { UserAnalyticsCharts } from './UserAnalyticsCharts';
 import { UserImportDialog } from './UserImportDialog';
 import { CreateUserDialog } from './CreateUserDialog';
+import { EditUserDialog } from './EditUserDialog';
 import { format } from 'date-fns';
 import { ptBR, es, enUS } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -123,6 +125,8 @@ export function BulkUserManagement() {
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [userToEdit, setUserToEdit] = useState<UserWithProfile | null>(null);
   
   const {
     users,
@@ -798,11 +802,12 @@ export function BulkUserManagement() {
                 }}
               />
               <div className="flex-1 grid grid-cols-12 gap-4 text-sm font-medium text-muted-foreground">
-                <div className="col-span-4">{t('admin.userManagement.columns.user')}</div>
+                <div className="col-span-3">{t('admin.userManagement.columns.user')}</div>
                 <div className="col-span-2">{t('admin.userManagement.columns.role')}</div>
                 <div className="col-span-2">{t('admin.userManagement.columns.status')}</div>
                 <div className="col-span-2">{t('admin.userManagement.columns.profiles')}</div>
                 <div className="col-span-2">{t('admin.userManagement.columns.lastLogin')}</div>
+                <div className="col-span-1 text-right">{t('common.actions')}</div>
               </div>
             </div>
 
@@ -838,7 +843,7 @@ export function BulkUserManagement() {
                       />
                       <div className="flex-1 grid grid-cols-12 gap-4 items-center">
                         {/* User info */}
-                        <div className="col-span-4">
+                        <div className="col-span-3">
                           <div className="font-medium truncate">{user.display_name || user.email}</div>
                           <div className="text-sm text-muted-foreground truncate">{user.email}</div>
                           {user.organization && (
@@ -899,6 +904,22 @@ export function BulkUserManagement() {
                           ) : (
                             <span className="text-muted-foreground/50">{t('admin.userManagement.neverLoggedIn')}</span>
                           )}
+                        </div>
+
+                        {/* Actions */}
+                        <div className="col-span-1 flex justify-end">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setUserToEdit(user);
+                              setEditDialogOpen(true);
+                            }}
+                            title={t('admin.userManagement.edit.editButton')}
+                          >
+                            <UserCog className="h-4 w-4" />
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -1044,6 +1065,15 @@ export function BulkUserManagement() {
         onOpenChange={setCreateDialogOpen}
         accessProfiles={accessProfiles}
         onUserCreated={refetch}
+      />
+
+      {/* Edit user dialog */}
+      <EditUserDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        accessProfiles={accessProfiles}
+        user={userToEdit}
+        onUserUpdated={refetch}
       />
     </div>
   );

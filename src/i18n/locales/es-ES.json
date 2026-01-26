@@ -1604,6 +1604,19 @@
         "passwordWarning": "¡Anote esta contraseña! No se mostrará de nuevo. El usuario debe cambiarla en su primer acceso.",
         "passwordCopied": "Contraseña copiada al portapapeles",
         "createAnother": "Crear Otro Usuario"
+      },
+      "edit": {
+        "title": "Editar Usuario",
+        "description": "Editando {{email}}",
+        "emailReadOnly": "El email no puede ser modificado",
+        "accountStatus": "Estado de la Cuenta",
+        "accountActive": "Cuenta activa y operacional",
+        "accountInactive": "Cuenta desactivada",
+        "saveChanges": "Guardar Cambios",
+        "saving": "Guardando...",
+        "success": "¡Usuario actualizado con éxito!",
+        "error": "Error al actualizar usuario",
+        "editButton": "Editar"
       }
     }
   },

@@ -1604,6 +1604,19 @@
         "passwordWarning": "Anote esta senha! Ela não será exibida novamente. O usuário deve alterá-la no primeiro acesso.",
         "passwordCopied": "Senha copiada para a área de transferência",
         "createAnother": "Criar Outro Usuário"
+      },
+      "edit": {
+        "title": "Editar Usuário",
+        "description": "Editando dados de {{email}}",
+        "emailReadOnly": "O email não pode ser alterado",
+        "accountStatus": "Status da Conta",
+        "accountActive": "Conta ativa e operacional",
+        "accountInactive": "Conta desativada",
+        "saveChanges": "Salvar Alterações",
+        "saving": "Salvando...",
+        "success": "Usuário atualizado com sucesso!",
+        "error": "Erro ao atualizar usuário",
+        "editButton": "Editar"
       }
     }
   },
