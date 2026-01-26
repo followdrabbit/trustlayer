@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import * as LucideIcons from 'lucide-react';
 import {
   LayoutDashboard,
   ClipboardCheck,
@@ -28,6 +29,7 @@ import {
   Users,
   Activity,
   Settings2,
+  Loader2,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -59,9 +61,11 @@ import { useAnswersStore } from '@/lib/stores';
 import { SecurityDomain, getAllSecurityDomains, DOMAIN_COLORS } from '@/lib/securityDomains';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
+import { useSidebarDashboards, SidebarDashboard } from '@/hooks/useSidebarDashboards';
 import { AppBranding } from '@/components/AppBranding';
 import { toast } from 'sonner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Feature labels for disabled features tooltip
 const FEATURE_LABELS: Record<string, string> = {
@@ -72,9 +76,6 @@ const FEATURE_LABELS: Record<string, string> = {
   export_xlsx_enabled: 'Exportação XLSX',
   export_html_enabled: 'Exportação HTML',
   export_pdf_enabled: 'Exportação PDF',
-  dashboard_executive_enabled: 'Dashboard Executivo',
-  dashboard_grc_enabled: 'Dashboard GRC',
-  dashboard_specialist_enabled: 'Dashboard Especialista',
   custom_frameworks_enabled: 'Frameworks Personalizados',
   custom_questions_enabled: 'Perguntas Personalizadas',
   domain_ai_security_enabled: 'Domínio AI Security',
@@ -93,6 +94,34 @@ const ICON_COMPONENTS: Record<string, React.ComponentType<{ className?: string }
   key: Key
 };
 
+// Dashboard color mapping
+const DASHBOARD_COLORS: Record<string, { bg: string; text: string }> = {
+  primary: { bg: 'bg-primary/10', text: 'text-primary' },
+  blue: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400' },
+  green: { bg: 'bg-green-500/10', text: 'text-green-600 dark:text-green-400' },
+  purple: { bg: 'bg-purple-500/10', text: 'text-purple-600 dark:text-purple-400' },
+  orange: { bg: 'bg-orange-500/10', text: 'text-orange-600 dark:text-orange-400' },
+  red: { bg: 'bg-red-500/10', text: 'text-red-600 dark:text-red-400' },
+  yellow: { bg: 'bg-yellow-500/10', text: 'text-yellow-600 dark:text-yellow-400' },
+  pink: { bg: 'bg-pink-500/10', text: 'text-pink-600 dark:text-pink-400' },
+  cyan: { bg: 'bg-cyan-500/10', text: 'text-cyan-600 dark:text-cyan-400' },
+  indigo: { bg: 'bg-indigo-500/10', text: 'text-indigo-600 dark:text-indigo-400' },
+};
+
+// Get Lucide icon component by name
+function getDashboardIcon(iconName: string): React.ComponentType<{ className?: string }> {
+  // Convert kebab-case to PascalCase
+  const pascalCase = iconName
+    .split('-')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join('');
+  
+  // Try to get icon from lucide-react
+  const IconComponent = (LucideIcons as Record<string, unknown>)[pascalCase] as React.ComponentType<{ className?: string }> | undefined;
+  
+  return IconComponent || LayoutDashboard;
+}
+
 export function AppSidebar() {
   const { t } = useTranslation();
   const location = useLocation();
@@ -100,6 +129,7 @@ export function AppSidebar() {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const isCollapsed = state === 'collapsed';
   const { settings } = useSystemSettings();
+  const { dashboards: dbDashboards, isLoading: dashboardsLoading } = useSidebarDashboards();
 
   // Build list of disabled features for admin indicator
   const featureFlags = [
@@ -110,9 +140,6 @@ export function AppSidebar() {
     { key: 'export_xlsx_enabled', enabled: settings.export_xlsx_enabled },
     { key: 'export_html_enabled', enabled: settings.export_html_enabled },
     { key: 'export_pdf_enabled', enabled: settings.export_pdf_enabled },
-    { key: 'dashboard_executive_enabled', enabled: settings.dashboard_executive_enabled },
-    { key: 'dashboard_grc_enabled', enabled: settings.dashboard_grc_enabled },
-    { key: 'dashboard_specialist_enabled', enabled: settings.dashboard_specialist_enabled },
     { key: 'custom_frameworks_enabled', enabled: settings.custom_frameworks_enabled },
     { key: 'custom_questions_enabled', enabled: settings.custom_questions_enabled },
     { key: 'domain_ai_security_enabled', enabled: settings.domain_ai_security_enabled },
@@ -136,34 +163,10 @@ export function AppSidebar() {
   const [domains, setDomains] = useState<SecurityDomain[]>([]);
   const [currentDomain, setCurrentDomain] = useState<SecurityDomain | null>(null);
 
-  // Dashboard items with admin toggle check
-  const dashboardSubItems = [
-    { 
-      path: '/dashboard/executive', 
-      label: t('navigation.executive'), 
-      icon: Briefcase, 
-      description: t('dashboard.executiveDesc'),
-      enabled: settings.dashboard_executive_enabled
-    },
-    { 
-      path: '/dashboard/grc', 
-      label: t('navigation.grc'), 
-      icon: Scale, 
-      description: t('dashboard.grcDesc'),
-      enabled: settings.dashboard_grc_enabled
-    },
-    { 
-      path: '/dashboard/specialist', 
-      label: t('navigation.specialist'), 
-      icon: Code, 
-      description: t('dashboard.specialistDesc'),
-      enabled: settings.dashboard_specialist_enabled
-    },
-  ];
-
-  // Admin submenu items - consolidated to avoid overlap
+  // Admin submenu items
   const adminSubItems = [
     { path: '/admin/usage', label: t('admin.usage', 'Uso'), icon: BarChart3, description: t('admin.usageDesc', 'Estatísticas e métricas') },
+    { path: '/admin/dashboards', label: t('admin.dashboards', 'Dashboards'), icon: LayoutDashboard, description: t('admin.dashboardsDesc', 'Personalizar dashboards') },
     { path: '/admin/content', label: t('admin.content', 'Conteúdo'), icon: BookMarked, description: t('admin.contentDesc', 'Domínios e frameworks') },
     { path: '/admin/ai', label: t('admin.ai', 'Assistente IA'), icon: Bot, description: t('admin.aiDesc', 'Provedores de IA') },
     { path: '/admin/siem', label: t('admin.siem', 'SIEM'), icon: Server, description: t('admin.siemDesc', 'Integrações SIEM') },
@@ -209,6 +212,103 @@ export function AppSidebar() {
 
   const DomainIcon = currentDomain ? (ICON_COMPONENTS[currentDomain.icon] || Shield) : Shield;
   const domainColors = currentDomain ? (DOMAIN_COLORS[currentDomain.color] || DOMAIN_COLORS.blue) : DOMAIN_COLORS.blue;
+
+  // Render dashboard submenu items from database
+  const renderDashboardItems = () => {
+    if (dashboardsLoading) {
+      return (
+        <div className="px-2 py-1.5 space-y-1">
+          <Skeleton className="h-7 w-full" />
+          <Skeleton className="h-7 w-full" />
+          <Skeleton className="h-7 w-full" />
+        </div>
+      );
+    }
+
+    if (dbDashboards.length === 0) {
+      return (
+        <div className="px-3 py-2 text-xs text-muted-foreground">
+          {t('admin.dashboards.noDashboards', 'Nenhum dashboard disponível')}
+        </div>
+      );
+    }
+
+    return dbDashboards.map((dashboard) => {
+      const IconComponent = getDashboardIcon(dashboard.icon);
+      const colors = DASHBOARD_COLORS[dashboard.color] || DASHBOARD_COLORS.primary;
+      const dashboardPath = `/dashboard/${dashboard.dashboardKey}`;
+      
+      return (
+        <SidebarMenuSubItem key={dashboard.id}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <SidebarMenuSubButton
+                onClick={() => handleNavigate(dashboardPath)}
+                isActive={isActive(dashboardPath)}
+                className="cursor-pointer min-h-[44px] md:min-h-0"
+              >
+                <IconComponent className={cn("h-3.5 w-3.5", colors.text)} />
+                <span>{dashboard.name}</span>
+              </SidebarMenuSubButton>
+            </TooltipTrigger>
+            {dashboard.description && (
+              <TooltipContent side="right" className="max-w-[200px]">
+                <p className="text-xs">{dashboard.description}</p>
+              </TooltipContent>
+            )}
+          </Tooltip>
+        </SidebarMenuSubItem>
+      );
+    });
+  };
+
+  // Render dashboard dropdown items (for collapsed state)
+  const renderDashboardDropdownItems = () => {
+    if (dashboardsLoading) {
+      return (
+        <div className="px-2 py-2 space-y-2">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+      );
+    }
+
+    if (dbDashboards.length === 0) {
+      return (
+        <div className="px-3 py-2 text-xs text-muted-foreground">
+          {t('admin.dashboards.noDashboards', 'Nenhum dashboard disponível')}
+        </div>
+      );
+    }
+
+    return dbDashboards.map((dashboard) => {
+      const IconComponent = getDashboardIcon(dashboard.icon);
+      const colors = DASHBOARD_COLORS[dashboard.color] || DASHBOARD_COLORS.primary;
+      const dashboardPath = `/dashboard/${dashboard.dashboardKey}`;
+      
+      return (
+        <DropdownMenuItem
+          key={dashboard.id}
+          onClick={() => handleNavigate(dashboardPath)}
+          className={cn(
+            "cursor-pointer gap-2 min-h-[44px]",
+            isActive(dashboardPath) && "bg-accent text-accent-foreground"
+          )}
+        >
+          <IconComponent className={cn("h-4 w-4", colors.text)} />
+          <div className="flex flex-col">
+            <span>{dashboard.name}</span>
+            {dashboard.description && (
+              <span className="text-xs text-muted-foreground truncate max-w-[180px]">
+                {dashboard.description}
+              </span>
+            )}
+          </div>
+        </DropdownMenuItem>
+      );
+    });
+  };
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border">
@@ -328,7 +428,7 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
-              {/* Dashboard with submenu - different behavior when collapsed */}
+              {/* Dashboard with dynamic submenu from database */}
               {isCollapsed ? (
                 <SidebarMenuItem>
                   <DropdownMenu>
@@ -341,27 +441,8 @@ export function AppSidebar() {
                         <span>Dashboard</span>
                       </SidebarMenuButton>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent side="right" align="start" className="min-w-[200px]">
-                      {dashboardSubItems.map((item) => (
-                        <DropdownMenuItem
-                          key={item.path}
-                          onClick={() => item.enabled ? handleNavigate(item.path) : toast.error('Dashboard desabilitado pelo administrador')}
-                          className={cn(
-                            "cursor-pointer gap-2 min-h-[44px]",
-                            isActive(item.path) && "bg-accent text-accent-foreground",
-                            !item.enabled && "opacity-50"
-                          )}
-                        >
-                          <item.icon className="h-4 w-4" />
-                          <div className="flex flex-col">
-                            <div className="flex items-center gap-1">
-                              <span>{item.label}</span>
-                              {!item.enabled && <Ban className="h-3 w-3 text-muted-foreground" />}
-                            </div>
-                            <span className="text-xs text-muted-foreground">{item.description}</span>
-                          </div>
-                        </DropdownMenuItem>
-                      ))}
+                    <DropdownMenuContent side="right" align="start" className="min-w-[220px]">
+                      {renderDashboardDropdownItems()}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </SidebarMenuItem>
@@ -384,24 +465,7 @@ export function AppSidebar() {
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <SidebarMenuSub>
-                        {dashboardSubItems.map((item) => (
-                          <SidebarMenuSubItem key={item.path}>
-                            <SidebarMenuSubButton
-                              onClick={() => item.enabled ? handleNavigate(item.path) : toast.error('Dashboard desabilitado pelo administrador')}
-                              isActive={isActive(item.path)}
-                              className={cn(
-                                "cursor-pointer min-h-[44px] md:min-h-0",
-                                !item.enabled && "opacity-50"
-                              )}
-                            >
-                              <item.icon className="h-3.5 w-3.5" />
-                              <span className="flex items-center gap-1">
-                                {item.label}
-                                {!item.enabled && <Ban className="h-3 w-3 text-muted-foreground" />}
-                              </span>
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        ))}
+                        {renderDashboardItems()}
                       </SidebarMenuSub>
                     </CollapsibleContent>
                   </SidebarMenuItem>
