@@ -1579,6 +1579,31 @@
         "importUsers": "Importar {{count}} Usuarios",
         "noValidRows": "No hay filas válidas para importar",
         "duplicateEmail": "El email ya existe"
+      },
+      "create": {
+        "title": "Crear Nuevo Usuario",
+        "description": "Complete los datos del usuario a crear en el sistema",
+        "email": "Correo Electrónico",
+        "displayName": "Nombre para Mostrar",
+        "displayNamePlaceholder": "Nombre completo del usuario",
+        "displayNameHint": "Si no se proporciona, se usará el prefijo del email",
+        "organization": "Organización",
+        "organizationPlaceholder": "Nombre de la empresa u organización",
+        "role": "Rol en el Sistema",
+        "generatePassword": "Generar contraseña segura automáticamente",
+        "customPassword": "Contraseña Personalizada",
+        "passwordHint": "Mínimo 8 caracteres con letras y números",
+        "accessProfiles": "Perfiles de Acceso",
+        "createUser": "Crear Usuario",
+        "creating": "Creando...",
+        "success": "¡Usuario creado con éxito!",
+        "successMessage": "El usuario {{email}} fue creado exitosamente",
+        "error": "Error al crear usuario",
+        "emailExists": "Este email ya está registrado en el sistema",
+        "temporaryPassword": "Contraseña Temporal",
+        "passwordWarning": "¡Anote esta contraseña! No se mostrará de nuevo. El usuario debe cambiarla en su primer acceso.",
+        "passwordCopied": "Contraseña copiada al portapapeles",
+        "createAnother": "Crear Otro Usuario"
       }
     }
   },
