@@ -1,0 +1,380 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { 
+  Globe, 
+  Palette, 
+  Bell, 
+  Mail,
+  Save,
+  Loader2,
+  RefreshCw,
+  Database,
+  AlertTriangle
+} from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+
+interface SystemSettings {
+  app_name: string;
+  app_description: string;
+  default_language: string;
+  maintenance_mode: boolean;
+  allow_signup: boolean;
+  require_email_verification: boolean;
+  max_login_attempts: number;
+  session_timeout_hours: number;
+  smtp_enabled: boolean;
+  smtp_host: string;
+  smtp_port: string;
+  smtp_from_email: string;
+}
+
+const defaultSettings: SystemSettings = {
+  app_name: 'TrustLayer',
+  app_description: 'Plataforma de Governança de Segurança',
+  default_language: 'pt-BR',
+  maintenance_mode: false,
+  allow_signup: true,
+  require_email_verification: false,
+  max_login_attempts: 5,
+  session_timeout_hours: 24,
+  smtp_enabled: false,
+  smtp_host: '',
+  smtp_port: '587',
+  smtp_from_email: '',
+};
+
+export function AdminSystemPanel() {
+  const [settings, setSettings] = useState<SystemSettings>(defaultSettings);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+  const loadSettings = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('system_settings')
+        .select('setting_key, setting_value')
+        .in('setting_key', Object.keys(defaultSettings));
+
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        const loadedSettings = { ...defaultSettings };
+        data.forEach(row => {
+          if (row.setting_key in loadedSettings) {
+            (loadedSettings as any)[row.setting_key] = row.setting_value;
+          }
+        });
+        setSettings(loadedSettings);
+      }
+    } catch (error) {
+      console.error('Error loading settings:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      // Upsert each setting
+      const upsertPromises = Object.entries(settings).map(([key, value]) =>
+        supabase
+          .from('system_settings')
+          .upsert({
+            setting_key: key,
+            setting_value: value,
+            category: getCategoryForKey(key),
+          }, { onConflict: 'setting_key' })
+      );
+
+      await Promise.all(upsertPromises);
+      toast.success('Configurações salvas com sucesso');
+    } catch (error) {
+      console.error('Error saving settings:', error);
+      toast.error('Erro ao salvar configurações');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const getCategoryForKey = (key: string): string => {
+    if (key.startsWith('smtp')) return 'email';
+    if (key.includes('language')) return 'localization';
+    if (key.includes('login') || key.includes('session') || key.includes('signup') || key.includes('verification')) return 'security';
+    return 'general';
+  };
+
+  const updateSetting = <K extends keyof SystemSettings>(key: K, value: SystemSettings[K]) => {
+    setSettings(prev => ({ ...prev, [key]: value }));
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* General Settings */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Globe className="h-5 w-5" />
+            Configurações Gerais
+          </CardTitle>
+          <CardDescription>
+            Configurações básicas do sistema
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="app_name">Nome da Aplicação</Label>
+              <Input
+                id="app_name"
+                value={settings.app_name}
+                onChange={(e) => updateSetting('app_name', e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="default_language">Idioma Padrão</Label>
+              <Select 
+                value={settings.default_language} 
+                onValueChange={(value) => updateSetting('default_language', value)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pt-BR">Português (Brasil)</SelectItem>
+                  <SelectItem value="en-US">English (US)</SelectItem>
+                  <SelectItem value="es-ES">Español</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="app_description">Descrição</Label>
+            <Textarea
+              id="app_description"
+              value={settings.app_description}
+              onChange={(e) => updateSetting('app_description', e.target.value)}
+              rows={2}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label>Modo de Manutenção</Label>
+              <p className="text-sm text-muted-foreground">
+                Quando ativado, apenas administradores podem acessar o sistema
+              </p>
+            </div>
+            <Switch
+              checked={settings.maintenance_mode}
+              onCheckedChange={(checked) => updateSetting('maintenance_mode', checked)}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Security Settings */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5" />
+            Segurança e Autenticação
+          </CardTitle>
+          <CardDescription>
+            Configurações de segurança e controle de acesso
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label>Permitir Cadastro</Label>
+              <p className="text-sm text-muted-foreground">
+                Permitir que novos usuários se cadastrem
+              </p>
+            </div>
+            <Switch
+              checked={settings.allow_signup}
+              onCheckedChange={(checked) => updateSetting('allow_signup', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label>Verificação de Email</Label>
+              <p className="text-sm text-muted-foreground">
+                Exigir verificação de email para novos usuários
+              </p>
+            </div>
+            <Switch
+              checked={settings.require_email_verification}
+              onCheckedChange={(checked) => updateSetting('require_email_verification', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="max_login_attempts">Máximo de Tentativas de Login</Label>
+              <Input
+                id="max_login_attempts"
+                type="number"
+                min={1}
+                max={10}
+                value={settings.max_login_attempts}
+                onChange={(e) => updateSetting('max_login_attempts', parseInt(e.target.value))}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="session_timeout">Timeout de Sessão (horas)</Label>
+              <Input
+                id="session_timeout"
+                type="number"
+                min={1}
+                max={168}
+                value={settings.session_timeout_hours}
+                onChange={(e) => updateSetting('session_timeout_hours', parseInt(e.target.value))}
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Email Settings */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Mail className="h-5 w-5" />
+            Configurações de Email
+          </CardTitle>
+          <CardDescription>
+            Configurações do servidor SMTP para envio de emails
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label>SMTP Habilitado</Label>
+              <p className="text-sm text-muted-foreground">
+                Habilitar envio de emails personalizados
+              </p>
+            </div>
+            <Switch
+              checked={settings.smtp_enabled}
+              onCheckedChange={(checked) => updateSetting('smtp_enabled', checked)}
+            />
+          </div>
+
+          {settings.smtp_enabled && (
+            <>
+              <Separator />
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="smtp_host">Servidor SMTP</Label>
+                  <Input
+                    id="smtp_host"
+                    value={settings.smtp_host}
+                    onChange={(e) => updateSetting('smtp_host', e.target.value)}
+                    placeholder="smtp.exemplo.com"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="smtp_port">Porta</Label>
+                  <Input
+                    id="smtp_port"
+                    value={settings.smtp_port}
+                    onChange={(e) => updateSetting('smtp_port', e.target.value)}
+                    placeholder="587"
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="smtp_from_email">Email de Origem</Label>
+                <Input
+                  id="smtp_from_email"
+                  type="email"
+                  value={settings.smtp_from_email}
+                  onChange={(e) => updateSetting('smtp_from_email', e.target.value)}
+                  placeholder="noreply@exemplo.com"
+                />
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Database Tools */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Database className="h-5 w-5" />
+            Ferramentas de Banco de Dados
+          </CardTitle>
+          <CardDescription>
+            Ferramentas de manutenção e inicialização
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap gap-4">
+            <Button variant="outline">
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Reinicializar Dados de Referência
+            </Button>
+            <Button variant="outline">
+              <Database className="h-4 w-4 mr-2" />
+              Criar Usuário Demo
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Save Button */}
+      <div className="flex justify-end">
+        <Button onClick={handleSave} disabled={saving} size="lg">
+          {saving ? (
+            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+          ) : (
+            <Save className="h-4 w-4 mr-2" />
+          )}
+          Salvar Configurações
+        </Button>
+      </div>
+    </div>
+  );
+}

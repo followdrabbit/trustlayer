@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { useAnswersStore } from "@/lib/stores";
 import { AuthGuard } from "@/components/auth/AuthGuard";
+import { AdminGuard } from "@/components/auth/AdminGuard";
 import { VoiceSettingsProvider } from "@/contexts/VoiceSettingsContext";
 import { initializeReferenceData } from "@/lib/initReferenceData";
 import Layout from "./components/Layout";
@@ -16,6 +17,7 @@ import DashboardExecutive from "./pages/DashboardExecutive";
 import DashboardGRC from "./pages/DashboardGRC";
 import DashboardSpecialist from "./pages/DashboardSpecialist";
 import Settings from "./pages/Settings";
+import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -69,6 +71,11 @@ function AppContent() {
           <Route path="dashboard/specialist" element={<DashboardSpecialist />} />
           <Route path="settings" element={<Settings />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="admin" element={
+            <AdminGuard>
+              <Admin />
+            </AdminGuard>
+          } />
         </Route>
         
         <Route path="*" element={<NotFound />} />
