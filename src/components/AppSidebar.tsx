@@ -54,6 +54,23 @@ import { SecurityDomain, getAllSecurityDomains, DOMAIN_COLORS } from '@/lib/secu
 import { useUserRole } from '@/hooks/useUserRole';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { toast } from 'sonner';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+
+// Feature labels for disabled features tooltip
+const FEATURE_LABELS: Record<string, string> = {
+  ai_enabled: 'Assistente IA',
+  siem_enabled: 'Integração SIEM',
+  voice_enabled: 'Síntese de Voz',
+  stt_enabled: 'Reconhecimento de Fala',
+  export_xlsx_enabled: 'Exportação XLSX',
+  export_html_enabled: 'Exportação HTML',
+  export_pdf_enabled: 'Exportação PDF',
+  dashboard_executive_enabled: 'Dashboard Executivo',
+  dashboard_grc_enabled: 'Dashboard GRC',
+  dashboard_specialist_enabled: 'Dashboard Especialista',
+  custom_frameworks_enabled: 'Frameworks Personalizados',
+  custom_questions_enabled: 'Perguntas Personalizadas',
+};
 
 const ICON_COMPONENTS: Record<string, React.ComponentType<{ className?: string }>> = {
   brain: Brain,
@@ -74,21 +91,24 @@ export function AppSidebar() {
   const isCollapsed = state === 'collapsed';
   const { settings } = useSystemSettings();
 
-  // Count disabled features for admin indicator
-  const disabledFeaturesCount = [
-    !settings.ai_enabled,
-    !settings.siem_enabled,
-    !settings.voice_enabled,
-    !settings.stt_enabled,
-    !settings.export_xlsx_enabled,
-    !settings.export_html_enabled,
-    !settings.export_pdf_enabled,
-    !settings.dashboard_executive_enabled,
-    !settings.dashboard_grc_enabled,
-    !settings.dashboard_specialist_enabled,
-    !settings.custom_frameworks_enabled,
-    !settings.custom_questions_enabled,
-  ].filter(Boolean).length;
+  // Build list of disabled features for admin indicator
+  const featureFlags = [
+    { key: 'ai_enabled', enabled: settings.ai_enabled },
+    { key: 'siem_enabled', enabled: settings.siem_enabled },
+    { key: 'voice_enabled', enabled: settings.voice_enabled },
+    { key: 'stt_enabled', enabled: settings.stt_enabled },
+    { key: 'export_xlsx_enabled', enabled: settings.export_xlsx_enabled },
+    { key: 'export_html_enabled', enabled: settings.export_html_enabled },
+    { key: 'export_pdf_enabled', enabled: settings.export_pdf_enabled },
+    { key: 'dashboard_executive_enabled', enabled: settings.dashboard_executive_enabled },
+    { key: 'dashboard_grc_enabled', enabled: settings.dashboard_grc_enabled },
+    { key: 'dashboard_specialist_enabled', enabled: settings.dashboard_specialist_enabled },
+    { key: 'custom_frameworks_enabled', enabled: settings.custom_frameworks_enabled },
+    { key: 'custom_questions_enabled', enabled: settings.custom_questions_enabled },
+  ];
+  
+  const disabledFeatures = featureFlags.filter(f => !f.enabled).map(f => FEATURE_LABELS[f.key]);
+  const disabledFeaturesCount = disabledFeatures.length;
 
   // Close mobile sidebar after navigation
   const handleNavigate = (path: string) => {
@@ -416,9 +436,26 @@ export function AppSidebar() {
                     <span className="flex items-center gap-2">
                       Administração
                       {disabledFeaturesCount > 0 && (
-                        <span className="inline-flex items-center justify-center rounded-full text-[10px] font-medium min-w-[18px] h-[18px] px-1 bg-muted text-muted-foreground border border-border">
-                          {disabledFeaturesCount}
-                        </span>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="inline-flex items-center justify-center rounded-full text-[10px] font-medium min-w-[18px] h-[18px] px-1 bg-muted text-muted-foreground border border-border cursor-help">
+                              {disabledFeaturesCount}
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent side="right" className="max-w-[220px]">
+                            <div className="space-y-1.5">
+                              <p className="font-medium text-xs">Recursos desabilitados:</p>
+                              <ul className="text-xs space-y-0.5">
+                                {disabledFeatures.map((feature, idx) => (
+                                  <li key={idx} className="flex items-center gap-1.5">
+                                    <Ban className="h-3 w-3 text-muted-foreground shrink-0" />
+                                    <span>{feature}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
                       )}
                     </span>
                   </SidebarMenuButton>
