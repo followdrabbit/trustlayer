@@ -1491,5 +1491,44 @@
       "description": "Informações sobre versão, metodologia e frameworks suportados",
       "section": "Sobre a Plataforma"
     }
+  },
+  "onboarding": {
+    "back": "Voltar",
+    "next": "Próximo",
+    "start": "Começar",
+    "saving": "Salvando...",
+    "completed": "Configuração concluída com sucesso!",
+    "error": "Erro ao salvar configurações",
+    "welcome": {
+      "title": "Bem-vindo ao TrustLayer",
+      "description": "Sua plataforma corporativa de avaliação de maturidade em segurança",
+      "heading": "Avalie e aprimore sua postura de segurança",
+      "text": "O TrustLayer oferece uma visão completa da maturidade de segurança da sua organização, com frameworks reconhecidos e dashboards executivos.",
+      "feature1": "Assessments guiados",
+      "feature2": "Múltiplos frameworks",
+      "feature3": "Dashboards executivos"
+    },
+    "profile": {
+      "title": "Configure seu perfil",
+      "description": "Informe seus dados para personalizar sua experiência",
+      "displayName": "Nome de exibição",
+      "displayNamePlaceholder": "Seu nome completo",
+      "role": "Cargo",
+      "rolePlaceholder": "Ex: Analista de Segurança"
+    },
+    "organization": {
+      "title": "Sua organização",
+      "description": "Informações sobre sua empresa",
+      "name": "Nome da organização",
+      "namePlaceholder": "Nome da sua empresa",
+      "language": "Idioma preferido"
+    },
+    "ready": {
+      "title": "Tudo pronto!",
+      "description": "Você está pronto para começar",
+      "heading": "Configuração concluída",
+      "text": "Seu perfil está configurado. Agora você pode explorar os dashboards, iniciar avaliações e acompanhar a maturidade de segurança da sua organização.",
+      "summary": "Resumo:"
+    }
   }
 }

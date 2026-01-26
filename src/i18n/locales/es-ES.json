@@ -1491,5 +1491,44 @@
       "description": "Información sobre versión, metodología y frameworks soportados",
       "section": "Acerca de la Plataforma"
     }
+  },
+  "onboarding": {
+    "back": "Volver",
+    "next": "Siguiente",
+    "start": "Comenzar",
+    "saving": "Guardando...",
+    "completed": "¡Configuración completada exitosamente!",
+    "error": "Error al guardar configuraciones",
+    "welcome": {
+      "title": "Bienvenido a TrustLayer",
+      "description": "Tu plataforma corporativa de evaluación de madurez en seguridad",
+      "heading": "Evalúa y mejora tu postura de seguridad",
+      "text": "TrustLayer ofrece una visión completa de la madurez de seguridad de tu organización, con frameworks reconocidos y paneles ejecutivos.",
+      "feature1": "Evaluaciones guiadas",
+      "feature2": "Múltiples frameworks",
+      "feature3": "Paneles ejecutivos"
+    },
+    "profile": {
+      "title": "Configura tu perfil",
+      "description": "Ingresa tus datos para personalizar tu experiencia",
+      "displayName": "Nombre para mostrar",
+      "displayNamePlaceholder": "Tu nombre completo",
+      "role": "Cargo",
+      "rolePlaceholder": "Ej: Analista de Seguridad"
+    },
+    "organization": {
+      "title": "Tu organización",
+      "description": "Información sobre tu empresa",
+      "name": "Nombre de la organización",
+      "namePlaceholder": "Nombre de tu empresa",
+      "language": "Idioma preferido"
+    },
+    "ready": {
+      "title": "¡Todo listo!",
+      "description": "Estás listo para comenzar",
+      "heading": "Configuración completada",
+      "text": "Tu perfil está configurado. Ahora puedes explorar los paneles, iniciar evaluaciones y dar seguimiento a la madurez de seguridad de tu organización.",
+      "summary": "Resumen:"
+    }
   }
 }
