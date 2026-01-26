@@ -40,35 +40,30 @@ import {
   ChevronUp,
   ChevronLeft,
   ChevronRight,
-  Move,
   Settings,
   Plus,
   Grid3X3,
+  Target,
+  PanelLeftClose,
+  PanelLeft,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import {
   DashboardComponent,
   DashboardComponentType,
   COMPONENT_TYPE_METADATA,
 } from '@/lib/dashboardConfig';
+import { DraggableComponentPalette } from './DraggableComponentPalette';
+import { PaletteItemDragOverlay } from './DraggablePaletteItem';
 
 interface CanvasEditorProps {
   components: DashboardComponent[];
@@ -280,8 +275,8 @@ function CanvasCell({
   );
 }
 
-// Drag overlay
-function DragOverlayContent({ component }: { component: DashboardComponent }) {
+// Drag overlay for existing components
+function ComponentDragOverlay({ component }: { component: DashboardComponent }) {
   const { t } = useTranslation();
   const meta = COMPONENT_TYPE_METADATA[component.componentType];
   const Icon = componentIcons[component.componentType];
@@ -305,53 +300,58 @@ function DragOverlayContent({ component }: { component: DashboardComponent }) {
   );
 }
 
-// Quick add sidebar content
-function QuickAddPanel({ onAdd }: { onAdd: (type: DashboardComponentType) => void }) {
+// Droppable canvas area
+function DroppableCanvasArea({ 
+  children, 
+  isEmpty, 
+  isOver 
+}: { 
+  children: React.ReactNode; 
+  isEmpty: boolean; 
+  isOver: boolean;
+}) {
   const { t } = useTranslation();
-  const groupedComponents = useMemo(() => {
-    return Object.entries(COMPONENT_TYPE_METADATA).reduce((acc, [type, meta]) => {
-      if (!acc[meta.category]) acc[meta.category] = [];
-      acc[meta.category].push(type as DashboardComponentType);
-      return acc;
-    }, {} as Record<string, DashboardComponentType[]>);
-  }, []);
+  const { setNodeRef, isOver: dropIsOver } = useDroppable({
+    id: 'canvas-drop-zone',
+  });
+
+  const showDropIndicator = isOver || dropIsOver;
 
   return (
-    <div className="space-y-4 p-4">
-      <div className="text-center mb-6">
-        <h3 className="font-semibold">Adicionar Componente</h3>
-        <p className="text-xs text-muted-foreground">Clique para adicionar ao canvas</p>
-      </div>
-
-      {Object.entries(groupedComponents).map(([category, types]) => {
-        const colors = categoryColors[category];
-        return (
-          <div key={category}>
-            <h4 className={cn('text-xs font-medium uppercase tracking-wider mb-2', colors.text)}>
-              {category}
-            </h4>
-            <div className="grid grid-cols-2 gap-2">
-              {types.map((type) => {
-                const meta = COMPONENT_TYPE_METADATA[type];
-                const Icon = componentIcons[type];
-                return (
-                  <Button
-                    key={type}
-                    variant="outline"
-                    className={cn('h-auto py-2 px-3 flex-col gap-1', colors.bg)}
-                    onClick={() => onAdd(type)}
-                  >
-                    <Icon className={cn('h-5 w-5', colors.text)} />
-                    <span className="text-[10px] text-center line-clamp-1">
-                      {t(meta.labelKey, type)}
-                    </span>
-                  </Button>
-                );
-              })}
+    <div
+      ref={setNodeRef}
+      className={cn(
+        'relative rounded-xl border-2 border-dashed transition-all duration-200 min-h-[300px]',
+        isEmpty ? 'bg-muted/20' : 'bg-muted/10',
+        showDropIndicator && 'border-primary bg-primary/5 ring-2 ring-primary/20'
+      )}
+    >
+      {/* Drop indicator overlay */}
+      <AnimatePresence>
+        {showDropIndicator && isEmpty && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 flex items-center justify-center bg-primary/5 backdrop-blur-sm rounded-xl z-10 pointer-events-none"
+          >
+            <div className="flex flex-col items-center gap-2 text-primary">
+              <motion.div
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ repeat: Infinity, duration: 1.5 }}
+                className="h-16 w-16 rounded-full bg-primary/20 flex items-center justify-center"
+              >
+                <Target className="h-8 w-8" />
+              </motion.div>
+              <p className="font-medium text-sm">
+                {t('admin.dashboards.canvas.dropHere', 'Solte aqui para adicionar')}
+              </p>
             </div>
-          </div>
-        );
-      })}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {children}
     </div>
   );
 }
@@ -366,8 +366,10 @@ export function CanvasEditor({
 }: CanvasEditorProps) {
   const { t } = useTranslation();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [activePaletteType, setActivePaletteType] = useState<DashboardComponentType | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [showAddPanel, setShowAddPanel] = useState(false);
+  const [showPalette, setShowPalette] = useState(true);
+  const [isOverCanvas, setIsOverCanvas] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -386,29 +388,56 @@ export function CanvasEditor({
   );
 
   const handleDragStart = (event: DragStartEvent) => {
-    setActiveId(String(event.active.id));
+    const { active } = event;
+    const activeIdStr = String(active.id);
+
+    // Check if dragging from palette
+    if (activeIdStr.startsWith('palette-')) {
+      const componentType = activeIdStr.replace('palette-', '') as DashboardComponentType;
+      setActivePaletteType(componentType);
+      setActiveId(null);
+    } else {
+      // Dragging existing component
+      setActiveId(activeIdStr);
+      setActivePaletteType(null);
+    }
+  };
+
+  const handleDragOver = (event: DragOverEvent) => {
+    const { over } = event;
+    setIsOverCanvas(over?.id === 'canvas-drop-zone' || sortableIds.includes(String(over?.id)));
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    setActiveId(null);
-
-    if (over && active.id !== over.id) {
+    
+    // Check if dropping from palette
+    if (String(active.id).startsWith('palette-') && over) {
+      const componentType = String(active.id).replace('palette-', '') as DashboardComponentType;
+      onAddComponent(componentType);
+    } else if (over && active.id !== over.id) {
+      // Reordering existing components
       const oldIndex = sortableIds.indexOf(String(active.id));
       const newIndex = sortableIds.indexOf(String(over.id));
 
-      const newComponents = [...components];
-      const [removed] = newComponents.splice(oldIndex, 1);
-      newComponents.splice(newIndex, 0, removed);
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const newComponents = [...components];
+        const [removed] = newComponents.splice(oldIndex, 1);
+        newComponents.splice(newIndex, 0, removed);
 
-      const updatedComponents = newComponents.map((c, i) => ({
-        ...c,
-        positionRow: Math.floor(i / layoutColumns),
-        positionCol: i % layoutColumns,
-      }));
+        const updatedComponents = newComponents.map((c, i) => ({
+          ...c,
+          positionRow: Math.floor(i / layoutColumns),
+          positionCol: i % layoutColumns,
+        }));
 
-      onComponentsChange(updatedComponents);
+        onComponentsChange(updatedComponents);
+      }
     }
+
+    setActiveId(null);
+    setActivePaletteType(null);
+    setIsOverCanvas(false);
   };
 
   const handleUpdate = (index: number, updates: Partial<DashboardComponent>) => {
@@ -421,135 +450,166 @@ export function CanvasEditor({
   };
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Toolbar */}
-      <div className="flex items-center justify-between p-3 border-b bg-muted/30">
-        <div className="flex items-center gap-2">
-          <Grid3X3 className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm font-medium">Canvas</span>
-          <Badge variant="outline" className="text-xs">
-            {layoutColumns} colunas
-          </Badge>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">
-            {components.length} componentes
-          </span>
-          <Sheet open={showAddPanel} onOpenChange={setShowAddPanel}>
-            <SheetTrigger asChild>
-              <Button size="sm" className="gap-1">
-                <Plus className="h-4 w-4" />
-                Adicionar
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] p-0">
-              <SheetHeader className="p-4 border-b">
-                <SheetTitle>Componentes</SheetTitle>
-              </SheetHeader>
-              <ScrollArea className="h-[calc(100vh-80px)]">
-                <QuickAddPanel onAdd={(type) => {
-                  onAddComponent(type);
-                  setShowAddPanel(false);
-                }} />
-              </ScrollArea>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragEnd={handleDragEnd}
+    >
+      <div className="h-full flex">
+        {/* Side palette */}
+        <AnimatePresence mode="wait">
+          {showPalette && (
+            <motion.div
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: 280, opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="border-r bg-card overflow-hidden"
+            >
+              <DraggableComponentPalette onAddComponent={onAddComponent} />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-      {/* Canvas Grid */}
-      <div className="flex-1 p-4 overflow-auto" onClick={handleCanvasClick}>
-        {components.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center border-2 border-dashed rounded-xl bg-muted/20">
-            <Layers className="h-16 w-16 text-muted-foreground/20 mb-4" />
-            <h3 className="text-lg font-medium text-muted-foreground mb-2">
-              Canvas vazio
-            </h3>
-            <p className="text-sm text-muted-foreground/70 text-center max-w-xs mb-4">
-              Adicione componentes para começar a construir seu dashboard
-            </p>
-            <Button onClick={() => setShowAddPanel(true)} className="gap-2">
-              <Plus className="h-4 w-4" />
-              Adicionar componente
-            </Button>
-          </div>
-        ) : (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
-              <div
-                className="grid gap-4 min-h-[300px] p-4 rounded-xl border-2 border-dashed bg-muted/10"
-                style={{ gridTemplateColumns: `repeat(${layoutColumns}, minmax(0, 1fr))` }}
-              >
-                <AnimatePresence mode="popLayout">
-                  {components.map((component, index) => (
-                    <CanvasCell
-                      key={component.id || `temp-${index}`}
-                      component={component}
-                      index={index}
-                      layoutColumns={layoutColumns}
-                      onToggleVisibility={onToggleVisibility}
-                      onRemove={onRemoveComponent}
-                      onUpdate={handleUpdate}
-                      isSelected={selectedIndex === index}
-                      onSelect={setSelectedIndex}
-                    />
-                  ))}
-                </AnimatePresence>
-              </div>
-            </SortableContext>
-
-            <DragOverlay>
-              {activeComponent && <DragOverlayContent component={activeComponent} />}
-            </DragOverlay>
-          </DndContext>
-        )}
-      </div>
-
-      {/* Selected component properties */}
-      <AnimatePresence>
-        {selectedIndex !== null && components[selectedIndex] && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="p-3 border-t bg-muted/30"
-          >
-            <div className="flex items-center gap-4 flex-wrap">
-              <div className="flex items-center gap-2">
-                <Settings className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium">Propriedades</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Label className="text-xs">Título:</Label>
-                <Input
-                  value={components[selectedIndex].title || ''}
-                  onChange={(e) => handleUpdate(selectedIndex, { title: e.target.value })}
-                  placeholder="Título do componente"
-                  className="h-7 text-xs w-40"
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <Label className="text-xs">Dimensões:</Label>
-                <Badge variant="outline">
-                  {components[selectedIndex].width}×{components[selectedIndex].height}
-                </Badge>
-              </div>
+        {/* Main canvas area */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {/* Toolbar */}
+          <div className="flex items-center justify-between p-3 border-b bg-muted/30">
+            <div className="flex items-center gap-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => setShowPalette(!showPalette)}
+                  >
+                    {showPalette ? (
+                      <PanelLeftClose className="h-4 w-4" />
+                    ) : (
+                      <PanelLeft className="h-4 w-4" />
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {showPalette ? 'Ocultar paleta' : 'Mostrar paleta'}
+                </TooltipContent>
+              </Tooltip>
+              <Grid3X3 className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium">Canvas</span>
+              <Badge variant="outline" className="text-xs">
+                {layoutColumns} colunas
+              </Badge>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">
+                {components.length} componentes
+              </span>
+            </div>
+          </div>
 
-      {/* Help text */}
-      <div className="p-2 border-t text-center">
-        <p className="text-[10px] text-muted-foreground">
-          💡 Arraste para reordenar • Clique para selecionar • Use os botões para redimensionar
-        </p>
+          {/* Canvas Grid */}
+          <div className="flex-1 p-4 overflow-auto" onClick={handleCanvasClick}>
+            <DroppableCanvasArea isEmpty={components.length === 0} isOver={isOverCanvas}>
+              {components.length === 0 ? (
+                <div className="h-full min-h-[300px] flex flex-col items-center justify-center p-8">
+                  <Layers className="h-16 w-16 text-muted-foreground/20 mb-4" />
+                  <h3 className="text-lg font-medium text-muted-foreground mb-2">
+                    Canvas vazio
+                  </h3>
+                  <p className="text-sm text-muted-foreground/70 text-center max-w-xs mb-4">
+                    Arraste componentes da paleta lateral para começar
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setShowPalette(true)} 
+                    className="gap-2"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Abrir paleta
+                  </Button>
+                </div>
+              ) : (
+                <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
+                  <div
+                    className="grid gap-4 p-4"
+                    style={{ gridTemplateColumns: `repeat(${layoutColumns}, minmax(0, 1fr))` }}
+                  >
+                    <AnimatePresence mode="popLayout">
+                      {components.map((component, index) => (
+                        <CanvasCell
+                          key={component.id || `temp-${index}`}
+                          component={component}
+                          index={index}
+                          layoutColumns={layoutColumns}
+                          onToggleVisibility={onToggleVisibility}
+                          onRemove={onRemoveComponent}
+                          onUpdate={handleUpdate}
+                          isSelected={selectedIndex === index}
+                          onSelect={setSelectedIndex}
+                        />
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </SortableContext>
+              )}
+            </DroppableCanvasArea>
+          </div>
+
+          {/* Selected component properties */}
+          <AnimatePresence>
+            {selectedIndex !== null && components[selectedIndex] && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 20 }}
+                className="p-3 border-t bg-muted/30"
+              >
+                <div className="flex items-center gap-4 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <Settings className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm font-medium">Propriedades</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Label className="text-xs">Título:</Label>
+                    <Input
+                      value={components[selectedIndex].title || ''}
+                      onChange={(e) => handleUpdate(selectedIndex, { title: e.target.value })}
+                      placeholder="Título do componente"
+                      className="h-7 text-xs w-40"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Label className="text-xs">Dimensões:</Label>
+                    <Badge variant="outline">
+                      {components[selectedIndex].width}×{components[selectedIndex].height}
+                    </Badge>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Help text */}
+          <div className="p-2 border-t text-center">
+            <p className="text-[10px] text-muted-foreground">
+              💡 Arraste da paleta para adicionar • Arraste componentes para reordenar • Clique para selecionar
+            </p>
+          </div>
+        </div>
       </div>
-    </div>
+
+      {/* Drag overlay */}
+      <DragOverlay>
+        {activePaletteType && (
+          <PaletteItemDragOverlay type={activePaletteType} />
+        )}
+        {activeComponent && (
+          <ComponentDragOverlay component={activeComponent} />
+        )}
+      </DragOverlay>
+    </DndContext>
   );
 }
