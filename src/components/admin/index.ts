@@ -35,3 +35,5 @@ export { SaveTemplateDialog } from './SaveTemplateDialog';
 export { LoadTemplateDialog } from './LoadTemplateDialog';
 export { KeyboardShortcutsHelp, KeyboardShortcutsBadge } from './KeyboardShortcutsHelp';
 export { UnsavedChangesDialog, useUnsavedChanges } from './UnsavedChangesDialog';
+export { FullscreenEditorShell, EditorDock } from './FullscreenEditorShell';
+export { DashboardEditorFullscreen } from './DashboardEditorFullscreen';

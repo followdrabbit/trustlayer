@@ -13,34 +13,41 @@ import {
 import { AlertTriangle } from 'lucide-react';
 
 interface UnsavedChangesDialogProps {
-  hasUnsavedChanges: boolean;
+  open: boolean;
+  onOpenChange?: (open: boolean) => void;
+  setOpen?: (open: boolean) => void;
+  hasUnsavedChanges?: boolean;
   onSave: () => Promise<void> | void;
   onDiscard: () => void;
-  onCancel: () => void;
-  open: boolean;
-  setOpen: (open: boolean) => void;
+  onCancel?: () => void;
+  isSaving?: boolean;
 }
 
 export function UnsavedChangesDialog({
+  open,
+  onOpenChange,
+  setOpen: legacySetOpen,
   hasUnsavedChanges,
   onSave,
   onDiscard,
   onCancel,
-  open,
-  setOpen,
+  isSaving: externalSaving,
 }: UnsavedChangesDialogProps) {
   const { t } = useTranslation();
-  const [saving, setSaving] = useState(false);
+  const [internalSaving, setInternalSaving] = useState(false);
+  
+  const setOpen = onOpenChange || legacySetOpen || (() => {});
+  const saving = externalSaving !== undefined ? externalSaving : internalSaving;
 
   const handleSave = async () => {
-    setSaving(true);
+    if (externalSaving === undefined) setInternalSaving(true);
     try {
       await onSave();
       setOpen(false);
     } catch (error) {
       console.error('Error saving:', error);
     } finally {
-      setSaving(false);
+      if (externalSaving === undefined) setInternalSaving(false);
     }
   };
 
@@ -50,7 +57,7 @@ export function UnsavedChangesDialog({
   };
 
   const handleCancel = () => {
-    onCancel();
+    if (onCancel) onCancel();
     setOpen(false);
   };
 
@@ -59,7 +66,7 @@ export function UnsavedChangesDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-warning" />
+            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
             {t('admin.dashboards.unsaved.title', 'Alterações não salvas')}
           </AlertDialogTitle>
           <AlertDialogDescription>

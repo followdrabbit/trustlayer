@@ -139,25 +139,36 @@ function ShortcutRow({ shortcut }: { shortcut: ShortcutItem }) {
   );
 }
 
-export function KeyboardShortcutsHelp() {
+interface KeyboardShortcutsHelpProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function KeyboardShortcutsHelp({ open: controlledOpen, onOpenChange }: KeyboardShortcutsHelpProps = {}) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : internalOpen;
+  const setOpen = isControlled ? (onOpenChange || (() => {})) : setInternalOpen;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-2">
-              <Keyboard className="h-4 w-4" />
-              <span className="hidden sm:inline text-xs">Atalhos</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {t('admin.dashboards.shortcuts.tooltip', 'Ver atalhos de teclado')}
-          </TooltipContent>
-        </Tooltip>
-      </DialogTrigger>
+      {!isControlled && (
+        <DialogTrigger asChild>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="outline" size="sm" className="gap-2">
+                <Keyboard className="h-4 w-4" />
+                <span className="hidden sm:inline text-xs">Atalhos</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {t('admin.dashboards.shortcuts.tooltip', 'Ver atalhos de teclado')}
+            </TooltipContent>
+          </Tooltip>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -212,8 +223,22 @@ export function KeyboardShortcutsHelp() {
 }
 
 // Compact inline version for toolbar
-export function KeyboardShortcutsBadge() {
+export function KeyboardShortcutsBadge({ keys }: { keys?: string[] } = {}) {
   const [open, setOpen] = useState(false);
+
+  // If keys are provided, just render them as badges (inline mode)
+  if (keys && keys.length > 0) {
+    return (
+      <span className="inline-flex items-center gap-0.5 mr-1">
+        {keys.map((key, index) => (
+          <span key={key} className="flex items-center gap-0.5">
+            {index > 0 && <span className="text-muted-foreground text-[10px]">+</span>}
+            <KeyBadge>{key}</KeyBadge>
+          </span>
+        ))}
+      </span>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

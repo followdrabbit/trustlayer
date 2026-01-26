@@ -30,7 +30,7 @@ import { toast } from '@/hooks/use-toast';
 import { StaggerContainer, StaggerItem } from '@/components/settings/AnimatedTabContent';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
-import { DashboardEditorDialog } from '@/components/admin/DashboardEditorDialog';
+import { DashboardEditorFullscreen } from '@/components/admin/DashboardEditorFullscreen';
 import { CustomDashboard, getDashboardWithComponents, createDashboard, addDashboardComponent } from '@/lib/dashboardConfig';
 
 const containerVariants = {
@@ -327,8 +327,8 @@ export default function AdminDashboards() {
         </motion.div>
       </StaggerItem>
 
-      {/* Editor Dialog */}
-      <DashboardEditorDialog
+      {/* Editor Fullscreen */}
+      <DashboardEditorFullscreen
         open={editorOpen}
         onOpenChange={setEditorOpen}
         dashboard={selectedDashboard}
