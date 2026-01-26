@@ -1716,6 +1716,47 @@
           "more": "outros tipos"
         }
       }
+    },
+    "bulkAudit": {
+      "title": "Exportação de Auditoria Global",
+      "description": "Exportar histórico completo de ações administrativas",
+      "exportCsv": "Exportar CSV",
+      "exportExcel": "Exportar Excel",
+      "exporting": "Exportando...",
+      "success": "{{count}} registros de auditoria exportados com sucesso",
+      "error": "Erro ao exportar registros de auditoria",
+      "noData": "Nenhum registro de auditoria encontrado",
+      "sheets": {
+        "summary": "Resumo de Auditoria",
+        "details": "Detalhes por Usuário",
+        "statistics": "Estatísticas",
+        "metadata": "Metadados"
+      },
+      "columns": {
+        "date": "Data",
+        "action": "Ação",
+        "performedBy": "Executado Por",
+        "affectedCount": "Usuários Afetados",
+        "affectedUsers": "Usuários",
+        "affectedUser": "Usuário Afetado",
+        "affectedEmail": "Email do Afetado",
+        "details": "Detalhes",
+        "ipAddress": "Endereço IP",
+        "actionType": "Tipo de Ação",
+        "count": "Quantidade",
+        "totalAffected": "Total Afetados",
+        "total": "Total",
+        "property": "Propriedade",
+        "value": "Valor"
+      },
+      "meta": {
+        "exportDate": "Data de Exportação",
+        "totalRecords": "Total de Registros",
+        "totalUsersAffected": "Total de Usuários Afetados",
+        "periodFrom": "Período De",
+        "periodTo": "Período Até",
+        "uniqueAdmins": "Administradores Únicos"
+      }
     }
   },
   "errors": {
