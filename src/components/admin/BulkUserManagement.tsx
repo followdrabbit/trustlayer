@@ -132,6 +132,10 @@ export function BulkUserManagement() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState<UserWithProfile | null>(null);
   const [bulkAuditExporting, setBulkAuditExporting] = useState<'csv' | 'excel' | null>(null);
+  const [showAuditFilters, setShowAuditFilters] = useState(false);
+  const [auditDateFrom, setAuditDateFrom] = useState<Date | undefined>();
+  const [auditDateTo, setAuditDateTo] = useState<Date | undefined>();
+  const [auditActionType, setAuditActionType] = useState<string>('all');
   
   const {
     users,
@@ -215,7 +219,13 @@ export function BulkUserManagement() {
   const handleBulkAuditExport = async (format: 'csv' | 'excel') => {
     setBulkAuditExporting(format);
     try {
-      const logs = await fetchAllAuditLogs();
+      const filters = {
+        dateFrom: auditDateFrom,
+        dateTo: auditDateTo,
+        actionTypes: auditActionType !== 'all' ? [auditActionType] : undefined,
+      };
+      
+      const logs = await fetchAllAuditLogs(filters);
       
       if (logs.length === 0) {
         toast.warning(t('admin.bulkAudit.noData'));
@@ -236,6 +246,26 @@ export function BulkUserManagement() {
       setBulkAuditExporting(null);
     }
   };
+
+  const clearAuditFilters = () => {
+    setAuditDateFrom(undefined);
+    setAuditDateTo(undefined);
+    setAuditActionType('all');
+  };
+
+  const hasAuditFilters = auditDateFrom || auditDateTo || auditActionType !== 'all';
+
+  const ACTION_TYPES = [
+    { value: 'activate_users', labelKey: 'admin.bulkAudit.filters.activateUsers' },
+    { value: 'deactivate_users', labelKey: 'admin.bulkAudit.filters.deactivateUsers' },
+    { value: 'change_role', labelKey: 'admin.bulkAudit.filters.changeRole' },
+    { value: 'assign_profile', labelKey: 'admin.bulkAudit.filters.assignProfile' },
+    { value: 'remove_profile', labelKey: 'admin.bulkAudit.filters.removeProfile' },
+    { value: 'create_user', labelKey: 'admin.bulkAudit.filters.createUser' },
+    { value: 'update_user', labelKey: 'admin.bulkAudit.filters.updateUser' },
+    { value: 'password_reset', labelKey: 'admin.bulkAudit.filters.passwordReset' },
+    { value: 'import_users', labelKey: 'admin.bulkAudit.filters.importUsers' },
+  ];
 
   if (loading) {
     return (
@@ -379,9 +409,9 @@ export function BulkUserManagement() {
                 {t('common.refresh')}
               </Button>
               
-              {/* Bulk Audit Export Dropdown */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
+              {/* Bulk Audit Export Section */}
+              <Popover open={showAuditFilters} onOpenChange={setShowAuditFilters}>
+                <PopoverTrigger asChild>
                   <Button
                     variant="outline"
                     size="sm"
@@ -396,20 +426,160 @@ export function BulkUserManagement() {
                       ? t('admin.bulkAudit.exporting')
                       : t('admin.bulkAudit.title')
                     }
-                    <ChevronDown className="h-4 w-4 ml-1" />
+                    {hasAuditFilters && (
+                      <Badge variant="secondary" className="ml-2 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                        !
+                      </Badge>
+                    )}
+                    <ChevronDown className={cn("h-4 w-4 ml-1 transition-transform", showAuditFilters && "rotate-180")} />
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="bg-background">
-                  <DropdownMenuItem onClick={() => handleBulkAuditExport('csv')}>
-                    <FileText className="h-4 w-4 mr-2" />
-                    {t('admin.bulkAudit.exportCsv')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleBulkAuditExport('excel')}>
-                    <FileSpreadsheet className="h-4 w-4 mr-2" />
-                    {t('admin.bulkAudit.exportExcel')}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </PopoverTrigger>
+                <PopoverContent className="w-80 p-4 bg-background" align="end">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium text-sm">{t('admin.bulkAudit.showFilters')}</h4>
+                      {hasAuditFilters && (
+                        <Button variant="ghost" size="sm" onClick={clearAuditFilters}>
+                          <X className="h-3 w-3 mr-1" />
+                          {t('admin.bulkAudit.clearFilters')}
+                        </Button>
+                      )}
+                    </div>
+
+                    {/* Date From */}
+                    <div className="space-y-2">
+                      <label className="text-sm text-muted-foreground">{t('admin.bulkAudit.filters.dateFrom')}</label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "w-full justify-start text-left font-normal",
+                              !auditDateFrom && "text-muted-foreground"
+                            )}
+                          >
+                            <Calendar className="mr-2 h-4 w-4" />
+                            {auditDateFrom 
+                              ? format(auditDateFrom, "PPP", { locale: dateLocale })
+                              : t('admin.bulkAudit.filters.selectDate')
+                            }
+                            {auditDateFrom && (
+                              <X 
+                                className="ml-auto h-4 w-4 hover:text-destructive" 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setAuditDateFrom(undefined);
+                                }}
+                              />
+                            )}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 z-50" align="start">
+                          <CalendarComponent
+                            mode="single"
+                            selected={auditDateFrom}
+                            onSelect={setAuditDateFrom}
+                            disabled={(date) => date > new Date()}
+                            initialFocus
+                            className="p-3 pointer-events-auto"
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+
+                    {/* Date To */}
+                    <div className="space-y-2">
+                      <label className="text-sm text-muted-foreground">{t('admin.bulkAudit.filters.dateTo')}</label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "w-full justify-start text-left font-normal",
+                              !auditDateTo && "text-muted-foreground"
+                            )}
+                          >
+                            <Calendar className="mr-2 h-4 w-4" />
+                            {auditDateTo 
+                              ? format(auditDateTo, "PPP", { locale: dateLocale })
+                              : t('admin.bulkAudit.filters.selectDate')
+                            }
+                            {auditDateTo && (
+                              <X 
+                                className="ml-auto h-4 w-4 hover:text-destructive" 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setAuditDateTo(undefined);
+                                }}
+                              />
+                            )}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 z-50" align="start">
+                          <CalendarComponent
+                            mode="single"
+                            selected={auditDateTo}
+                            onSelect={setAuditDateTo}
+                            disabled={(date) => date > new Date() || (auditDateFrom ? date < auditDateFrom : false)}
+                            initialFocus
+                            className="p-3 pointer-events-auto"
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+
+                    {/* Action Type */}
+                    <div className="space-y-2">
+                      <label className="text-sm text-muted-foreground">{t('admin.bulkAudit.filters.actionType')}</label>
+                      <Select
+                        value={auditActionType}
+                        onValueChange={setAuditActionType}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder={t('admin.bulkAudit.filters.allActions')} />
+                        </SelectTrigger>
+                        <SelectContent className="bg-background z-50">
+                          <SelectItem value="all">{t('admin.bulkAudit.filters.allActions')}</SelectItem>
+                          {ACTION_TYPES.map(action => (
+                            <SelectItem key={action.value} value={action.value}>
+                              {t(action.labelKey)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Export Buttons */}
+                    <div className="flex gap-2 pt-2 border-t">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => {
+                          handleBulkAuditExport('csv');
+                          setShowAuditFilters(false);
+                        }}
+                        disabled={bulkAuditExporting !== null}
+                      >
+                        <FileText className="h-4 w-4 mr-2" />
+                        CSV
+                      </Button>
+                      <Button
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => {
+                          handleBulkAuditExport('excel');
+                          setShowAuditFilters(false);
+                        }}
+                        disabled={bulkAuditExporting !== null}
+                      >
+                        <FileSpreadsheet className="h-4 w-4 mr-2" />
+                        Excel
+                      </Button>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
 
               <Button
                 variant="outline"

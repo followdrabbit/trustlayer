@@ -1725,7 +1725,26 @@
       "exporting": "Exporting...",
       "success": "{{count}} audit records exported successfully",
       "error": "Error exporting audit records",
-      "noData": "No audit records found",
+      "noData": "No audit records found for the selected filters",
+      "showFilters": "Export Filters",
+      "hideFilters": "Hide Filters",
+      "clearFilters": "Clear Filters",
+      "filters": {
+        "dateFrom": "Start Date",
+        "dateTo": "End Date",
+        "actionType": "Action Type",
+        "allActions": "All Actions",
+        "selectDate": "Select date",
+        "activateUsers": "Activate Users",
+        "deactivateUsers": "Deactivate Users",
+        "changeRole": "Change Role",
+        "assignProfile": "Assign Profile",
+        "removeProfile": "Remove Profile",
+        "createUser": "Create User",
+        "updateUser": "Update User",
+        "passwordReset": "Reset Password",
+        "importUsers": "Import Users"
+      },
       "sheets": {
         "summary": "Audit Summary",
         "details": "User Details",
@@ -1755,7 +1774,8 @@
         "totalUsersAffected": "Total Users Affected",
         "periodFrom": "Period From",
         "periodTo": "Period To",
-        "uniqueAdmins": "Unique Administrators"
+        "uniqueAdmins": "Unique Administrators",
+        "filtersApplied": "Filters Applied"
       }
     }
   },
