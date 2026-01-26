@@ -13,3 +13,7 @@ export { DashboardTemplateSelector } from './DashboardTemplateSelector';
 export { DashboardVisualGrid } from './DashboardVisualGrid';
 export { ComponentPalette } from './ComponentPalette';
 export { DashboardBuilderWizard, BuilderQuickTips, BuilderNavigation } from './DashboardBuilderWizard';
+export { TemplateGallery } from './TemplateGallery';
+export { EditorModeSelector, type EditorMode } from './EditorModeSelector';
+export { LivePreviewPanel } from './LivePreviewPanel';
+export { CanvasEditor } from './CanvasEditor';
