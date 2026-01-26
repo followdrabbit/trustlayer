@@ -8,9 +8,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, Shield, LogIn, AlertTriangle, Clock, Info } from 'lucide-react';
+import { Loader2, LogIn, AlertTriangle, Clock, Info } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { AppBranding } from '@/components/AppBranding';
 
 // Demo credentials for testing/showcase purposes
 const DEMO_EMAIL = 'demo@aiassess.app';
@@ -84,7 +85,7 @@ export default function Login() {
         <CardHeader className="space-y-1 text-center px-4 sm:px-6 pt-4 sm:pt-6">
           <div className="flex justify-center mb-3 sm:mb-4">
             <div className="p-2 sm:p-3 rounded-full bg-primary/10">
-              <Shield className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+              <AppBranding showName={false} size="lg" />
             </div>
           </div>
           <CardTitle className="text-xl sm:text-2xl font-bold">{t('auth.loginTitle')}</CardTitle>

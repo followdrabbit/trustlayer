@@ -59,6 +59,7 @@ import { useAnswersStore } from '@/lib/stores';
 import { SecurityDomain, getAllSecurityDomains, DOMAIN_COLORS } from '@/lib/securityDomains';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
+import { AppBranding } from '@/components/AppBranding';
 import { toast } from 'sonner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -217,14 +218,10 @@ export function AppSidebar() {
           "flex items-center gap-2",
           isCollapsed && "justify-center"
         )}>
-          <div className="flex items-center justify-center rounded-lg bg-primary p-1.5">
-            <Shield className="h-4 w-4 text-primary-foreground" />
-          </div>
-          {!isCollapsed && (
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-semibold">TrustLayer</div>
-              <div className="text-[10px] text-muted-foreground">Security Governance</div>
-            </div>
+          {isCollapsed ? (
+            <AppBranding showName={false} size="sm" />
+          ) : (
+            <AppBranding size="sm" className="flex-1 min-w-0" />
           )}
         </div>
       </SidebarHeader>
