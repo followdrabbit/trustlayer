@@ -42,7 +42,9 @@
     "minutes": "minutes",
     "hours": "hours",
     "or": "or",
-    "status": "Status"
+    "status": "Status",
+    "page": "Page",
+    "month": "Month"
   },
   "auth": {
     "login": "Sign In",
@@ -1535,7 +1537,16 @@
         "statusDistribution": "Status Distribution",
         "newUsers": "New Users",
         "logins": "Logins",
-        "totalUsers": "Total Users"
+        "totalUsers": "Total Users",
+        "exportPdf": "Export PDF",
+        "pdfTitle": "User Analytics Report",
+        "generatedAt": "Generated at",
+        "summary": "Executive Summary",
+        "growthMetrics": "Growth Metrics",
+        "distribution": "Distribution",
+        "chartsSection": "Detailed Charts",
+        "exportSuccess": "PDF report exported successfully",
+        "exportError": "Error exporting PDF report"
       },
       "import": {
         "title": "Import Users",

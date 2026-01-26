@@ -42,7 +42,9 @@
     "minutes": "minutos",
     "hours": "horas",
     "or": "o",
-    "status": "Estado"
+    "status": "Estado",
+    "page": "Página",
+    "month": "Mes"
   },
   "auth": {
     "login": "Iniciar Sesión",
@@ -1535,7 +1537,16 @@
         "statusDistribution": "Distribución por Estado",
         "newUsers": "Nuevos Usuarios",
         "logins": "Inicios de Sesión",
-        "totalUsers": "Total de Usuarios"
+        "totalUsers": "Total de Usuarios",
+        "exportPdf": "Exportar PDF",
+        "pdfTitle": "Informe de Análisis de Usuarios",
+        "generatedAt": "Generado en",
+        "summary": "Resumen Ejecutivo",
+        "growthMetrics": "Métricas de Crecimiento",
+        "distribution": "Distribución",
+        "chartsSection": "Gráficos Detallados",
+        "exportSuccess": "Informe PDF exportado con éxito",
+        "exportError": "Error al exportar informe PDF"
       },
       "import": {
         "title": "Importar Usuarios",
