@@ -72,6 +72,10 @@ interface SystemSettings {
   // Assessment controls
   custom_questions_enabled: boolean;
   max_assessments_per_user: number;
+  // Security Domain controls
+  domain_ai_security_enabled: boolean;
+  domain_cloud_security_enabled: boolean;
+  domain_devsecops_enabled: boolean;
 }
 
 const defaultSettings: SystemSettings = {
@@ -106,6 +110,10 @@ const defaultSettings: SystemSettings = {
   // Assessment controls
   custom_questions_enabled: true,
   max_assessments_per_user: 0,
+  // Security Domain controls
+  domain_ai_security_enabled: true,
+  domain_cloud_security_enabled: true,
+  domain_devsecops_enabled: true,
 };
 
 export function AdminSystemPanel() {
@@ -536,6 +544,72 @@ export function AdminSystemPanel() {
             <Switch
               checked={settings.dashboard_specialist_enabled}
               onCheckedChange={(checked) => updateSetting('dashboard_specialist_enabled', checked)}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Security Domain Controls */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Shield className="h-5 w-5" />
+            Domínios de Segurança
+          </CardTitle>
+          <CardDescription>
+            Controle quais domínios de segurança estão disponíveis para os usuários. Desabilitar um domínio impede que usuários iniciem novas avaliações nele.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Bot className="h-4 w-4 text-purple-600" />
+                AI Security
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Segurança de IA: riscos de modelo, dados, runtime e governança
+              </p>
+            </div>
+            <Switch
+              checked={settings.domain_ai_security_enabled}
+              onCheckedChange={(checked) => updateSetting('domain_ai_security_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Server className="h-4 w-4 text-blue-600" />
+                Cloud Security
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Segurança em nuvem: responsabilidade compartilhada, identidade e postura
+              </p>
+            </div>
+            <Switch
+              checked={settings.domain_cloud_security_enabled}
+              onCheckedChange={(checked) => updateSetting('domain_cloud_security_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-green-600" />
+                DevSecOps
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Segurança de desenvolvimento: AppSec, InfraSec, CI/CD e Pipeline Security
+              </p>
+            </div>
+            <Switch
+              checked={settings.domain_devsecops_enabled}
+              onCheckedChange={(checked) => updateSetting('domain_devsecops_enabled', checked)}
             />
           </div>
         </CardContent>

@@ -3,11 +3,12 @@
  * before proceeding to framework selection and assessment.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAnswersStore } from '@/lib/stores';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { 
   SecurityDomain, 
@@ -16,7 +17,8 @@ import {
   DEFAULT_SECURITY_DOMAINS
 } from '@/lib/securityDomains';
 import { getFrameworksBySecurityDomain } from '@/lib/frameworks';
-import { Brain, Cloud, Code, Shield, ChevronRight } from 'lucide-react';
+import { useSystemSettings } from '@/hooks/useSystemSettings';
+import { Brain, Cloud, Code, Shield, ChevronRight, Ban, AlertCircle } from 'lucide-react';
 
 interface SecurityDomainSelectorProps {
   onDomainSelected: () => void;
@@ -32,8 +34,16 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 
 export function SecurityDomainSelector({ onDomainSelected }: SecurityDomainSelectorProps) {
   const { selectedSecurityDomain, setSelectedSecurityDomain } = useAnswersStore();
+  const { settings, loading: settingsLoading } = useSystemSettings();
   const [domains, setDomains] = useState<SecurityDomain[]>(DEFAULT_SECURITY_DOMAINS);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Map domain IDs to their system setting keys
+  const domainSettingsMap: Record<string, keyof typeof settings> = {
+    'AI_SECURITY': 'domain_ai_security_enabled',
+    'CLOUD_SECURITY': 'domain_cloud_security_enabled',
+    'DEVSECOPS': 'domain_devsecops_enabled',
+  };
 
   useEffect(() => {
     const loadDomains = async () => {
@@ -51,18 +61,43 @@ export function SecurityDomainSelector({ onDomainSelected }: SecurityDomainSelec
     loadDomains();
   }, []);
 
+  // Filter domains based on admin settings
+  const availableDomains = useMemo(() => {
+    return domains.filter(domain => {
+      const settingKey = domainSettingsMap[domain.domainId];
+      return settingKey ? (settings[settingKey] as boolean) : true;
+    });
+  }, [domains, settings]);
+
+  // Count disabled domains
+  const disabledDomainsCount = domains.length - availableDomains.length;
+
   const handleSelectDomain = async (domainId: string) => {
     await setSelectedSecurityDomain(domainId);
     onDomainSelected();
   };
 
-  if (isLoading) {
+  if (isLoading || settingsLoading) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center space-y-3">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-sm text-muted-foreground">Carregando domínios...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (availableDomains.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Alert variant="destructive" className="max-w-md">
+          <Ban className="h-4 w-4" />
+          <AlertDescription>
+            Todos os domínios de segurança estão desabilitados pelo administrador. 
+            Entre em contato com o suporte para mais informações.
+          </AlertDescription>
+        </Alert>
       </div>
     );
   }
@@ -78,9 +113,24 @@ export function SecurityDomainSelector({ onDomainSelected }: SecurityDomainSelec
         </p>
       </div>
 
+      {/* Disabled domains alert */}
+      {disabledDomainsCount > 0 && (
+        <Alert className="max-w-2xl mx-auto">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            {disabledDomainsCount} domínio(s) de segurança está(ão) desabilitado(s) pelo administrador.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Domain Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        {domains.map((domain) => {
+      <div className={cn(
+        "grid gap-4",
+        availableDomains.length === 1 ? "md:grid-cols-1 max-w-md mx-auto" :
+        availableDomains.length === 2 ? "md:grid-cols-2 max-w-2xl mx-auto" :
+        "md:grid-cols-3"
+      )}>
+        {availableDomains.map((domain) => {
           const displayInfo = getDomainDisplayInfo(domain);
           const IconComponent = iconMap[domain.icon] || Shield;
           const frameworksInDomain = getFrameworksBySecurityDomain(domain.domainId);
