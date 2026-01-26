@@ -24,7 +24,6 @@ import {
   Ban,
   BarChart3,
   BookMarked,
-  Plug,
   Bot,
   Users,
   Activity,
@@ -161,12 +160,11 @@ export function AppSidebar() {
     },
   ];
 
-  // Admin submenu items
+  // Admin submenu items - consolidated to avoid overlap
   const adminSubItems = [
     { path: '/admin/usage', label: t('admin.usage', 'Uso'), icon: BarChart3 },
     { path: '/admin/content', label: t('admin.content', 'Conteúdo'), icon: BookMarked },
-    { path: '/admin/integrations', label: t('admin.integrations', 'Integrações'), icon: Plug },
-    { path: '/admin/ai', label: t('admin.ai', 'IA'), icon: Bot },
+    { path: '/admin/ai', label: t('admin.ai', 'Assistente IA'), icon: Bot },
     { path: '/admin/siem', label: t('admin.siem', 'SIEM'), icon: Server },
     { path: '/admin/users', label: t('admin.users', 'Usuários'), icon: Users },
     { path: '/admin/audit', label: t('admin.audit', 'Auditoria'), icon: Activity },

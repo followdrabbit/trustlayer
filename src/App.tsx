@@ -30,7 +30,6 @@ import NotFound from "./pages/NotFound";
 import {
   AdminUsage,
   AdminContent,
-  AdminIntegrations,
   AdminAI,
   AdminSIEM,
   AdminUsers,
@@ -93,7 +92,6 @@ function AppContent() {
             <Route index element={<Navigate to="/admin/usage" replace />} />
             <Route path="usage" element={<AdminUsage />} />
             <Route path="content" element={<AdminContent />} />
-            <Route path="integrations" element={<AdminIntegrations />} />
             <Route path="ai" element={<AdminAI />} />
             <Route path="siem" element={<AdminSIEM />} />
             <Route path="users" element={<AdminUsers />} />

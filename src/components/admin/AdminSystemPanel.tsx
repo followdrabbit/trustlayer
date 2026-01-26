@@ -35,7 +35,11 @@ import {
   Shield,
   Gauge,
   Layers,
-  ClipboardList
+  ClipboardList,
+  Webhook,
+  Plus,
+  Trash2,
+  ExternalLink
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -755,6 +759,39 @@ export function AdminSystemPanel() {
               </div>
             </>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Webhooks */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Webhook className="h-5 w-5" />
+            Webhooks
+          </CardTitle>
+          <CardDescription>
+            Configure webhooks para receber notificações de eventos do sistema
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between p-4 border rounded-lg">
+            <div className="flex items-center gap-4">
+              <div className="p-2 rounded-lg bg-primary/10">
+                <Webhook className="h-5 w-5" />
+              </div>
+              <div>
+                <h4 className="font-medium">Webhooks de Eventos</h4>
+                <p className="text-sm text-muted-foreground">Notificações via webhook para eventos do sistema</p>
+              </div>
+            </div>
+            <Button variant="outline" size="sm">
+              <Plus className="h-4 w-4 mr-2" />
+              Adicionar
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground text-center py-2">
+            Nenhum webhook configurado
+          </p>
         </CardContent>
       </Card>
 
