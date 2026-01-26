@@ -16,6 +16,7 @@ import Assessment from "./pages/Assessment";
 import DashboardExecutive from "./pages/DashboardExecutive";
 import DashboardGRC from "./pages/DashboardGRC";
 import DashboardSpecialist from "./pages/DashboardSpecialist";
+import DashboardDynamic from "./pages/DashboardDynamic";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import Login from "./pages/Login";
@@ -79,6 +80,7 @@ function AppContent() {
           <Route path="dashboard/executive" element={<DashboardExecutive />} />
           <Route path="dashboard/grc" element={<DashboardGRC />} />
           <Route path="dashboard/specialist" element={<DashboardSpecialist />} />
+          <Route path="dashboard/:dashboardKey" element={<DashboardDynamic />} />
           <Route path="settings" element={<Settings />} />
           <Route path="profile" element={<Profile />} />
           
