@@ -1426,6 +1426,70 @@
       "logoRemoveError": "Erro ao remover logo",
       "invalidImage": "Por favor, selecione uma imagem válida",
       "imageTooLarge": "A imagem deve ter no máximo 2MB"
+    },
+    "userManagement": {
+      "title": "Gerenciamento de Usuários",
+      "description": "{{count}} usuários encontrados, {{selected}} selecionados",
+      "loadError": "Erro ao carregar usuários",
+      "exportSuccess": "{{count}} usuários exportados com sucesso",
+      "searchPlaceholder": "Buscar por email, nome ou organização...",
+      "filterStatus": "Filtrar por status",
+      "filterRole": "Filtrar por papel",
+      "filterOrg": "Filtrar por organização",
+      "statusAll": "Todos os status",
+      "statusActive": "Ativos",
+      "statusInactive": "Inativos",
+      "roleAll": "Todos os papéis",
+      "orgAll": "Todas as organizações",
+      "active": "Ativo",
+      "inactive": "Inativo",
+      "neverLoggedIn": "Nunca acessou",
+      "noResults": "Nenhum usuário encontrado",
+      "selected": "{{count}} selecionados",
+      "stats": {
+        "total": "Total de Usuários",
+        "active": "Usuários Ativos",
+        "inactive": "Usuários Inativos",
+        "admins": "Administradores"
+      },
+      "roles": {
+        "admin": "Administrador",
+        "moderator": "Moderador",
+        "user": "Usuário"
+      },
+      "columns": {
+        "user": "Usuário",
+        "role": "Papel",
+        "status": "Status",
+        "profiles": "Perfis",
+        "lastLogin": "Último Acesso"
+      },
+      "bulk": {
+        "activate": "Ativar",
+        "deactivate": "Desativar",
+        "changeRole": "Alterar Papel",
+        "assignProfile": "Atribuir Perfil",
+        "removeProfile": "Remover Perfil",
+        "export": "Exportar",
+        "delete": "Excluir",
+        "statusSuccess": "{{count}} usuários atualizados com sucesso",
+        "roleSuccess": "Papel de {{count}} usuários alterado para {{role}}",
+        "profileSuccess": "Perfil {{profile}} atribuído a {{count}} usuários",
+        "profileRemoved": "Perfil removido de {{count}} usuários"
+      },
+      "deleteConfirm": {
+        "title": "Confirmar Desativação",
+        "description": "Você está prestes a desativar {{count}} usuários. Esta ação pode ser revertida.",
+        "confirm": "Desativar Usuários"
+      },
+      "accessProfiles": {
+        "title": "Perfis de Acesso",
+        "readOnly": "Somente Leitura",
+        "auditor": "Auditor",
+        "csirt": "CSIRT",
+        "analyst": "Analista",
+        "grcManager": "Gerente GRC"
+      }
     }
   },
   "errors": {

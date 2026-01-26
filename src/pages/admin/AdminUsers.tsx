@@ -1,5 +1,5 @@
-import { AdminUsersPanel } from '@/components/admin/AdminUsersPanel';
+import { BulkUserManagement } from '@/components/admin/BulkUserManagement';
 
 export default function AdminUsers() {
-  return <AdminUsersPanel />;
+  return <BulkUserManagement />;
 }
