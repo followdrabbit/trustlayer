@@ -43,8 +43,11 @@ export interface UserFilters {
   role?: string;
   status?: 'active' | 'inactive' | 'all';
   organization?: string;
-  dateFrom?: Date;
-  dateTo?: Date;
+  createdFrom?: Date;
+  createdTo?: Date;
+  lastLoginFrom?: Date;
+  lastLoginTo?: Date;
+  loginStatus?: 'logged' | 'never' | 'all';
   search?: string;
 }
 
@@ -165,15 +168,37 @@ export function useBulkUserManagement() {
       if (!matches) return false;
     }
 
-    if (filters.dateFrom) {
+    // Filter by creation date range
+    if (filters.createdFrom) {
       const created = new Date(u.created_at);
-      if (created < filters.dateFrom) return false;
+      if (created < filters.createdFrom) return false;
     }
 
-    if (filters.dateTo) {
+    if (filters.createdTo) {
       const created = new Date(u.created_at);
-      if (created > filters.dateTo) return false;
+      const endOfDay = new Date(filters.createdTo);
+      endOfDay.setHours(23, 59, 59, 999);
+      if (created > endOfDay) return false;
     }
+
+    // Filter by last login date range
+    if (filters.lastLoginFrom) {
+      if (!u.last_login_at) return false;
+      const lastLogin = new Date(u.last_login_at);
+      if (lastLogin < filters.lastLoginFrom) return false;
+    }
+
+    if (filters.lastLoginTo) {
+      if (!u.last_login_at) return false;
+      const lastLogin = new Date(u.last_login_at);
+      const endOfDay = new Date(filters.lastLoginTo);
+      endOfDay.setHours(23, 59, 59, 999);
+      if (lastLogin > endOfDay) return false;
+    }
+
+    // Filter by login status
+    if (filters.loginStatus === 'logged' && !u.last_login_at) return false;
+    if (filters.loginStatus === 'never' && u.last_login_at) return false;
 
     return true;
   });
