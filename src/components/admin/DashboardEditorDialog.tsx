@@ -11,9 +11,12 @@ import {
   Plus,
   Loader2,
   Eye,
+  Sparkles,
 } from 'lucide-react';
 import { DashboardComponentGrid } from './DashboardComponentGrid';
 import { DashboardPreview } from './DashboardPreview';
+import { DashboardTemplateSelector } from './DashboardTemplateSelector';
+import { DashboardTemplate, getTemplateById } from '@/lib/dashboardTemplates';
 import {
   Dialog,
   DialogContent,
@@ -125,13 +128,57 @@ export function DashboardEditorDialog({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>(undefined);
+  const [showTemplates, setShowTemplates] = useState(false);
 
   // Load data when dialog opens
   useEffect(() => {
     if (open) {
       loadData();
+      // Show templates for new dashboards
+      if (!dashboard?.id) {
+        setShowTemplates(true);
+        setSelectedTemplateId('blank');
+        setActiveTab('templates');
+      } else {
+        setShowTemplates(false);
+        setSelectedTemplateId(undefined);
+        setActiveTab('general');
+      }
     }
   }, [open, dashboard]);
+
+  const handleTemplateSelect = (template: DashboardTemplate) => {
+    setSelectedTemplateId(template.id);
+    
+    // Apply template settings
+    setFormData(prev => ({
+      ...prev,
+      icon: template.icon,
+      color: template.color,
+      layoutConfig: template.layoutConfig,
+      filtersConfig: template.filtersConfig,
+    }));
+    
+    // Apply template components
+    const templateComponents: DashboardComponent[] = template.components.map((comp, index) => ({
+      id: '',
+      dashboardId: '',
+      componentType: comp.componentType,
+      title: comp.title,
+      titleI18nKey: comp.titleI18nKey,
+      config: {},
+      positionRow: comp.positionRow,
+      positionCol: comp.positionCol,
+      width: comp.width,
+      height: comp.height,
+      isVisible: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }));
+    
+    setComponents(templateComponents);
+  };
 
   const loadData = async () => {
     setLoading(true);
@@ -390,7 +437,13 @@ export function DashboardEditorDialog({
         </DialogHeader>
         
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-          <TabsList className="mx-6 mt-2 justify-start">
+          <TabsList className="mx-6 mt-2 justify-start flex-wrap">
+            {isNew && showTemplates && (
+              <TabsTrigger value="templates" className="gap-2">
+                <Sparkles className="h-4 w-4" />
+                {t('admin.dashboards.tabs.templates', 'Templates')}
+              </TabsTrigger>
+            )}
             <TabsTrigger value="general" className="gap-2">
               <Settings2 className="h-4 w-4" />
               {t('admin.dashboards.tabs.general', 'Geral')}
@@ -411,8 +464,57 @@ export function DashboardEditorDialog({
           </TabsList>
           
           <ScrollArea className="flex-1 px-6 py-4">
+            {/* Templates Tab (only for new dashboards) */}
+            {isNew && showTemplates && (
+              <TabsContent value="templates" className="mt-0 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-medium">{t('admin.dashboards.templates.title', 'Escolha um Template')}</h4>
+                    <p className="text-sm text-muted-foreground">
+                      {t('admin.dashboards.templates.description', 'Comece com um template pré-configurado ou crie do zero')}
+                    </p>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => {
+                      setActiveTab('general');
+                    }}
+                  >
+                    {t('admin.dashboards.templates.skip', 'Pular')}
+                  </Button>
+                </div>
+                
+                <DashboardTemplateSelector
+                  selectedId={selectedTemplateId}
+                  onSelect={(template) => {
+                    handleTemplateSelect(template);
+                    // Auto-advance to general tab after selection
+                    setTimeout(() => setActiveTab('general'), 300);
+                  }}
+                />
+              </TabsContent>
+            )}
+            
             {/* General Tab */}
             <TabsContent value="general" className="mt-0 space-y-6">
+              {isNew && selectedTemplateId && selectedTemplateId !== 'blank' && (
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/5 border border-primary/20">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  <span className="text-sm">
+                    {t('admin.dashboards.templates.applied', 'Template aplicado:')} <strong>{selectedTemplateId}</strong>
+                  </span>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="ml-auto text-xs"
+                    onClick={() => setActiveTab('templates')}
+                  >
+                    {t('admin.dashboards.templates.change', 'Trocar')}
+                  </Button>
+                </div>
+              )}
+              
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="dashboardKey">
