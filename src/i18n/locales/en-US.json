@@ -1991,6 +1991,17 @@
     "chartFrameworkCategory": "Coverage and maturity metrics by framework category",
     "chartHeatmap": "Heatmap showing scores by subcategory. Darker colors indicate higher maturity"
   },
+  "domainSwitcher": {
+    "securityDomains": "Security Domains",
+    "customDomains": "Custom Domains",
+    "selectDomain": "Select Domain",
+    "custom": "Custom",
+    "available": "available",
+    "changed": "Domain changed to {{name}}",
+    "changedDescription": "Data has been updated to reflect the new context.",
+    "changedCustom": "Custom domain: {{name}}",
+    "changedCustomDescription": "Viewing metrics and data from the custom domain."
+  },
   "dataCollections": {
     "title": "Data Collections",
     "description": "Manage data structures and import records",
