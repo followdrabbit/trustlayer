@@ -28,6 +28,7 @@ import NotFound from "./pages/NotFound";
 
 // Admin sub-pages
 import {
+  AdminOverview,
   AdminUsage,
   AdminContent,
   AdminAI,
@@ -90,7 +91,7 @@ function AppContent() {
               <Admin />
             </AdminGuard>
           }>
-            <Route index element={<Navigate to="/admin/usage" replace />} />
+            <Route index element={<AdminOverview />} />
             <Route path="usage" element={<AdminUsage />} />
             <Route path="dashboards" element={<AdminDashboards />} />
             <Route path="content" element={<AdminContent />} />

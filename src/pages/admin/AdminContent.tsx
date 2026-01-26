@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { BookMarked } from 'lucide-react';
 import { AdminContentPanel } from '@/components/admin/AdminContentPanel';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { StaggerContainer, StaggerItem } from '@/components/settings/AnimatedTabContent';
 
 export default function AdminContent() {
@@ -9,17 +10,12 @@ export default function AdminContent() {
   return (
     <StaggerContainer className="space-y-6">
       <StaggerItem>
-        <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-          <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-            <BookMarked className="h-5 w-5 text-primary" />
-          </div>
-          <div>
-            <h2 className="font-semibold">{t('settings.manageContent')}</h2>
-            <p className="text-sm text-muted-foreground">
-              {t('settings.manageContentDesc')}
-            </p>
-          </div>
-        </div>
+        <AdminPageHeader
+          icon={BookMarked}
+          title={t('settings.manageContent', 'Gestão de Conteúdo')}
+          description={t('admin.contentDescFull', 'Gerencie domínios, frameworks e questões de avaliação')}
+          iconClassName="text-green-600 bg-green-500/10 dark:text-green-400"
+        />
       </StaggerItem>
       <StaggerItem>
         <AdminContentPanel />

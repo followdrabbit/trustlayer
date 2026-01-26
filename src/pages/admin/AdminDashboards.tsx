@@ -7,12 +7,8 @@ import {
   Pencil, 
   Trash2, 
   Copy,
-  Eye,
-  EyeOff,
-  GripVertical,
   Settings2,
   Users,
-  ChevronRight,
   Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,9 +28,10 @@ import {
 } from '@/components/ui/alert-dialog';
 import { toast } from '@/hooks/use-toast';
 import { StaggerContainer, StaggerItem } from '@/components/settings/AnimatedTabContent';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import { DashboardEditorDialog } from '@/components/admin/DashboardEditorDialog';
-import { CustomDashboard, DASHBOARD_COLORS, getDashboardWithComponents, createDashboard, addDashboardComponent } from '@/lib/dashboardConfig';
+import { CustomDashboard, getDashboardWithComponents, createDashboard, addDashboardComponent } from '@/lib/dashboardConfig';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -73,13 +70,11 @@ export default function AdminDashboards() {
     setDuplicating(dashboard.id);
     
     try {
-      // Fetch full dashboard with components
       const fullDashboard = await getDashboardWithComponents(dashboard.dashboardKey);
       if (!fullDashboard) {
         throw new Error('Dashboard not found');
       }
       
-      // Create new dashboard with copied data
       const newDashboard = await createDashboard({
         dashboardKey: `${dashboard.dashboardKey}_copy_${Date.now()}`,
         name: `${dashboard.name} (${t('common.copy', 'Cópia')})`,
@@ -97,7 +92,6 @@ export default function AdminDashboards() {
         throw new Error('Failed to create dashboard');
       }
       
-      // Duplicate all components
       if (fullDashboard.components && fullDashboard.components.length > 0) {
         for (const comp of fullDashboard.components) {
           await addDashboardComponent({
@@ -131,17 +125,6 @@ export default function AdminDashboards() {
     } finally {
       setDuplicating(null);
     }
-  };
-
-  const handleDuplicateEdit = async (dashboard: CustomDashboard) => {
-    setSelectedDashboard({
-      ...dashboard,
-      id: '',
-      dashboardKey: `${dashboard.dashboardKey}_copy_${Date.now()}`,
-      name: `${dashboard.name} (${t('common.copy', 'Cópia')})`,
-      isSystem: false,
-    });
-    setEditorOpen(true);
   };
 
   const handleToggleEnabled = async (dashboard: CustomDashboard) => {
@@ -209,23 +192,18 @@ export default function AdminDashboards() {
     <StaggerContainer className="space-y-6">
       {/* Header */}
       <StaggerItem>
-        <div className="flex items-center justify-between gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <LayoutDashboard className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <h2 className="font-semibold">{t('admin.dashboards.title', 'Gerenciamento de Dashboards')}</h2>
-              <p className="text-sm text-muted-foreground">
-                {t('admin.dashboards.description', 'Crie, edite e configure dashboards personalizados para diferentes personas')}
-              </p>
-            </div>
-          </div>
-          <Button onClick={handleCreate} className="gap-2">
-            <Plus className="h-4 w-4" />
-            {t('admin.dashboards.create', 'Novo Dashboard')}
-          </Button>
-        </div>
+        <AdminPageHeader
+          icon={LayoutDashboard}
+          title={t('admin.dashboards.title', 'Gerenciamento de Dashboards')}
+          description={t('admin.dashboardsDescFull', 'Crie, edite e configure dashboards personalizados para diferentes personas')}
+          iconClassName="text-indigo-600 bg-indigo-500/10 dark:text-indigo-400"
+          actions={
+            <Button onClick={handleCreate} className="gap-2">
+              <Plus className="h-4 w-4" />
+              {t('admin.dashboards.create', 'Novo Dashboard')}
+            </Button>
+          }
+        />
       </StaggerItem>
 
       {/* Dashboard List */}
