@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageBreadcrumb } from '@/components/PageBreadcrumb';
+import { AppBranding, useBranding } from '@/components/AppBranding';
 import {
-  Shield,
   ClipboardCheck,
   BarChart3,
   FileText,
@@ -20,6 +20,7 @@ import {
 export default function Home() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { appName } = useBranding();
 
   const breadcrumbItems = [
     { label: t('navigation.home'), icon: HomeIcon }
@@ -92,8 +93,8 @@ export default function Home() {
       {/* Hero Section */}
       <section className="text-center space-y-4 sm:space-y-6 py-6 sm:py-12 px-2">
         <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary/10 text-primary text-xs sm:text-sm font-medium">
-          <Shield className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-          TrustLayer
+          <AppBranding showName={false} size="sm" />
+          {appName}
         </div>
         
         <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground max-w-3xl mx-auto leading-tight">

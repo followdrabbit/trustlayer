@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, Shield, KeyRound, CheckCircle } from 'lucide-react';
+import { Loader2, KeyRound, CheckCircle } from 'lucide-react';
+import { AppBranding } from '@/components/AppBranding';
 
 export default function ResetPassword() {
   const { t } = useTranslation();
@@ -134,7 +135,7 @@ export default function ResetPassword() {
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-4">
             <div className="p-3 rounded-full bg-primary/10">
-              <Shield className="h-8 w-8 text-primary" />
+              <AppBranding showName={false} size="lg" />
             </div>
           </div>
           <CardTitle className="text-2xl font-bold">{t('auth.newPassword')}</CardTitle>
