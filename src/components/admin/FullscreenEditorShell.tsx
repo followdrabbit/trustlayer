@@ -12,7 +12,6 @@ import {
   GripHorizontal,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   Tooltip,
   TooltipContent,
@@ -22,11 +21,20 @@ import { cn } from '@/lib/utils';
 import { KeyboardShortcutsHelp, KeyboardShortcutsBadge } from './KeyboardShortcutsHelp';
 
 type WindowState = 'fullscreen' | 'maximized' | 'normal' | 'minimized';
+type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw' | null;
 
 interface WindowPosition {
   x: number;
   y: number;
 }
+
+interface WindowSize {
+  width: number;
+  height: number;
+}
+
+const MIN_WIDTH = 600;
+const MIN_HEIGHT = 400;
 
 interface FullscreenEditorShellProps {
   open: boolean;
@@ -68,12 +76,41 @@ export function FullscreenEditorShell({
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState<WindowPosition>({ x: 0, y: 0 });
   const [dragStart, setDragStart] = useState<{ x: number; y: number; posX: number; posY: number } | null>(null);
+  
+  // Resize state
+  const [isResizing, setIsResizing] = useState(false);
+  const [resizeDirection, setResizeDirection] = useState<ResizeDirection>(null);
+  const [size, setSize] = useState<WindowSize>({ width: 0, height: 0 });
+  const [resizeStart, setResizeStart] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    posX: number;
+    posY: number;
+  } | null>(null);
+  
   const windowRef = useRef<HTMLDivElement>(null);
+
+  // Initialize size when switching to normal mode
+  useEffect(() => {
+    if (windowState === 'normal' && size.width === 0) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      setSize({
+        width: Math.max(MIN_WIDTH, vw - 128),
+        height: Math.max(MIN_HEIGHT, vh - 128),
+      });
+    }
+  }, [windowState, size.width]);
 
   // Reset position when changing window state
   useEffect(() => {
     if (windowState === 'fullscreen') {
       setPosition({ x: 0, y: 0 });
+    }
+    if (windowState !== 'normal') {
+      setSize({ width: 0, height: 0 });
     }
   }, [windowState]);
 
@@ -115,27 +152,18 @@ export function FullscreenEditorShell({
       const deltaX = e.clientX - dragStart.x;
       const deltaY = e.clientY - dragStart.y;
       
-      // Calculate new position with bounds checking
       const newX = dragStart.posX + deltaX;
       const newY = dragStart.posY + deltaY;
       
-      // Get window dimensions for bounds
-      const windowWidth = window.innerWidth;
-      const windowHeight = window.innerHeight;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
       const editorWidth = windowRef.current?.offsetWidth || 800;
-      const editorHeight = windowRef.current?.offsetHeight || 600;
       
-      // Calculate bounds based on window state
-      let inset = 0;
-      if (windowState === 'maximized') inset = 8;
-      if (windowState === 'normal') inset = 64;
-      
-      // Ensure at least 100px of the title bar is visible
       const minVisibleTitleBar = 100;
-      const maxX = windowWidth - minVisibleTitleBar - inset;
-      const minX = -editorWidth + minVisibleTitleBar + inset;
-      const maxY = windowHeight - 48 - inset; // 48px for title bar height
-      const minY = inset;
+      const maxX = vw - minVisibleTitleBar;
+      const minX = -editorWidth + minVisibleTitleBar;
+      const maxY = vh - 48;
+      const minY = 0;
       
       setPosition({
         x: Math.max(minX, Math.min(maxX, newX)),
@@ -155,7 +183,69 @@ export function FullscreenEditorShell({
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, dragStart, windowState]);
+  }, [isDragging, dragStart]);
+
+  // Handle resize events
+  useEffect(() => {
+    if (!isResizing || !resizeStart || !resizeDirection) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const deltaX = e.clientX - resizeStart.x;
+      const deltaY = e.clientY - resizeStart.y;
+      
+      let newWidth = resizeStart.width;
+      let newHeight = resizeStart.height;
+      let newPosX = resizeStart.posX;
+      let newPosY = resizeStart.posY;
+      
+      // Handle horizontal resizing
+      if (resizeDirection.includes('e')) {
+        newWidth = Math.max(MIN_WIDTH, resizeStart.width + deltaX);
+      }
+      if (resizeDirection.includes('w')) {
+        const proposedWidth = resizeStart.width - deltaX;
+        if (proposedWidth >= MIN_WIDTH) {
+          newWidth = proposedWidth;
+          newPosX = resizeStart.posX + deltaX;
+        }
+      }
+      
+      // Handle vertical resizing
+      if (resizeDirection.includes('s')) {
+        newHeight = Math.max(MIN_HEIGHT, resizeStart.height + deltaY);
+      }
+      if (resizeDirection.includes('n')) {
+        const proposedHeight = resizeStart.height - deltaY;
+        if (proposedHeight >= MIN_HEIGHT) {
+          newHeight = proposedHeight;
+          newPosY = resizeStart.posY + deltaY;
+        }
+      }
+      
+      // Apply bounds
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      newWidth = Math.min(newWidth, vw - 32);
+      newHeight = Math.min(newHeight, vh - 32);
+      
+      setSize({ width: newWidth, height: newHeight });
+      setPosition({ x: newPosX, y: newPosY });
+    };
+
+    const handleMouseUp = () => {
+      setIsResizing(false);
+      setResizeDirection(null);
+      setResizeStart(null);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isResizing, resizeStart, resizeDirection]);
 
   // Prevent body scroll when open
   useEffect(() => {
@@ -179,7 +269,7 @@ export function FullscreenEditorShell({
 
   const toggleMaximize = useCallback(() => {
     setIsTransitioning(true);
-    setPosition({ x: 0, y: 0 }); // Reset position on state change
+    setPosition({ x: 0, y: 0 });
     setWindowState(prev => {
       if (prev === 'fullscreen') return 'maximized';
       if (prev === 'maximized') return 'normal';
@@ -202,10 +292,7 @@ export function FullscreenEditorShell({
   }, []);
 
   const handleTitleBarMouseDown = useCallback((e: React.MouseEvent) => {
-    // Only allow dragging in maximized or normal mode
     if (windowState === 'fullscreen' || windowState === 'minimized') return;
-    
-    // Don't start drag if clicking on buttons
     if ((e.target as HTMLElement).closest('button')) return;
     
     e.preventDefault();
@@ -219,10 +306,30 @@ export function FullscreenEditorShell({
   }, [windowState, position]);
 
   const handleTitleBarDoubleClick = useCallback((e: React.MouseEvent) => {
-    // Don't toggle if clicking on buttons
     if ((e.target as HTMLElement).closest('button')) return;
     toggleMaximize();
   }, [toggleMaximize]);
+
+  const handleResizeMouseDown = useCallback((direction: ResizeDirection) => (e: React.MouseEvent) => {
+    if (windowState !== 'normal') return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const currentWidth = windowRef.current?.offsetWidth || size.width;
+    const currentHeight = windowRef.current?.offsetHeight || size.height;
+    
+    setIsResizing(true);
+    setResizeDirection(direction);
+    setResizeStart({
+      x: e.clientX,
+      y: e.clientY,
+      width: currentWidth,
+      height: currentHeight,
+      posX: position.x,
+      posY: position.y,
+    });
+  }, [windowState, position, size]);
 
   const getWindowStyles = (): string => {
     switch (windowState) {
@@ -253,6 +360,7 @@ export function FullscreenEditorShell({
   };
 
   const isDraggable = windowState === 'maximized' || windowState === 'normal';
+  const isResizable = windowState === 'normal';
 
   // Calculate inline styles for positioned window
   const getPositionStyles = (): React.CSSProperties => {
@@ -260,8 +368,8 @@ export function FullscreenEditorShell({
       return {
         top: `calc(4rem + ${position.y}px)`,
         left: `calc(4rem + ${position.x}px)`,
-        right: `calc(4rem - ${position.x}px)`,
-        bottom: `calc(4rem - ${position.y}px)`,
+        width: size.width > 0 ? `${size.width}px` : `calc(100vw - 8rem)`,
+        height: size.height > 0 ? `${size.height}px` : `calc(100vh - 8rem)`,
       };
     }
     if (windowState === 'maximized') {
@@ -273,6 +381,25 @@ export function FullscreenEditorShell({
       };
     }
     return {};
+  };
+
+  const getResizeCursor = (direction: ResizeDirection): string => {
+    switch (direction) {
+      case 'n':
+      case 's':
+        return 'cursor-ns-resize';
+      case 'e':
+      case 'w':
+        return 'cursor-ew-resize';
+      case 'ne':
+      case 'sw':
+        return 'cursor-nesw-resize';
+      case 'nw':
+      case 'se':
+        return 'cursor-nwse-resize';
+      default:
+        return '';
+    }
   };
 
   if (!open) return null;
@@ -361,10 +488,97 @@ export function FullscreenEditorShell({
           'fixed z-50 bg-background border flex flex-col overflow-hidden',
           getWindowStyles(),
           isTransitioning && 'transition-all duration-300',
-          isDragging && 'cursor-grabbing select-none',
+          (isDragging || isResizing) && 'select-none',
           className
         )}
       >
+        {/* Resize Handles - Only in normal mode */}
+        {isResizable && (
+          <>
+            {/* Edge handles */}
+            <div
+              className={cn(
+                "absolute top-0 left-3 right-3 h-1.5 z-10",
+                getResizeCursor('n'),
+                "hover:bg-primary/20 transition-colors"
+              )}
+              onMouseDown={handleResizeMouseDown('n')}
+            />
+            <div
+              className={cn(
+                "absolute bottom-0 left-3 right-3 h-1.5 z-10",
+                getResizeCursor('s'),
+                "hover:bg-primary/20 transition-colors"
+              )}
+              onMouseDown={handleResizeMouseDown('s')}
+            />
+            <div
+              className={cn(
+                "absolute left-0 top-3 bottom-3 w-1.5 z-10",
+                getResizeCursor('w'),
+                "hover:bg-primary/20 transition-colors"
+              )}
+              onMouseDown={handleResizeMouseDown('w')}
+            />
+            <div
+              className={cn(
+                "absolute right-0 top-3 bottom-3 w-1.5 z-10",
+                getResizeCursor('e'),
+                "hover:bg-primary/20 transition-colors"
+              )}
+              onMouseDown={handleResizeMouseDown('e')}
+            />
+            
+            {/* Corner handles */}
+            <div
+              className={cn(
+                "absolute top-0 left-0 w-3 h-3 z-20",
+                getResizeCursor('nw'),
+                "hover:bg-primary/30 transition-colors rounded-tl-xl"
+              )}
+              onMouseDown={handleResizeMouseDown('nw')}
+            />
+            <div
+              className={cn(
+                "absolute top-0 right-0 w-3 h-3 z-20",
+                getResizeCursor('ne'),
+                "hover:bg-primary/30 transition-colors rounded-tr-xl"
+              )}
+              onMouseDown={handleResizeMouseDown('ne')}
+            />
+            <div
+              className={cn(
+                "absolute bottom-0 left-0 w-3 h-3 z-20",
+                getResizeCursor('sw'),
+                "hover:bg-primary/30 transition-colors rounded-bl-xl"
+              )}
+              onMouseDown={handleResizeMouseDown('sw')}
+            />
+            <div
+              className={cn(
+                "absolute bottom-0 right-0 w-3 h-3 z-20",
+                getResizeCursor('se'),
+                "hover:bg-primary/30 transition-colors rounded-br-xl"
+              )}
+              onMouseDown={handleResizeMouseDown('se')}
+            >
+              {/* Visual resize grip indicator */}
+              <svg
+                className="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 text-muted-foreground/40"
+                viewBox="0 0 10 10"
+                fill="currentColor"
+              >
+                <circle cx="8" cy="2" r="1" />
+                <circle cx="8" cy="5" r="1" />
+                <circle cx="8" cy="8" r="1" />
+                <circle cx="5" cy="5" r="1" />
+                <circle cx="5" cy="8" r="1" />
+                <circle cx="2" cy="8" r="1" />
+              </svg>
+            </div>
+          </>
+        )}
+
         {/* Window Title Bar */}
         <div 
           className={cn(
