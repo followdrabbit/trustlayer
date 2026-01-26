@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
@@ -19,6 +20,41 @@ import {
   ChevronRight,
   type LucideIcon,
 } from 'lucide-react';
+
+// Animation variants
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.05,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 10, scale: 0.95 },
+  visible: { 
+    opacity: 1, 
+    y: 0, 
+    scale: 1,
+    transition: {
+      type: 'spring' as const,
+      stiffness: 300,
+      damping: 24,
+    },
+  },
+};
+
+const iconVariants = {
+  rest: { scale: 1, rotate: 0 },
+  hover: { 
+    scale: 1.15, 
+    rotate: 5,
+    transition: { type: 'spring' as const, stiffness: 400, damping: 10 },
+  },
+  tap: { scale: 0.95 },
+};
 
 interface AdminSection {
   path: string;
@@ -153,35 +189,51 @@ export default function Admin() {
       </div>
 
       {/* Quick Navigation Cards */}
-      <div className="grid gap-3 grid-cols-2 md:grid-cols-4 lg:grid-cols-7">
+      <motion.div 
+        className="grid gap-3 grid-cols-2 md:grid-cols-4 lg:grid-cols-7"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
         {adminSections.map((section) => {
           const Icon = section.icon;
           const isActive = location.pathname.startsWith(section.path);
           
           return (
-            <Card
+            <motion.div
               key={section.path}
-              className={cn(
-                "cursor-pointer transition-all hover:shadow-md hover:scale-[1.02]",
-                isActive && "ring-2 ring-primary shadow-md"
-              )}
-              onClick={() => navigate(section.path)}
+              variants={cardVariants}
+              whileHover="hover"
+              whileTap="tap"
+              initial="rest"
+              animate="rest"
             >
-              <CardContent className="p-3 flex flex-col items-center text-center gap-2">
-                <div className={cn("p-2 rounded-lg", section.color)}>
-                  <Icon className="h-5 w-5" />
-                </div>
-                <span className={cn(
-                  "text-xs font-medium",
-                  isActive ? "text-primary" : "text-muted-foreground"
-                )}>
-                  {section.label}
-                </span>
-              </CardContent>
-            </Card>
+              <Card
+                className={cn(
+                  "cursor-pointer transition-all duration-200 hover:shadow-lg",
+                  isActive && "ring-2 ring-primary shadow-md bg-primary/5"
+                )}
+                onClick={() => navigate(section.path)}
+              >
+                <CardContent className="p-3 flex flex-col items-center text-center gap-2">
+                  <motion.div 
+                    className={cn("p-2 rounded-lg", section.color)}
+                    variants={iconVariants}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </motion.div>
+                  <span className={cn(
+                    "text-xs font-medium transition-colors",
+                    isActive ? "text-primary" : "text-muted-foreground"
+                  )}>
+                    {section.label}
+                  </span>
+                </CardContent>
+              </Card>
+            </motion.div>
           );
         })}
-      </div>
+      </motion.div>
 
       {/* Admin Stats */}
       <div className="grid gap-4 md:grid-cols-4">
