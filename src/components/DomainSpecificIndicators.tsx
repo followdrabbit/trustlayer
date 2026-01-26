@@ -136,8 +136,8 @@ function getCloudSecurityIndicators(questions: ActiveQuestion[], answers: Map<st
       total: cspData.matched,
       percentage: cspData.matched > 0 ? (cspData.positive / cspData.matched) * 100 : 0,
       icon: <Cloud className="h-5 w-5" />,
-      color: 'text-sky-500',
-      bgColor: 'bg-sky-500/10',
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
       description: t('help.cspCoverageDesc'),
       frameworkRef: 'CSA CCM: AIS, BCR, CCC',
       detailedHelp: t('help.cspCoverageDesc')
@@ -149,8 +149,8 @@ function getCloudSecurityIndicators(questions: ActiveQuestion[], answers: Map<st
       total: identityData.matched,
       percentage: identityData.matched > 0 ? (identityData.positive / identityData.matched) * 100 : 0,
       icon: <Shield className="h-5 w-5" />,
-      color: 'text-violet-500',
-      bgColor: 'bg-violet-500/10',
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
       description: t('help.identitySecurityDesc'),
       frameworkRef: 'CSA CCM: IAM, HRS',
       detailedHelp: t('help.identitySecurityDesc')
@@ -162,8 +162,8 @@ function getCloudSecurityIndicators(questions: ActiveQuestion[], answers: Map<st
       total: dataData.matched,
       percentage: dataData.matched > 0 ? (dataData.positive / dataData.matched) * 100 : 0,
       icon: <Server className="h-5 w-5" />,
-      color: 'text-emerald-500',
-      bgColor: 'bg-emerald-500/10',
+      color: 'text-success',
+      bgColor: 'bg-success/10',
       description: t('help.dataProtectionDesc'),
       frameworkRef: 'CSA CCM: DSP, EKM',
       detailedHelp: t('help.dataProtectionDesc')
@@ -175,8 +175,8 @@ function getCloudSecurityIndicators(questions: ActiveQuestion[], answers: Map<st
       total: networkData.matched,
       percentage: networkData.matched > 0 ? (networkData.positive / networkData.matched) * 100 : 0,
       icon: <Workflow className="h-5 w-5" />,
-      color: 'text-amber-500',
-      bgColor: 'bg-amber-500/10',
+      color: 'text-muted-foreground',
+      bgColor: 'bg-muted',
       description: t('help.networkSecurityDesc'),
       frameworkRef: 'CSA CCM: IVS, TVM',
       detailedHelp: t('help.networkSecurityDesc')
@@ -198,8 +198,8 @@ function getAISecurityIndicators(questions: ActiveQuestion[], answers: Map<strin
       total: modelData.matched,
       percentage: modelData.matched > 0 ? (modelData.positive / modelData.matched) * 100 : 0,
       icon: <Brain className="h-5 w-5" />,
-      color: 'text-purple-500',
-      bgColor: 'bg-purple-500/10',
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
       description: t('help.modelRisksDesc'),
       frameworkRef: 'NIST AI RMF: MEASURE, MANAGE',
       detailedHelp: t('help.modelRisksDesc')
@@ -211,8 +211,8 @@ function getAISecurityIndicators(questions: ActiveQuestion[], answers: Map<strin
       total: dataData.matched,
       percentage: dataData.matched > 0 ? (dataData.positive / dataData.matched) * 100 : 0,
       icon: <Server className="h-5 w-5" />,
-      color: 'text-blue-500',
-      bgColor: 'bg-blue-500/10',
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
       description: t('help.dataGovernanceDesc'),
       frameworkRef: 'NIST AI RMF: MAP',
       detailedHelp: t('help.dataGovernanceDesc')
@@ -224,8 +224,8 @@ function getAISecurityIndicators(questions: ActiveQuestion[], answers: Map<strin
       total: adversarialData.matched,
       percentage: adversarialData.matched > 0 ? (adversarialData.positive / adversarialData.matched) * 100 : 0,
       icon: <AlertTriangle className="h-5 w-5" />,
-      color: 'text-red-500',
-      bgColor: 'bg-red-500/10',
+      color: 'text-destructive',
+      bgColor: 'bg-destructive/10',
       description: t('help.adversarialDefenseDesc'),
       frameworkRef: 'OWASP LLM Top 10, MITRE ATLAS',
       detailedHelp: t('help.adversarialDefenseDesc')
@@ -237,8 +237,8 @@ function getAISecurityIndicators(questions: ActiveQuestion[], answers: Map<strin
       total: biasData.matched,
       percentage: biasData.matched > 0 ? (biasData.positive / biasData.matched) * 100 : 0,
       icon: <CheckCircle2 className="h-5 w-5" />,
-      color: 'text-green-500',
-      bgColor: 'bg-green-500/10',
+      color: 'text-success',
+      bgColor: 'bg-success/10',
       description: t('help.biasEthicsDesc'),
       frameworkRef: 'NIST AI RMF: GOVERN, ISO 23894',
       detailedHelp: t('help.biasEthicsDesc')
@@ -260,8 +260,8 @@ function getDevSecOpsIndicators(questions: ActiveQuestion[], answers: Map<string
       total: pipelineData.matched,
       percentage: pipelineData.matched > 0 ? (pipelineData.positive / pipelineData.matched) * 100 : 0,
       icon: <GitBranch className="h-5 w-5" />,
-      color: 'text-orange-500',
-      bgColor: 'bg-orange-500/10',
+      color: 'text-warning',
+      bgColor: 'bg-warning/10',
       description: t('help.pipelineCoverageDesc'),
       frameworkRef: 'NIST SSDF: PW, RV',
       detailedHelp: t('help.pipelineCoverageDesc')
@@ -273,8 +273,8 @@ function getDevSecOpsIndicators(questions: ActiveQuestion[], answers: Map<string
       total: codeSecurityData.matched,
       percentage: codeSecurityData.matched > 0 ? (codeSecurityData.positive / codeSecurityData.matched) * 100 : 0,
       icon: <Shield className="h-5 w-5" />,
-      color: 'text-blue-500',
-      bgColor: 'bg-blue-500/10',
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
       description: t('help.codeSecurityDesc'),
       frameworkRef: 'NIST SSDF: PW, OWASP SAMM',
       detailedHelp: t('help.codeSecurityDesc')
@@ -286,8 +286,8 @@ function getDevSecOpsIndicators(questions: ActiveQuestion[], answers: Map<string
       total: dependencyData.matched,
       percentage: dependencyData.matched > 0 ? (dependencyData.positive / dependencyData.matched) * 100 : 0,
       icon: <Workflow className="h-5 w-5" />,
-      color: 'text-teal-500',
-      bgColor: 'bg-teal-500/10',
+      color: 'text-success',
+      bgColor: 'bg-success/10',
       description: t('help.dependencyManagementDesc'),
       frameworkRef: 'SLSA, CIS Supply Chain',
       detailedHelp: t('help.dependencyManagementDesc')
@@ -299,8 +299,8 @@ function getDevSecOpsIndicators(questions: ActiveQuestion[], answers: Map<string
       total: containerData.matched,
       percentage: containerData.matched > 0 ? (containerData.positive / containerData.matched) * 100 : 0,
       icon: <Server className="h-5 w-5" />,
-      color: 'text-cyan-500',
-      bgColor: 'bg-cyan-500/10',
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
       description: t('help.containerSecurityDesc'),
       frameworkRef: 'CIS Docker/K8s Benchmarks',
       detailedHelp: t('help.containerSecurityDesc')
@@ -436,11 +436,8 @@ export function DomainSpecificIndicators({ securityDomainId, questions, answers 
                     )}
                     <div className="mt-2 w-full h-1.5 bg-muted rounded-full overflow-hidden">
                       <div 
-                        className={cn("h-full rounded-full transition-all duration-500")}
-                        style={{ 
-                          width: `${indicator.percentage}%`,
-                          backgroundColor: `hsl(var(--${indicator.color.replace('text-', '').split('-')[0]}-500))` 
-                        }}
+                        className={cn("h-full rounded-full transition-all duration-500", indicator.color.replace('text-', 'bg-'))}
+                        style={{ width: `${indicator.percentage}%` }}
                       />
                     </div>
                   </div>
