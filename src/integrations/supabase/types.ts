@@ -598,6 +598,9 @@ export type Database = {
           notify_new_features: boolean | null
           notify_security_alerts: boolean | null
           notify_weekly_digest: boolean | null
+          onboarding_completed: boolean | null
+          onboarding_completed_at: string | null
+          onboarding_step: number | null
           organization: string | null
           role: string | null
           stt_api_key_encrypted: string | null
@@ -623,6 +626,9 @@ export type Database = {
           notify_new_features?: boolean | null
           notify_security_alerts?: boolean | null
           notify_weekly_digest?: boolean | null
+          onboarding_completed?: boolean | null
+          onboarding_completed_at?: string | null
+          onboarding_step?: number | null
           organization?: string | null
           role?: string | null
           stt_api_key_encrypted?: string | null
@@ -648,6 +654,9 @@ export type Database = {
           notify_new_features?: boolean | null
           notify_security_alerts?: boolean | null
           notify_weekly_digest?: boolean | null
+          onboarding_completed?: boolean | null
+          onboarding_completed_at?: string | null
+          onboarding_step?: number | null
           organization?: string | null
           role?: string | null
           stt_api_key_encrypted?: string | null
