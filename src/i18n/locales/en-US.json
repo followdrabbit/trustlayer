@@ -1990,5 +1990,65 @@
     "chartCriticalitySummary": "Summary of gaps by criticality. Prioritize actions by highest levels",
     "chartFrameworkCategory": "Coverage and maturity metrics by framework category",
     "chartHeatmap": "Heatmap showing scores by subcategory. Darker colors indicate higher maturity"
+  },
+  "dataCollections": {
+    "title": "Data Collections",
+    "description": "Manage data structures and import records",
+    "create": "New Collection",
+    "fields": "fields",
+    "recordsCount": "records",
+    "noDescription": "No description",
+    "import": "Import",
+    "editSchema": "Edit Schema",
+    "records": "Records",
+    "deleteAll": "Delete All",
+    "noRecords": "No records found",
+    "importFirst": "Import Records",
+    "empty": {
+      "title": "No data collections",
+      "description": "Create collections to structure your data, such as resource inventory, baseline controls, or OKR indicators.",
+      "action": "Create first collection"
+    },
+    "createDialog": {
+      "title": "Create New Collection",
+      "description": "Define the data structure for your collection."
+    },
+    "editDialog": {
+      "title": "Edit Collection"
+    },
+    "deleteDialog": {
+      "title": "Delete Collection",
+      "description": "This action cannot be undone. All records in this collection will be permanently deleted."
+    },
+    "importDialog": {
+      "title": "Import Records",
+      "description": "Upload a CSV file with records to import.",
+      "downloadTemplate": "Download Template",
+      "templateHint": "Use the template to ensure correct format",
+      "dropzone": "Click to select CSV file",
+      "errors": "Errors found",
+      "preview": "Data preview",
+      "importing": "Importing...",
+      "import": "Import"
+    },
+    "form": {
+      "name": "Name",
+      "description": "Description",
+      "domain": "Domain",
+      "type": "Type"
+    },
+    "schema": {
+      "title": "Field Structure",
+      "fieldName": "Field Name",
+      "label": "Label",
+      "type": "Type",
+      "required": "Required",
+      "options": "Options (comma separated)",
+      "addField": "Add Field",
+      "empty": "No fields defined",
+      "addFirst": "Add first field"
+    },
+    "schemaTitle": "Field Structure",
+    "noSchema": "No fields defined"
   }
 }
