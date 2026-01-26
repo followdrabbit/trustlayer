@@ -1617,6 +1617,38 @@
         "success": "Usuário atualizado com sucesso!",
         "error": "Erro ao atualizar usuário",
         "editButton": "Editar"
+      },
+      "timeline": {
+        "title": "Histórico de Ações",
+        "noEvents": "Nenhum histórico de ações encontrado",
+        "unknownUser": "Usuário desconhecido",
+        "performedBy": "por {{name}}",
+        "showDetails": "Ver detalhes",
+        "hideDetails": "Ocultar detalhes",
+        "errorLoading": "Erro ao carregar histórico",
+        "actions": {
+          "create_user": "Usuário criado",
+          "update_user": "Perfil atualizado",
+          "role_change": "Papel alterado",
+          "activate": "Conta ativada",
+          "deactivate": "Conta desativada",
+          "import_users": "Importado via planilha",
+          "profile_update": "Dados de perfil alterados",
+          "access_profile_change": "Perfil de acesso alterado",
+          "status_change": "Status alterado",
+          "assign_profile": "Perfil de acesso atribuído",
+          "remove_profile": "Perfil de acesso removido"
+        },
+        "fields": {
+          "email": "Email",
+          "display_name": "Nome",
+          "organization": "Organização",
+          "role": "Papel",
+          "is_active": "Status",
+          "access_profile_ids": "Perfis de acesso",
+          "true": "Ativo",
+          "false": "Inativo"
+        }
       }
     }
   },
