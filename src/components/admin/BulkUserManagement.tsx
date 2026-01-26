@@ -7,8 +7,9 @@ import {
   UserCheck, 
   UserX, 
   Shield, 
-  Download, 
-  Trash2, 
+  Download,
+  Upload,
+  Trash2,
   Search,
   Filter,
   ChevronDown,
@@ -75,6 +76,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useBulkUserManagement, UserWithProfile, PAGE_SIZE_OPTIONS } from '@/hooks/useBulkUserManagement';
 import { UserAnalyticsCharts } from './UserAnalyticsCharts';
+import { UserImportDialog } from './UserImportDialog';
 import { format } from 'date-fns';
 import { ptBR, es, enUS } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -117,6 +119,7 @@ export function BulkUserManagement() {
   const [showFilters, setShowFilters] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
   
   const {
     users,
@@ -313,6 +316,14 @@ export function BulkUserManagement() {
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setImportDialogOpen(true)}
+              >
+                <Upload className="h-4 w-4 mr-2" />
+                {t('common.import')}
+              </Button>
               <Button 
                 variant="outline" 
                 size="sm" 
@@ -1009,6 +1020,13 @@ export function BulkUserManagement() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Import dialog */}
+      <UserImportDialog
+        open={importDialogOpen}
+        onOpenChange={setImportDialogOpen}
+        onImportComplete={refetch}
+      />
     </div>
   );
 }

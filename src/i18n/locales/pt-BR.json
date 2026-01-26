@@ -40,7 +40,9 @@
     "days": "dias",
     "unknown": "Desconhecido",
     "minutes": "minutos",
-    "hours": "horas"
+    "hours": "horas",
+    "or": "ou",
+    "status": "Status"
   },
   "auth": {
     "login": "Entrar",
@@ -1534,6 +1536,38 @@
         "newUsers": "Novos Usuários",
         "logins": "Logins",
         "totalUsers": "Total de Usuários"
+      },
+      "import": {
+        "title": "Importar Usuários",
+        "description": "Importe usuários em massa a partir de um arquivo CSV ou Excel",
+        "dragDrop": "Arraste e solte seu arquivo aqui",
+        "supportedFormats": "Formatos suportados: CSV, XLSX",
+        "selectFile": "Selecionar Arquivo",
+        "downloadTemplate": "Baixar Modelo",
+        "templateInfo": "Colunas Obrigatórias",
+        "columnEmail": "Email (obrigatório)",
+        "columnName": "Nome (opcional)",
+        "columnOrg": "Organização (opcional)",
+        "columnRole": "Papel: admin, moderator, user (opcional)",
+        "rowsFound": "linhas encontradas",
+        "errors": "Erros",
+        "warnings": "Avisos",
+        "total": "Total",
+        "valid": "Válidos",
+        "invalid": "Inválidos",
+        "preview": "Prévia",
+        "showAll": "Mostrar Todos",
+        "showInvalid": "Mostrar Apenas Inválidos",
+        "showingFirst": "Mostrando primeiras {{count}} linhas",
+        "importing": "Importando usuários...",
+        "pleaseWait": "Por favor aguarde enquanto processamos seus dados",
+        "complete": "Importação Concluída!",
+        "importedSuccess": "Importados",
+        "importedFailed": "Falharam",
+        "viewErrors": "Ver Detalhes dos Erros",
+        "importUsers": "Importar {{count}} Usuários",
+        "noValidRows": "Nenhuma linha válida para importar",
+        "duplicateEmail": "Email já existe"
       }
     }
   },
