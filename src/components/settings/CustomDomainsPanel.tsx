@@ -1,0 +1,577 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Plus,
+  Folder,
+  Shield,
+  BarChart3,
+  Target,
+  Settings2,
+  Trash2,
+  Edit,
+  Database,
+  ChevronRight,
+  ToggleLeft,
+  ToggleRight,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useCustomDomains, CustomDomain, CreateCustomDomainInput } from '@/hooks/useCustomDomains';
+import { cn } from '@/lib/utils';
+
+const DOMAIN_ICONS = [
+  { value: 'folder', icon: Folder, label: 'Pasta' },
+  { value: 'shield', icon: Shield, label: 'Segurança' },
+  { value: 'bar-chart-3', icon: BarChart3, label: 'Análise' },
+  { value: 'target', icon: Target, label: 'Meta' },
+  { value: 'settings-2', icon: Settings2, label: 'Configuração' },
+  { value: 'database', icon: Database, label: 'Dados' },
+];
+
+const DOMAIN_COLORS = [
+  { value: 'blue', label: 'Azul', class: 'bg-blue-500' },
+  { value: 'green', label: 'Verde', class: 'bg-green-500' },
+  { value: 'purple', label: 'Roxo', class: 'bg-purple-500' },
+  { value: 'orange', label: 'Laranja', class: 'bg-orange-500' },
+  { value: 'red', label: 'Vermelho', class: 'bg-red-500' },
+  { value: 'cyan', label: 'Ciano', class: 'bg-cyan-500' },
+  { value: 'pink', label: 'Rosa', class: 'bg-pink-500' },
+  { value: 'yellow', label: 'Amarelo', class: 'bg-yellow-500' },
+];
+
+const DOMAIN_CATEGORIES = [
+  { value: 'compliance', label: 'Conformidade' },
+  { value: 'productivity', label: 'Produtividade' },
+  { value: 'governance', label: 'Governança' },
+  { value: 'security', label: 'Segurança' },
+  { value: 'custom', label: 'Customizado' },
+];
+
+function DomainIcon({ iconName, className }: { iconName: string; className?: string }) {
+  const iconConfig = DOMAIN_ICONS.find(i => i.value === iconName);
+  const Icon = iconConfig?.icon ?? Folder;
+  return <Icon className={className} />;
+}
+
+function DomainColorBadge({ color }: { color: string }) {
+  const colorConfig = DOMAIN_COLORS.find(c => c.value === color);
+  return (
+    <div className={cn('w-3 h-3 rounded-full', colorConfig?.class ?? 'bg-primary')} />
+  );
+}
+
+interface DomainFormData {
+  domain_key: string;
+  name: string;
+  short_name: string;
+  description: string;
+  icon: string;
+  color: string;
+  category: string;
+}
+
+const initialFormData: DomainFormData = {
+  domain_key: '',
+  name: '',
+  short_name: '',
+  description: '',
+  icon: 'folder',
+  color: 'blue',
+  category: 'custom',
+};
+
+export function CustomDomainsPanel() {
+  const { t } = useTranslation();
+  const { domains, isLoading, createDomain, updateDomain, deleteDomain } = useCustomDomains();
+  
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [selectedDomain, setSelectedDomain] = useState<CustomDomain | null>(null);
+  const [formData, setFormData] = useState<DomainFormData>(initialFormData);
+
+  const handleCreate = () => {
+    setFormData(initialFormData);
+    setIsCreateOpen(true);
+  };
+
+  const handleEdit = (domain: CustomDomain) => {
+    setSelectedDomain(domain);
+    setFormData({
+      domain_key: domain.domain_key,
+      name: domain.name,
+      short_name: domain.short_name,
+      description: domain.description ?? '',
+      icon: domain.icon,
+      color: domain.color,
+      category: domain.category,
+    });
+    setIsEditOpen(true);
+  };
+
+  const handleDelete = (domain: CustomDomain) => {
+    setSelectedDomain(domain);
+    setIsDeleteOpen(true);
+  };
+
+  const handleToggleEnabled = (domain: CustomDomain) => {
+    updateDomain.mutate({ id: domain.id, is_enabled: !domain.is_enabled });
+  };
+
+  const handleSubmitCreate = () => {
+    const input: CreateCustomDomainInput = {
+      domain_key: formData.domain_key.toUpperCase().replace(/\s+/g, '_'),
+      name: formData.name,
+      short_name: formData.short_name,
+      description: formData.description || undefined,
+      icon: formData.icon,
+      color: formData.color,
+      category: formData.category,
+    };
+    createDomain.mutate(input, {
+      onSuccess: () => setIsCreateOpen(false),
+    });
+  };
+
+  const handleSubmitEdit = () => {
+    if (!selectedDomain) return;
+    updateDomain.mutate({
+      id: selectedDomain.id,
+      name: formData.name,
+      short_name: formData.short_name,
+      description: formData.description || undefined,
+      icon: formData.icon,
+      color: formData.color,
+      category: formData.category,
+    }, {
+      onSuccess: () => setIsEditOpen(false),
+    });
+  };
+
+  const handleConfirmDelete = () => {
+    if (!selectedDomain) return;
+    deleteDomain.mutate(selectedDomain.id, {
+      onSuccess: () => setIsDeleteOpen(false),
+    });
+  };
+
+  const generateDomainKey = (name: string) => {
+    return name.toUpperCase().replace(/[^A-Z0-9]/g, '_').replace(/_+/g, '_');
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-10 w-32" />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map(i => (
+            <Skeleton key={i} className="h-40" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-medium">
+            {t('settings.customDomains.title', 'Domínios Customizados')}
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.customDomains.description', 'Crie domínios personalizados para organizar métricas, dados e dashboards')}
+          </p>
+        </div>
+        <Button onClick={handleCreate} className="gap-2">
+          <Plus className="h-4 w-4" />
+          {t('settings.customDomains.create', 'Novo Domínio')}
+        </Button>
+      </div>
+
+      {domains.length === 0 ? (
+        <Card className="border-dashed">
+          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+            <Folder className="h-12 w-12 text-muted-foreground/50 mb-4" />
+            <h4 className="text-lg font-medium mb-2">
+              {t('settings.customDomains.empty.title', 'Nenhum domínio customizado')}
+            </h4>
+            <p className="text-sm text-muted-foreground mb-4 max-w-md">
+              {t('settings.customDomains.empty.description', 'Crie domínios para organizar suas métricas de maturidade, OKRs, controles de segurança e muito mais.')}
+            </p>
+            <Button onClick={handleCreate} variant="outline" className="gap-2">
+              <Plus className="h-4 w-4" />
+              {t('settings.customDomains.empty.action', 'Criar primeiro domínio')}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {domains.map((domain, index) => (
+              <motion.div
+                key={domain.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <Card className={cn(
+                  'group relative overflow-hidden transition-all hover:shadow-md',
+                  !domain.is_enabled && 'opacity-60'
+                )}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={cn(
+                          'h-10 w-10 rounded-lg flex items-center justify-center',
+                          `bg-${domain.color}-500/10`
+                        )}>
+                          <DomainIcon iconName={domain.icon} className={cn('h-5 w-5', `text-${domain.color}-500`)} />
+                        </div>
+                        <div>
+                          <CardTitle className="text-base flex items-center gap-2">
+                            {domain.name}
+                            <DomainColorBadge color={domain.color} />
+                          </CardTitle>
+                          <CardDescription className="text-xs">
+                            {domain.short_name}
+                          </CardDescription>
+                        </div>
+                      </div>
+                      <Badge variant={domain.is_enabled ? 'default' : 'secondary'} className="text-xs">
+                        {domain.is_enabled ? 'Ativo' : 'Inativo'}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="pt-2">
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                      {domain.description || t('settings.customDomains.noDescription', 'Sem descrição')}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline" className="text-xs">
+                        {DOMAIN_CATEGORIES.find(c => c.value === domain.category)?.label ?? domain.category}
+                      </Badge>
+                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => handleToggleEnabled(domain)}
+                        >
+                          {domain.is_enabled ? (
+                            <ToggleRight className="h-4 w-4 text-primary" />
+                          ) : (
+                            <ToggleLeft className="h-4 w-4" />
+                          )}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => handleEdit(domain)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive"
+                          onClick={() => handleDelete(domain)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                  <div 
+                    className="absolute bottom-0 left-0 right-0 h-1"
+                    style={{ backgroundColor: `var(--${domain.color}-500, hsl(var(--primary)))` }}
+                  />
+                </Card>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Create Dialog */}
+      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>{t('settings.customDomains.createDialog.title', 'Criar Novo Domínio')}</DialogTitle>
+            <DialogDescription>
+              {t('settings.customDomains.createDialog.description', 'Defina um novo domínio para organizar suas métricas e dados.')}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="name">{t('settings.customDomains.form.name', 'Nome')}</Label>
+              <Input
+                id="name"
+                value={formData.name}
+                onChange={(e) => {
+                  setFormData(prev => ({
+                    ...prev,
+                    name: e.target.value,
+                    domain_key: generateDomainKey(e.target.value),
+                    short_name: prev.short_name || e.target.value.slice(0, 20),
+                  }));
+                }}
+                placeholder="Ex: Hardening de Servidores"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="short_name">{t('settings.customDomains.form.shortName', 'Nome Curto')}</Label>
+                <Input
+                  id="short_name"
+                  value={formData.short_name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, short_name: e.target.value }))}
+                  placeholder="Ex: Hardening"
+                  maxLength={20}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="domain_key">{t('settings.customDomains.form.key', 'Chave')}</Label>
+                <Input
+                  id="domain_key"
+                  value={formData.domain_key}
+                  onChange={(e) => setFormData(prev => ({ ...prev, domain_key: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '') }))}
+                  placeholder="HARDENING"
+                  className="font-mono"
+                />
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="description">{t('settings.customDomains.form.description', 'Descrição')}</Label>
+              <Textarea
+                id="description"
+                value={formData.description}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Descreva o propósito deste domínio..."
+                rows={3}
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-4">
+              <div className="grid gap-2">
+                <Label>{t('settings.customDomains.form.category', 'Categoria')}</Label>
+                <Select value={formData.category} onValueChange={(v) => setFormData(prev => ({ ...prev, category: v }))}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DOMAIN_CATEGORIES.map(cat => (
+                      <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-2">
+                <Label>{t('settings.customDomains.form.icon', 'Ícone')}</Label>
+                <Select value={formData.icon} onValueChange={(v) => setFormData(prev => ({ ...prev, icon: v }))}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DOMAIN_ICONS.map(icon => (
+                      <SelectItem key={icon.value} value={icon.value}>
+                        <div className="flex items-center gap-2">
+                          <icon.icon className="h-4 w-4" />
+                          {icon.label}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-2">
+                <Label>{t('settings.customDomains.form.color', 'Cor')}</Label>
+                <Select value={formData.color} onValueChange={(v) => setFormData(prev => ({ ...prev, color: v }))}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DOMAIN_COLORS.map(color => (
+                      <SelectItem key={color.value} value={color.value}>
+                        <div className="flex items-center gap-2">
+                          <div className={cn('w-3 h-3 rounded-full', color.class)} />
+                          {color.label}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsCreateOpen(false)}>
+              {t('common.cancel', 'Cancelar')}
+            </Button>
+            <Button 
+              onClick={handleSubmitCreate} 
+              disabled={!formData.name || !formData.domain_key || createDomain.isPending}
+            >
+              {createDomain.isPending ? t('common.creating', 'Criando...') : t('common.create', 'Criar')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>{t('settings.customDomains.editDialog.title', 'Editar Domínio')}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="edit-name">{t('settings.customDomains.form.name', 'Nome')}</Label>
+              <Input
+                id="edit-name"
+                value={formData.name}
+                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="edit-short_name">{t('settings.customDomains.form.shortName', 'Nome Curto')}</Label>
+              <Input
+                id="edit-short_name"
+                value={formData.short_name}
+                onChange={(e) => setFormData(prev => ({ ...prev, short_name: e.target.value }))}
+                maxLength={20}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="edit-description">{t('settings.customDomains.form.description', 'Descrição')}</Label>
+              <Textarea
+                id="edit-description"
+                value={formData.description}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                rows={3}
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-4">
+              <div className="grid gap-2">
+                <Label>{t('settings.customDomains.form.category', 'Categoria')}</Label>
+                <Select value={formData.category} onValueChange={(v) => setFormData(prev => ({ ...prev, category: v }))}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DOMAIN_CATEGORIES.map(cat => (
+                      <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-2">
+                <Label>{t('settings.customDomains.form.icon', 'Ícone')}</Label>
+                <Select value={formData.icon} onValueChange={(v) => setFormData(prev => ({ ...prev, icon: v }))}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DOMAIN_ICONS.map(icon => (
+                      <SelectItem key={icon.value} value={icon.value}>
+                        <div className="flex items-center gap-2">
+                          <icon.icon className="h-4 w-4" />
+                          {icon.label}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-2">
+                <Label>{t('settings.customDomains.form.color', 'Cor')}</Label>
+                <Select value={formData.color} onValueChange={(v) => setFormData(prev => ({ ...prev, color: v }))}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DOMAIN_COLORS.map(color => (
+                      <SelectItem key={color.value} value={color.value}>
+                        <div className="flex items-center gap-2">
+                          <div className={cn('w-3 h-3 rounded-full', color.class)} />
+                          {color.label}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditOpen(false)}>
+              {t('common.cancel', 'Cancelar')}
+            </Button>
+            <Button 
+              onClick={handleSubmitEdit} 
+              disabled={!formData.name || updateDomain.isPending}
+            >
+              {updateDomain.isPending ? t('common.saving', 'Salvando...') : t('common.save', 'Salvar')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('settings.customDomains.deleteDialog.title', 'Excluir Domínio')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('settings.customDomains.deleteDialog.description', 'Esta ação não pode ser desfeita. Todos os dados, métricas e coleções associados a este domínio serão excluídos permanentemente.')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('common.cancel', 'Cancelar')}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteDomain.isPending ? t('common.deleting', 'Excluindo...') : t('common.delete', 'Excluir')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
