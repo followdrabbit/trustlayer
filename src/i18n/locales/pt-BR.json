@@ -1504,6 +1504,18 @@
         "csirt": "CSIRT",
         "analyst": "Analista",
         "grcManager": "Gerente GRC"
+      },
+      "pagination": {
+        "showing": "Exibindo {{from}} a {{to}} de {{total}} usuários",
+        "page": "Página {{page}} de {{totalPages}}",
+        "perPage": "por página",
+        "first": "Primeira",
+        "previous": "Anterior",
+        "next": "Próxima",
+        "last": "Última",
+        "goToPage": "Ir para página",
+        "selectAll": "Selecionar todos os {{count}} usuários",
+        "selectPage": "Selecionar esta página"
       }
     }
   },

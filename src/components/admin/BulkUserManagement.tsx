@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { 
   Users, 
   UserCheck, 
@@ -11,6 +12,10 @@ import {
   Search,
   Filter,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   Check,
   X,
   RefreshCw,
@@ -65,9 +70,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useBulkUserManagement, UserWithProfile } from '@/hooks/useBulkUserManagement';
+import { useBulkUserManagement, UserWithProfile, PAGE_SIZE_OPTIONS } from '@/hooks/useBulkUserManagement';
 import { format } from 'date-fns';
 import { ptBR, es, enUS } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -112,6 +116,7 @@ export function BulkUserManagement() {
   
   const {
     users,
+    filteredUsers,
     allUsers,
     accessProfiles,
     loading,
@@ -120,7 +125,11 @@ export function BulkUserManagement() {
     setFilters,
     actionInProgress,
     organizations,
+    pagination,
+    goToPage,
+    setPageSize,
     selectAll,
+    selectPage,
     clearSelection,
     toggleSelection,
     bulkToggleStatus,
@@ -130,6 +139,17 @@ export function BulkUserManagement() {
     exportUsersToCSV,
     refetch,
   } = useBulkUserManagement();
+
+  // Virtual list setup
+  const parentRef = useRef<HTMLDivElement>(null);
+  const ROW_HEIGHT = 72;
+  
+  const virtualizer = useVirtualizer({
+    count: users.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 5,
+  });
 
   // Count active filters
   const activeFilterCount = useMemo(() => {
@@ -700,115 +720,226 @@ export function BulkUserManagement() {
             )}
           </AnimatePresence>
 
-          {/* User list */}
-          <ScrollArea className="h-[500px]">
-            <div className="divide-y">
-              {/* Header row */}
-              <div className="flex items-center gap-4 px-4 py-3 bg-muted/30 sticky top-0 z-10">
-                <Checkbox
-                  checked={allSelected}
-                  onCheckedChange={handleSelectAll}
-                />
-                <div className="flex-1 grid grid-cols-12 gap-4 text-sm font-medium text-muted-foreground">
-                  <div className="col-span-4">{t('admin.userManagement.columns.user')}</div>
-                  <div className="col-span-2">{t('admin.userManagement.columns.role')}</div>
-                  <div className="col-span-2">{t('admin.userManagement.columns.status')}</div>
-                  <div className="col-span-2">{t('admin.userManagement.columns.profiles')}</div>
-                  <div className="col-span-2">{t('admin.userManagement.columns.lastLogin')}</div>
+          {/* User list with virtual scrolling */}
+          <div 
+            ref={parentRef}
+            className="h-[500px] overflow-auto"
+          >
+            {/* Header row */}
+            <div className="flex items-center gap-4 px-4 py-3 bg-muted/30 sticky top-0 z-10 border-b">
+              <Checkbox
+                checked={users.length > 0 && selectedUserIds.length === users.length}
+                onCheckedChange={() => {
+                  if (selectedUserIds.length === users.length) {
+                    clearSelection();
+                  } else {
+                    selectPage();
+                  }
+                }}
+              />
+              <div className="flex-1 grid grid-cols-12 gap-4 text-sm font-medium text-muted-foreground">
+                <div className="col-span-4">{t('admin.userManagement.columns.user')}</div>
+                <div className="col-span-2">{t('admin.userManagement.columns.role')}</div>
+                <div className="col-span-2">{t('admin.userManagement.columns.status')}</div>
+                <div className="col-span-2">{t('admin.userManagement.columns.profiles')}</div>
+                <div className="col-span-2">{t('admin.userManagement.columns.lastLogin')}</div>
+              </div>
+            </div>
+
+            {users.length > 0 ? (
+              <div
+                style={{
+                  height: `${virtualizer.getTotalSize()}px`,
+                  width: '100%',
+                  position: 'relative',
+                }}
+              >
+                {virtualizer.getVirtualItems().map((virtualRow) => {
+                  const user = users[virtualRow.index];
+                  return (
+                    <div
+                      key={user.id}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: `${virtualRow.size}px`,
+                        transform: `translateY(${virtualRow.start}px)`,
+                      }}
+                      className={cn(
+                        "flex items-center gap-4 px-4 py-3 border-b hover:bg-muted/50 transition-colors",
+                        selectedUserIds.includes(user.id) && 'bg-primary/5'
+                      )}
+                    >
+                      <Checkbox
+                        checked={selectedUserIds.includes(user.id)}
+                        onCheckedChange={() => toggleSelection(user.id)}
+                      />
+                      <div className="flex-1 grid grid-cols-12 gap-4 items-center">
+                        {/* User info */}
+                        <div className="col-span-4">
+                          <div className="font-medium truncate">{user.display_name || user.email}</div>
+                          <div className="text-sm text-muted-foreground truncate">{user.email}</div>
+                          {user.organization && (
+                            <div className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                              <Building className="h-3 w-3" />
+                              {user.organization}
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Role */}
+                        <div className="col-span-2">
+                          {getRoleBadge(user)}
+                        </div>
+                        
+                        {/* Status */}
+                        <div className="col-span-2">
+                          <Badge 
+                            variant={user.is_active ? 'default' : 'secondary'}
+                            className={user.is_active 
+                              ? 'bg-success/20 text-success dark:bg-success/30' 
+                              : 'bg-destructive/20 text-destructive dark:bg-destructive/30'
+                            }
+                          >
+                            {user.is_active ? (
+                              <><Check className="h-3 w-3 mr-1" />{t('admin.userManagement.statusActive')}</>
+                            ) : (
+                              <><X className="h-3 w-3 mr-1" />{t('admin.userManagement.statusInactive')}</>
+                            )}
+                          </Badge>
+                        </div>
+                        
+                        {/* Access Profiles */}
+                        <div className="col-span-2 flex flex-wrap gap-1">
+                          {user.access_profiles.slice(0, 2).map(profile => (
+                            <Badge 
+                              key={profile.profile_id} 
+                              variant="outline" 
+                              className="text-xs"
+                            >
+                              {profile.profile_display_name}
+                            </Badge>
+                          ))}
+                          {user.access_profiles.length > 2 && (
+                            <Badge variant="outline" className="text-xs">
+                              +{user.access_profiles.length - 2}
+                            </Badge>
+                          )}
+                        </div>
+                        
+                        {/* Last login */}
+                        <div className="col-span-2 text-sm text-muted-foreground">
+                          {user.last_login_at ? (
+                            <div className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              {format(new Date(user.last_login_at), 'dd/MM/yy HH:mm', { locale: dateLocale })}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground/50">{t('admin.userManagement.neverLoggedIn')}</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+                <Users className="h-12 w-12 mb-4 opacity-50" />
+                <p>{t('admin.userManagement.noResults')}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Pagination */}
+          {pagination.totalItems > 0 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-3 border-t bg-muted/20">
+              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                <span>
+                  {t('admin.userManagement.pagination.showing', {
+                    from: (pagination.page - 1) * pagination.pageSize + 1,
+                    to: Math.min(pagination.page * pagination.pageSize, pagination.totalItems),
+                    total: pagination.totalItems,
+                  })}
+                </span>
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={String(pagination.pageSize)}
+                    onValueChange={(v) => setPageSize(Number(v))}
+                  >
+                    <SelectTrigger className="w-[80px] h-8">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PAGE_SIZE_OPTIONS.map(size => (
+                        <SelectItem key={size} value={String(size)}>{size}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <span className="text-xs">{t('admin.userManagement.pagination.perPage')}</span>
                 </div>
               </div>
 
-              {/* User rows */}
-              {users.map((user, index) => (
-                <motion.div
-                  key={user.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.02 }}
-                  className={`flex items-center gap-4 px-4 py-3 hover:bg-muted/50 transition-colors ${
-                    selectedUserIds.includes(user.id) ? 'bg-primary/5' : ''
-                  }`}
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => goToPage(1)}
+                  disabled={pagination.page === 1}
                 >
-                  <Checkbox
-                    checked={selectedUserIds.includes(user.id)}
-                    onCheckedChange={() => toggleSelection(user.id)}
-                  />
-                  <div className="flex-1 grid grid-cols-12 gap-4 items-center">
-                    {/* User info */}
-                    <div className="col-span-4">
-                      <div className="font-medium truncate">{user.display_name || user.email}</div>
-                      <div className="text-sm text-muted-foreground truncate">{user.email}</div>
-                      {user.organization && (
-                        <div className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                          <Building className="h-3 w-3" />
-                          {user.organization}
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* Role */}
-                    <div className="col-span-2">
-                      {getRoleBadge(user)}
-                    </div>
-                    
-                    {/* Status */}
-                    <div className="col-span-2">
-                      <Badge 
-                        variant={user.is_active ? 'default' : 'secondary'}
-                        className={user.is_active 
-                          ? 'bg-success/20 text-success dark:bg-success/30' 
-                          : 'bg-destructive/20 text-destructive dark:bg-destructive/30'
-                        }
-                      >
-                        {user.is_active ? (
-                          <><Check className="h-3 w-3 mr-1" />{t('admin.userManagement.statusActive')}</>
-                        ) : (
-                          <><X className="h-3 w-3 mr-1" />{t('admin.userManagement.statusInactive')}</>
-                        )}
-                      </Badge>
-                    </div>
-                    
-                    {/* Access Profiles */}
-                    <div className="col-span-2 flex flex-wrap gap-1">
-                      {user.access_profiles.slice(0, 2).map(profile => (
-                        <Badge 
-                          key={profile.profile_id} 
-                          variant="outline" 
-                          className="text-xs"
-                        >
-                          {profile.profile_display_name}
-                        </Badge>
-                      ))}
-                      {user.access_profiles.length > 2 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{user.access_profiles.length - 2}
-                        </Badge>
-                      )}
-                    </div>
-                    
-                    {/* Last login */}
-                    <div className="col-span-2 text-sm text-muted-foreground">
-                      {user.last_login_at ? (
-                        <div className="flex items-center gap-1">
-                          <Calendar className="h-3 w-3" />
-                          {format(new Date(user.last_login_at), 'dd/MM/yy HH:mm', { locale: ptBR })}
-                        </div>
-                      ) : (
-                        <span className="text-muted-foreground/50">{t('admin.userManagement.neverLoggedIn')}</span>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-
-              {users.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                  <Users className="h-12 w-12 mb-4 opacity-50" />
-                  <p>{t('admin.userManagement.noResults')}</p>
+                  <ChevronsLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => goToPage(pagination.page - 1)}
+                  disabled={pagination.page === 1}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                
+                <div className="flex items-center gap-1 px-2">
+                  <span className="text-sm">
+                    {t('admin.userManagement.pagination.page', {
+                      page: pagination.page,
+                      totalPages: pagination.totalPages,
+                    })}
+                  </span>
                 </div>
+                
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => goToPage(pagination.page + 1)}
+                  disabled={pagination.page === pagination.totalPages}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => goToPage(pagination.totalPages)}
+                  disabled={pagination.page === pagination.totalPages}
+                >
+                  <ChevronsRight className="h-4 w-4" />
+                </Button>
+              </div>
+
+              {/* Select all in filtered results */}
+              {filteredUsers.length > pagination.pageSize && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={selectAll}
+                  className="text-primary"
+                >
+                  {t('admin.userManagement.pagination.selectAll', { count: filteredUsers.length })}
+                </Button>
               )}
             </div>
-          </ScrollArea>
+          )}
         </CardContent>
       </Card>
 
