@@ -785,7 +785,7 @@ export default function DashboardGRC() {
                           <div className="flex items-center gap-2">
                             <div className="w-12 h-2 bg-muted rounded-full overflow-hidden">
                               <div 
-                                className="h-full bg-blue-500" 
+                                className="h-full bg-primary" 
                                 style={{ width: `${dm.coverage * 100}%` }}
                               />
                             </div>
@@ -824,9 +824,9 @@ export default function DashboardGRC() {
                         {/* Status */}
                         <span className={cn(
                           "text-xs px-2 py-1 rounded min-w-[80px] text-center",
-                          status === 'incomplete' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' :
-                          status === 'at-risk' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' :
-                          'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
+                          status === 'incomplete' ? 'bg-muted text-muted-foreground' :
+                          status === 'at-risk' ? 'bg-destructive/10 text-destructive' :
+                          'bg-success/10 text-success'
                         )}>
                           {status === 'incomplete' ? t('dashboard.incomplete') :
                            status === 'at-risk' ? t('dashboard.atRisk') : t('dashboard.adequate')}
@@ -1162,7 +1162,7 @@ export default function DashboardGRC() {
                   <div className="text-xs text-muted-foreground">{t('dashboard.answeredCount')}</div>
                 </div>
                 <div className="p-3 bg-muted/50 rounded-lg text-center">
-                  <div className="text-2xl font-bold text-amber-600">
+                  <div className="text-2xl font-bold text-warning">
                     {selectedOwnershipDetails.pendingQuestions}
                   </div>
                   <div className="text-xs text-muted-foreground">{t('dashboard.pendingCount')}</div>
@@ -1187,7 +1187,7 @@ export default function DashboardGRC() {
                       <Badge variant="destructive">{selectedOwnershipDetails.criticalCount} {t('dashboard.criticals')}</Badge>
                     )}
                     {selectedOwnershipDetails.highCount > 0 && (
-                      <Badge className="bg-orange-500">{selectedOwnershipDetails.highCount} {t('dashboard.highs')}</Badge>
+                      <Badge className="bg-warning text-warning-foreground">{selectedOwnershipDetails.highCount} {t('dashboard.highs')}</Badge>
                     )}
                   </div>
                   <div className="space-y-2 max-h-[200px] overflow-y-auto">
@@ -1612,17 +1612,17 @@ export default function DashboardGRC() {
                     </div>
                   )}
                   {selectedDomainDetails.gapsByCriticality.High > 0 && (
-                    <div className="px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300">
+                    <div className="px-3 py-1 rounded-full text-xs font-medium bg-warning/20 text-warning">
                       Alto: {selectedDomainDetails.gapsByCriticality.High}
                     </div>
                   )}
                   {selectedDomainDetails.gapsByCriticality.Medium > 0 && (
-                    <div className="px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300">
+                    <div className="px-3 py-1 rounded-full text-xs font-medium bg-muted text-muted-foreground">
                       Médio: {selectedDomainDetails.gapsByCriticality.Medium}
                     </div>
                   )}
                   {selectedDomainDetails.gapsByCriticality.Low > 0 && (
-                    <div className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300">
+                    <div className="px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
                       Baixo: {selectedDomainDetails.gapsByCriticality.Low}
                     </div>
                   )}

@@ -1026,10 +1026,10 @@ export function ExecutiveDashboard({
 
           <div className="grid grid-cols-4 gap-3 mt-4">
             {[
-              { value: gapsDetails.byCriticality.Critical.length, label: 'Crítico', bgClass: 'bg-red-100 dark:bg-red-900/30', textClass: 'text-red-600' },
-              { value: gapsDetails.byCriticality.High.length, label: 'Alto', bgClass: 'bg-orange-100 dark:bg-orange-900/30', textClass: 'text-orange-600' },
-              { value: gapsDetails.byCriticality.Medium.length, label: 'Médio', bgClass: 'bg-blue-100 dark:bg-blue-900/30', textClass: 'text-blue-600' },
-              { value: gapsDetails.byCriticality.Low.length, label: 'Baixo', bgClass: 'bg-gray-100 dark:bg-gray-800', textClass: 'text-gray-600' }
+              { value: gapsDetails.byCriticality.Critical.length, label: 'Crítico', bgClass: 'bg-destructive/10', textClass: 'text-destructive' },
+              { value: gapsDetails.byCriticality.High.length, label: 'Alto', bgClass: 'bg-warning/10', textClass: 'text-warning' },
+              { value: gapsDetails.byCriticality.Medium.length, label: 'Médio', bgClass: 'bg-primary/10', textClass: 'text-primary' },
+              { value: gapsDetails.byCriticality.Low.length, label: 'Baixo', bgClass: 'bg-muted', textClass: 'text-muted-foreground' }
             ].map((item, idx) => (
               <div 
                 key={idx}
@@ -1103,7 +1103,7 @@ export function ExecutiveDashboard({
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader className="animate-in fade-in-0 slide-in-from-top-2 duration-300">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-14 h-14 rounded-lg flex items-center justify-center text-white font-bold text-lg bg-blue-500 animate-in zoom-in-50 duration-500">
+              <div className="w-14 h-14 rounded-lg flex items-center justify-center text-primary-foreground font-bold text-lg bg-primary animate-in zoom-in-50 duration-500">
                 {Math.round(coverageStats.coverage * 100)}%
               </div>
               <div>
@@ -1117,8 +1117,8 @@ export function ExecutiveDashboard({
 
           <div className="grid grid-cols-3 gap-3 mt-4">
             {[
-              { value: coverageStats.answered, label: 'Respondidas', bgClass: 'bg-green-100 dark:bg-green-900/30', textClass: 'text-green-600' },
-              { value: coverageStats.pending, label: 'Pendentes', bgClass: 'bg-amber-100 dark:bg-amber-900/30', textClass: 'text-amber-600' },
+              { value: coverageStats.answered, label: 'Respondidas', bgClass: 'bg-success/10', textClass: 'text-success' },
+              { value: coverageStats.pending, label: 'Pendentes', bgClass: 'bg-warning/10', textClass: 'text-warning' },
               { value: coverageStats.total, label: 'Total', bgClass: 'bg-muted/50', textClass: '' }
             ].map((item, idx) => (
               <div 
@@ -1190,7 +1190,7 @@ export function ExecutiveDashboard({
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader className="animate-in fade-in-0 slide-in-from-top-2 duration-300">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-14 h-14 rounded-lg flex items-center justify-center text-white font-bold text-lg bg-green-500 animate-in zoom-in-50 duration-500">
+              <div className="w-14 h-14 rounded-lg flex items-center justify-center text-success-foreground font-bold text-lg bg-success animate-in zoom-in-50 duration-500">
                 {Math.round(metrics.evidenceReadiness * 100)}%
               </div>
               <div>
@@ -1204,7 +1204,7 @@ export function ExecutiveDashboard({
 
           <div className="grid grid-cols-2 gap-3 mt-4">
             {[
-              { value: `${Math.round(metrics.evidenceReadiness * 100)}%`, label: 'Prontidão Geral', bgClass: 'bg-green-100 dark:bg-green-900/30', textClass: 'text-green-600' },
+              { value: `${Math.round(metrics.evidenceReadiness * 100)}%`, label: 'Prontidão Geral', bgClass: 'bg-success/10', textClass: 'text-success' },
               { value: metrics.domainMetrics.length, label: 'Domínios Avaliados', bgClass: 'bg-muted/50', textClass: '' }
             ].map((item, idx) => (
               <div 

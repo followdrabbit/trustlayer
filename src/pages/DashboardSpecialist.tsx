@@ -1157,10 +1157,10 @@ export default function DashboardSpecialist() {
                         <div 
                           className={cn(
                             "h-full transition-all duration-500",
-                            crit === 'Critical' ? 'bg-red-500' :
-                            crit === 'High' ? 'bg-orange-500' :
-                            crit === 'Medium' ? 'bg-blue-500' :
-                            'bg-gray-400'
+                            crit === 'Critical' ? 'bg-destructive' :
+                            crit === 'High' ? 'bg-warning' :
+                            crit === 'Medium' ? 'bg-primary' :
+                            'bg-muted-foreground'
                           )}
                           style={{ width: `${percent}%` }}
                         />
@@ -1405,7 +1405,7 @@ export default function DashboardSpecialist() {
                   <div className="text-xs text-muted-foreground">{t('dashboard.answeredCount')}</div>
                 </div>
                 <div className="text-center p-3 bg-muted/50 rounded-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-300" style={{ animationDelay: '250ms', animationFillMode: 'backwards' }}>
-                  <div className="text-2xl font-bold text-amber-600">{selectedSubcategoryDetails.totalQuestions - selectedSubcategoryDetails.answeredQuestions}</div>
+                  <div className="text-2xl font-bold text-warning">{selectedSubcategoryDetails.totalQuestions - selectedSubcategoryDetails.answeredQuestions}</div>
                   <div className="text-xs text-muted-foreground">{t('dashboard.pendingCount')}</div>
                 </div>
               </div>
@@ -1648,7 +1648,7 @@ export default function DashboardSpecialist() {
                                 <div className="flex items-center gap-2 mb-1">
                                   <span className="font-mono text-xs text-muted-foreground">{q.questionId}</span>
                                   {q.ownershipType && (
-                                    <span className="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300">
+                                    <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary">
                                       {q.ownershipType}
                                     </span>
                                   )}
