@@ -24,23 +24,18 @@ import {
   ClipboardCheck,
   TrendingUp,
   Activity,
-  Brain,
-  Cloud,
-  Code,
   Shield,
   FileSpreadsheet,
-  FileText,
-  LayoutDashboard,
-  Calendar,
-  Clock,
 } from 'lucide-react';
-import { format, subDays, startOfDay } from 'date-fns';
+import { format, subDays, subMonths, subYears, startOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { DashboardFilterBar } from '@/components/dashboard/DashboardFilterBar';
+
+type PeriodFilter = '7d' | '30d' | '90d' | '1y';
 
 interface UsageStats {
   totalUsers: number;
-  activeUsersLast7Days: number;
-  activeUsersLast30Days: number;
+  activeUsersInPeriod: number;
   totalAssessments: number;
   assessmentsByDomain: { domain: string; count: number; color: string }[];
   recentActivity: { date: string; count: number }[];
@@ -60,13 +55,38 @@ const DOMAIN_LABELS: Record<string, string> = {
   'DEVSECOPS': 'DevSecOps',
 };
 
+const PERIOD_FILTERS = [
+  { value: '7d', label: '7 dias' },
+  { value: '30d', label: '30 dias' },
+  { value: '90d', label: '90 dias' },
+  { value: '1y', label: '1 ano' },
+];
+
+const getPeriodStartDate = (period: PeriodFilter): Date => {
+  switch (period) {
+    case '7d': return subDays(new Date(), 7);
+    case '30d': return subDays(new Date(), 30);
+    case '90d': return subDays(new Date(), 90);
+    case '1y': return subYears(new Date(), 1);
+  }
+};
+
+const getActivityDays = (period: PeriodFilter): number => {
+  switch (period) {
+    case '7d': return 7;
+    case '30d': return 14;
+    case '90d': return 30;
+    case '1y': return 12;
+  }
+};
+
 export function AdminUsageDashboard() {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
+  const [period, setPeriod] = useState<PeriodFilter>('30d');
   const [stats, setStats] = useState<UsageStats>({
     totalUsers: 0,
-    activeUsersLast7Days: 0,
-    activeUsersLast30Days: 0,
+    activeUsersInPeriod: 0,
     totalAssessments: 0,
     assessmentsByDomain: [],
     recentActivity: [],
@@ -76,44 +96,37 @@ export function AdminUsageDashboard() {
 
   useEffect(() => {
     loadUsageStats();
-  }, []);
+  }, [period]);
 
   const loadUsageStats = async () => {
     try {
       setLoading(true);
+      const periodStart = getPeriodStartDate(period).toISOString();
 
       // Get total users
       const { count: totalUsers } = await supabase
         .from('profiles')
         .select('id', { count: 'exact', head: true });
 
-      // Get active users (users with answers in last 7 days)
-      const last7Days = subDays(new Date(), 7).toISOString();
-      const last30Days = subDays(new Date(), 30).toISOString();
-
-      const { data: activeUsers7 } = await supabase
+      // Get active users in selected period
+      const { data: activeUsersData } = await supabase
         .from('answers')
         .select('user_id')
-        .gte('updated_at', last7Days);
+        .gte('updated_at', periodStart);
 
-      const { data: activeUsers30 } = await supabase
-        .from('answers')
-        .select('user_id')
-        .gte('updated_at', last30Days);
+      const uniqueActiveInPeriod = new Set(activeUsersData?.map(a => a.user_id) || []).size;
 
-      const uniqueActive7 = new Set(activeUsers7?.map(a => a.user_id) || []).size;
-      const uniqueActive30 = new Set(activeUsers30?.map(a => a.user_id) || []).size;
-
-      // Get total assessments (unique user+domain combinations with answers)
+      // Get total assessments in period
       const { data: assessmentsData } = await supabase
         .from('answers')
-        .select('user_id, security_domain_id');
+        .select('user_id, security_domain_id')
+        .gte('updated_at', periodStart);
 
       const uniqueAssessments = new Set(
         assessmentsData?.map(a => `${a.user_id}-${a.security_domain_id}`) || []
       );
 
-      // Assessments by domain
+      // Assessments by domain in period
       const domainCounts: Record<string, number> = {};
       assessmentsData?.forEach(a => {
         const domain = a.security_domain_id || 'AI_SECURITY';
@@ -126,29 +139,51 @@ export function AdminUsageDashboard() {
         color: DOMAIN_COLORS[domain] || 'hsl(var(--chart-4))',
       }));
 
-      // Recent activity (last 14 days)
+      // Recent activity based on period
       const recentActivity: { date: string; count: number }[] = [];
-      for (let i = 13; i >= 0; i--) {
-        const date = startOfDay(subDays(new Date(), i));
-        const nextDate = startOfDay(subDays(new Date(), i - 1));
-        
-        const { count } = await supabase
-          .from('answers')
-          .select('id', { count: 'exact', head: true })
-          .gte('updated_at', date.toISOString())
-          .lt('updated_at', nextDate.toISOString());
+      const activityPoints = getActivityDays(period);
+      
+      if (period === '1y') {
+        // Monthly aggregation for 1 year
+        for (let i = 11; i >= 0; i--) {
+          const monthStart = subMonths(startOfDay(new Date()), i);
+          const monthEnd = subMonths(startOfDay(new Date()), i - 1);
+          
+          const { count } = await supabase
+            .from('answers')
+            .select('id', { count: 'exact', head: true })
+            .gte('updated_at', monthStart.toISOString())
+            .lt('updated_at', monthEnd.toISOString());
 
-        recentActivity.push({
-          date: format(date, 'dd/MM', { locale: ptBR }),
-          count: count || 0,
-        });
+          recentActivity.push({
+            date: format(monthStart, 'MMM', { locale: ptBR }),
+            count: count || 0,
+          });
+        }
+      } else {
+        // Daily aggregation for other periods
+        for (let i = activityPoints - 1; i >= 0; i--) {
+          const date = startOfDay(subDays(new Date(), i));
+          const nextDate = startOfDay(subDays(new Date(), i - 1));
+          
+          const { count } = await supabase
+            .from('answers')
+            .select('id', { count: 'exact', head: true })
+            .gte('updated_at', date.toISOString())
+            .lt('updated_at', nextDate.toISOString());
+
+          recentActivity.push({
+            date: format(date, 'dd/MM', { locale: ptBR }),
+            count: count || 0,
+          });
+        }
       }
 
-      // Get change logs for feature usage
+      // Get change logs for feature usage in period
       const { data: changeLogs } = await supabase
         .from('change_logs')
         .select('entity_type, action')
-        .gte('created_at', last30Days);
+        .gte('created_at', periodStart);
 
       const featureUsage: Record<string, number> = {};
       changeLogs?.forEach(log => {
@@ -165,10 +200,11 @@ export function AdminUsageDashboard() {
           icon: getFeatureIcon(feature),
         }));
 
-      // Framework usage from answers
+      // Framework usage from answers in period
       const { data: frameworkData } = await supabase
         .from('answers')
-        .select('framework_id');
+        .select('framework_id')
+        .gte('updated_at', periodStart);
 
       const frameworkCounts: Record<string, number> = {};
       frameworkData?.forEach(a => {
@@ -187,8 +223,7 @@ export function AdminUsageDashboard() {
 
       setStats({
         totalUsers: totalUsers || 0,
-        activeUsersLast7Days: uniqueActive7,
-        activeUsersLast30Days: uniqueActive30,
+        activeUsersInPeriod: uniqueActiveInPeriod,
         totalAssessments: uniqueAssessments.size,
         assessmentsByDomain,
         recentActivity,
@@ -200,6 +235,11 @@ export function AdminUsageDashboard() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const getPeriodLabel = () => {
+    const filter = PERIOD_FILTERS.find(f => f.value === period);
+    return filter?.label || '30 dias';
   };
 
   const formatFeatureName = (feature: string): string => {
@@ -236,6 +276,11 @@ export function AdminUsageDashboard() {
   if (loading) {
     return (
       <div className="space-y-6">
+        <div className="flex gap-2">
+          {PERIOD_FILTERS.map((_, i) => (
+            <Skeleton key={i} className="h-6 w-16" />
+          ))}
+        </div>
         <div className="grid gap-4 md:grid-cols-4">
           {[...Array(4)].map((_, i) => (
             <Card key={i}>
@@ -272,11 +317,21 @@ export function AdminUsageDashboard() {
   }
 
   const activeUserPercentage = stats.totalUsers > 0 
-    ? Math.round((stats.activeUsersLast30Days / stats.totalUsers) * 100) 
+    ? Math.round((stats.activeUsersInPeriod / stats.totalUsers) * 100) 
     : 0;
 
   return (
     <div className="space-y-6">
+      {/* Period Filter */}
+      <DashboardFilterBar
+        filters={PERIOD_FILTERS.map(f => ({
+          value: f.value,
+          label: f.label,
+        }))}
+        activeFilter={period}
+        onFilterChange={(value) => setPeriod(value as PeriodFilter)}
+      />
+
       {/* KPI Cards */}
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
@@ -287,18 +342,18 @@ export function AdminUsageDashboard() {
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalUsers}</div>
             <p className="text-xs text-muted-foreground">
-              {stats.activeUsersLast30Days} ativos nos últimos 30 dias
+              {stats.activeUsersInPeriod} ativos em {getPeriodLabel()}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Usuários Ativos (7d)</CardTitle>
+            <CardTitle className="text-sm font-medium">Usuários Ativos ({getPeriodLabel()})</CardTitle>
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.activeUsersLast7Days}</div>
+            <div className="text-2xl font-bold">{stats.activeUsersInPeriod}</div>
             <div className="mt-2">
               <Progress value={activeUserPercentage} className="h-1" />
               <p className="text-xs text-muted-foreground mt-1">
@@ -310,13 +365,13 @@ export function AdminUsageDashboard() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total de Avaliações</CardTitle>
+            <CardTitle className="text-sm font-medium">Avaliações ({getPeriodLabel()})</CardTitle>
             <ClipboardCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalAssessments}</div>
             <p className="text-xs text-muted-foreground">
-              Avaliações iniciadas
+              Avaliações no período
             </p>
           </CardContent>
         </Card>
@@ -352,10 +407,10 @@ export function AdminUsageDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4" />
-              Atividade nos Últimos 14 Dias
+              Atividade ({getPeriodLabel()})
             </CardTitle>
             <CardDescription>
-              Respostas registradas por dia
+              {period === '1y' ? 'Respostas registradas por mês' : 'Respostas registradas por dia'}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -397,7 +452,7 @@ export function AdminUsageDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Shield className="h-4 w-4" />
-              Avaliações por Domínio
+              Avaliações por Domínio ({getPeriodLabel()})
             </CardTitle>
             <CardDescription>
               Distribuição das avaliações entre domínios
@@ -447,7 +502,7 @@ export function AdminUsageDashboard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileSpreadsheet className="h-4 w-4" />
-            Frameworks Mais Utilizados
+            Frameworks Mais Utilizados ({getPeriodLabel()})
           </CardTitle>
           <CardDescription>
             Top 6 frameworks por número de respostas
@@ -495,7 +550,7 @@ export function AdminUsageDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Activity className="h-4 w-4" />
-              Recursos Mais Utilizados (30 dias)
+              Recursos Mais Utilizados ({getPeriodLabel()})
             </CardTitle>
             <CardDescription>
               Ações mais frequentes registradas no sistema
