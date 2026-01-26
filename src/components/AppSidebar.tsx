@@ -70,6 +70,9 @@ const FEATURE_LABELS: Record<string, string> = {
   dashboard_specialist_enabled: 'Dashboard Especialista',
   custom_frameworks_enabled: 'Frameworks Personalizados',
   custom_questions_enabled: 'Perguntas Personalizadas',
+  domain_ai_security_enabled: 'Domínio AI Security',
+  domain_cloud_security_enabled: 'Domínio Cloud Security',
+  domain_devsecops_enabled: 'Domínio DevSecOps',
 };
 
 const ICON_COMPONENTS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -105,6 +108,9 @@ export function AppSidebar() {
     { key: 'dashboard_specialist_enabled', enabled: settings.dashboard_specialist_enabled },
     { key: 'custom_frameworks_enabled', enabled: settings.custom_frameworks_enabled },
     { key: 'custom_questions_enabled', enabled: settings.custom_questions_enabled },
+    { key: 'domain_ai_security_enabled', enabled: settings.domain_ai_security_enabled },
+    { key: 'domain_cloud_security_enabled', enabled: settings.domain_cloud_security_enabled },
+    { key: 'domain_devsecops_enabled', enabled: settings.domain_devsecops_enabled },
   ];
   
   const disabledFeatures = featureFlags.filter(f => !f.enabled).map(f => FEATURE_LABELS[f.key]);

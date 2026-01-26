@@ -24,6 +24,10 @@ interface SystemSettings {
   // Assessment controls
   custom_questions_enabled: boolean;
   max_assessments_per_user: number;
+  // Security Domain controls
+  domain_ai_security_enabled: boolean;
+  domain_cloud_security_enabled: boolean;
+  domain_devsecops_enabled: boolean;
 }
 
 const defaultSettings: SystemSettings = {
@@ -49,6 +53,10 @@ const defaultSettings: SystemSettings = {
   // Assessment controls
   custom_questions_enabled: true,
   max_assessments_per_user: 0, // 0 = unlimited
+  // Security Domain controls
+  domain_ai_security_enabled: true,
+  domain_cloud_security_enabled: true,
+  domain_devsecops_enabled: true,
 };
 
 export function useSystemSettings() {
