@@ -1635,11 +1635,39 @@
       "timeline": {
         "title": "Histórico de Ações",
         "noEvents": "Nenhum histórico de ações encontrado",
+        "noMatchingEvents": "Nenhum evento corresponde aos filtros selecionados",
         "unknownUser": "Usuário desconhecido",
         "performedBy": "por {{name}}",
         "showDetails": "Ver detalhes",
         "hideDetails": "Ocultar detalhes",
         "errorLoading": "Erro ao carregar histórico",
+        "filters": {
+          "title": "Filtros",
+          "eventType": "Tipo de Evento",
+          "period": "Período",
+          "startDate": "Data Inicial",
+          "endDate": "Data Final",
+          "selectDate": "Selecionar data",
+          "clear": "Limpar filtros",
+          "showing": "Exibindo {{filtered}} de {{total}} eventos",
+          "types": {
+            "all": "Todos os tipos",
+            "create_user": "Criação de usuário",
+            "update_user": "Atualização de perfil",
+            "role_change": "Alteração de papel",
+            "activate": "Ativação",
+            "deactivate": "Desativação",
+            "password_reset": "Redefinição de senha",
+            "access_profile_change": "Alteração de perfil de acesso"
+          },
+          "periods": {
+            "all": "Todo o período",
+            "7days": "Últimos 7 dias",
+            "30days": "Últimos 30 dias",
+            "90days": "Últimos 90 dias",
+            "custom": "Período personalizado"
+          }
+        },
         "actions": {
           "create_user": "Usuário criado",
           "update_user": "Perfil atualizado",
@@ -1651,7 +1679,8 @@
           "access_profile_change": "Perfil de acesso alterado",
           "status_change": "Status alterado",
           "assign_profile": "Perfil de acesso atribuído",
-          "remove_profile": "Perfil de acesso removido"
+          "remove_profile": "Perfil de acesso removido",
+          "password_reset": "Senha redefinida"
         },
         "fields": {
           "email": "Email",
@@ -1660,6 +1689,7 @@
           "role": "Papel",
           "is_active": "Status",
           "access_profile_ids": "Perfis de acesso",
+          "method": "Método",
           "true": "Ativo",
           "false": "Inativo"
         }
