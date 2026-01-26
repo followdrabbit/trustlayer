@@ -10,6 +10,20 @@ interface SystemSettings {
   siem_enabled: boolean;
   voice_enabled: boolean;
   stt_enabled: boolean;
+  // Export controls
+  export_xlsx_enabled: boolean;
+  export_html_enabled: boolean;
+  export_pdf_enabled: boolean;
+  // Dashboard access
+  dashboard_executive_enabled: boolean;
+  dashboard_grc_enabled: boolean;
+  dashboard_specialist_enabled: boolean;
+  // Framework controls
+  custom_frameworks_enabled: boolean;
+  framework_limit: number;
+  // Assessment controls
+  custom_questions_enabled: boolean;
+  max_assessments_per_user: number;
 }
 
 const defaultSettings: SystemSettings = {
@@ -21,6 +35,20 @@ const defaultSettings: SystemSettings = {
   siem_enabled: true,
   voice_enabled: true,
   stt_enabled: true,
+  // Export controls
+  export_xlsx_enabled: true,
+  export_html_enabled: true,
+  export_pdf_enabled: true,
+  // Dashboard access
+  dashboard_executive_enabled: true,
+  dashboard_grc_enabled: true,
+  dashboard_specialist_enabled: true,
+  // Framework controls
+  custom_frameworks_enabled: true,
+  framework_limit: 0, // 0 = unlimited
+  // Assessment controls
+  custom_questions_enabled: true,
+  max_assessments_per_user: 0, // 0 = unlimited
 };
 
 export function useSystemSettings() {
