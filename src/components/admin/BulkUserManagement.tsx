@@ -6,6 +6,7 @@ import {
   Users, 
   UserCheck, 
   UserX, 
+  UserPlus,
   Shield, 
   Download,
   Upload,
@@ -77,6 +78,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useBulkUserManagement, UserWithProfile, PAGE_SIZE_OPTIONS } from '@/hooks/useBulkUserManagement';
 import { UserAnalyticsCharts } from './UserAnalyticsCharts';
 import { UserImportDialog } from './UserImportDialog';
+import { CreateUserDialog } from './CreateUserDialog';
 import { format } from 'date-fns';
 import { ptBR, es, enUS } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -120,6 +122,7 @@ export function BulkUserManagement() {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   
   const {
     users,
@@ -316,6 +319,13 @@ export function BulkUserManagement() {
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
+              <Button 
+                size="sm" 
+                onClick={() => setCreateDialogOpen(true)}
+              >
+                <UserPlus className="h-4 w-4 mr-2" />
+                {t('admin.userManagement.create.createUser')}
+              </Button>
               <Button 
                 variant="outline" 
                 size="sm" 
@@ -1026,6 +1036,14 @@ export function BulkUserManagement() {
         open={importDialogOpen}
         onOpenChange={setImportDialogOpen}
         onImportComplete={refetch}
+      />
+
+      {/* Create user dialog */}
+      <CreateUserDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+        accessProfiles={accessProfiles}
+        onUserCreated={refetch}
       />
     </div>
   );
