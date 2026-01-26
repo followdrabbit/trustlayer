@@ -1705,6 +1705,15 @@
           "eventsList": "Lista de Eventos",
           "noEvents": "Ningún evento registrado para este período",
           "complianceNote": "Documento generado con fines de auditoría y cumplimiento"
+        },
+        "charts": {
+          "title": "Tendencias de Actividad",
+          "weekly": "Semanal",
+          "monthly": "Mensual",
+          "byType": "Por Tipo",
+          "events": "eventos",
+          "noData": "Datos insuficientes para mostrar gráfico",
+          "more": "otros tipos"
         }
       }
     }
