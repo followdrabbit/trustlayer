@@ -40,8 +40,10 @@ import {
   Bell,
   Palette,
   ClipboardList,
-  User
+  User,
+  Folder
 } from 'lucide-react';
+import { CustomDomainsPanel } from '@/components/settings/CustomDomainsPanel';
 
 const LANGUAGES = [
   { code: 'pt-BR', name: 'Português (Brasil)', flag: '🇧🇷' },
@@ -93,6 +95,11 @@ export default function Settings() {
       label: t('settings.myAssessment'), 
       icon: ClipboardList,
       description: t('settings.myAssessmentDesc')
+    },
+    domains: {
+      label: t('settings.customDomains.tabLabel', 'Domínios'),
+      icon: Folder,
+      description: t('settings.customDomains.tabDescription', 'Gerencie domínios e fontes de dados customizados')
     },
   };
 
@@ -863,6 +870,30 @@ export default function Settings() {
                   </Button>
                 </CardContent>
               </Card>
+            </StaggerItem>
+          </StaggerContainer>
+        </TabsContent>
+
+        {/* ========== DOMAINS TAB ========== */}
+        <TabsContent value="domains" className="space-y-6">
+          <StaggerContainer className="space-y-6">
+            {/* Tab Header */}
+            <StaggerItem>
+              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-cyan-500/5 to-transparent rounded-lg border border-cyan-500/10">
+                <div className="h-10 w-10 rounded-lg bg-cyan-500/10 flex items-center justify-center">
+                  <Folder className="h-5 w-5 text-cyan-600" />
+                </div>
+                <div>
+                  <h2 className="font-semibold">{t('settings.customDomains.title', 'Domínios Customizados')}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t('settings.customDomains.description', 'Crie domínios personalizados para organizar métricas, dados e dashboards')}
+                  </p>
+                </div>
+              </div>
+            </StaggerItem>
+
+            <StaggerItem>
+              <CustomDomainsPanel />
             </StaggerItem>
           </StaggerContainer>
         </TabsContent>

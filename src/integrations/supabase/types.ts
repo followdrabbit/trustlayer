@@ -194,6 +194,78 @@ export type Database = {
         }
         Relationships: []
       }
+      baseline_controls: {
+        Row: {
+          category: string | null
+          check_type: string | null
+          collection_id: string | null
+          control_id: string
+          created_at: string | null
+          description: string | null
+          domain_id: string | null
+          expected_value: Json | null
+          id: string
+          is_enabled: boolean | null
+          name: string
+          reference_links: string[] | null
+          remediation_guidance: string | null
+          severity: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          check_type?: string | null
+          collection_id?: string | null
+          control_id: string
+          created_at?: string | null
+          description?: string | null
+          domain_id?: string | null
+          expected_value?: Json | null
+          id?: string
+          is_enabled?: boolean | null
+          name: string
+          reference_links?: string[] | null
+          remediation_guidance?: string | null
+          severity?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          check_type?: string | null
+          collection_id?: string | null
+          control_id?: string
+          created_at?: string | null
+          description?: string | null
+          domain_id?: string | null
+          expected_value?: Json | null
+          id?: string
+          is_enabled?: boolean | null
+          name?: string
+          reference_links?: string[] | null
+          remediation_guidance?: string | null
+          severity?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "baseline_controls_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "data_collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "baseline_controls_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "custom_user_domains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bulk_action_logs: {
         Row: {
           action_type: string
@@ -326,6 +398,63 @@ export type Database = {
         }
         Relationships: []
       }
+      control_assessments: {
+        Row: {
+          actual_value: Json | null
+          assessed_at: string | null
+          assessed_by: string | null
+          control_id: string
+          created_at: string | null
+          evidence_notes: string | null
+          id: string
+          record_id: string | null
+          status: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          actual_value?: Json | null
+          assessed_at?: string | null
+          assessed_by?: string | null
+          control_id: string
+          created_at?: string | null
+          evidence_notes?: string | null
+          id?: string
+          record_id?: string | null
+          status?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          actual_value?: Json | null
+          assessed_at?: string | null
+          assessed_by?: string | null
+          control_id?: string
+          created_at?: string | null
+          evidence_notes?: string | null
+          id?: string
+          record_id?: string | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "control_assessments_control_id_fkey"
+            columns: ["control_id"]
+            isOneToOne: false
+            referencedRelation: "baseline_controls"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "control_assessments_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "data_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       custom_dashboards: {
         Row: {
           color: string
@@ -428,6 +557,84 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_metrics: {
+        Row: {
+          aggregation: Database["public"]["Enums"]["metric_aggregation"] | null
+          collection_id: string | null
+          created_at: string | null
+          critical_threshold: number | null
+          description: string | null
+          display_format: string | null
+          domain_id: string | null
+          formula: Json | null
+          id: string
+          is_enabled: boolean | null
+          is_inverted: boolean | null
+          metric_key: string
+          name: string
+          target_value: number | null
+          unit: string | null
+          updated_at: string | null
+          user_id: string
+          warning_threshold: number | null
+        }
+        Insert: {
+          aggregation?: Database["public"]["Enums"]["metric_aggregation"] | null
+          collection_id?: string | null
+          created_at?: string | null
+          critical_threshold?: number | null
+          description?: string | null
+          display_format?: string | null
+          domain_id?: string | null
+          formula?: Json | null
+          id?: string
+          is_enabled?: boolean | null
+          is_inverted?: boolean | null
+          metric_key: string
+          name: string
+          target_value?: number | null
+          unit?: string | null
+          updated_at?: string | null
+          user_id: string
+          warning_threshold?: number | null
+        }
+        Update: {
+          aggregation?: Database["public"]["Enums"]["metric_aggregation"] | null
+          collection_id?: string | null
+          created_at?: string | null
+          critical_threshold?: number | null
+          description?: string | null
+          display_format?: string | null
+          domain_id?: string | null
+          formula?: Json | null
+          id?: string
+          is_enabled?: boolean | null
+          is_inverted?: boolean | null
+          metric_key?: string
+          name?: string
+          target_value?: number | null
+          unit?: string | null
+          updated_at?: string | null
+          user_id?: string
+          warning_threshold?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "custom_metrics_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "data_collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "custom_metrics_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "custom_user_domains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       custom_questions: {
         Row: {
           created_at: string | null
@@ -482,6 +689,54 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_user_domains: {
+        Row: {
+          category: string | null
+          color: string | null
+          created_at: string | null
+          description: string | null
+          display_order: number | null
+          domain_key: string
+          icon: string | null
+          id: string
+          is_enabled: boolean | null
+          name: string
+          short_name: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          color?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          domain_key: string
+          icon?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          name: string
+          short_name: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          color?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          domain_key?: string
+          icon?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          name?: string
+          short_name?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       dashboard_access_profiles: {
         Row: {
           can_export: boolean
@@ -526,13 +781,16 @@ export type Database = {
       }
       dashboard_components: {
         Row: {
+          collection_id: string | null
           component_type: Database["public"]["Enums"]["dashboard_component_type"]
           config: Json
           created_at: string
+          custom_domain_id: string | null
           dashboard_id: string
           height: number
           id: string
           is_visible: boolean
+          metric_id: string | null
           position_col: number
           position_row: number
           title: string | null
@@ -541,13 +799,16 @@ export type Database = {
           width: number
         }
         Insert: {
+          collection_id?: string | null
           component_type: Database["public"]["Enums"]["dashboard_component_type"]
           config?: Json
           created_at?: string
+          custom_domain_id?: string | null
           dashboard_id: string
           height?: number
           id?: string
           is_visible?: boolean
+          metric_id?: string | null
           position_col?: number
           position_row?: number
           title?: string | null
@@ -556,13 +817,16 @@ export type Database = {
           width?: number
         }
         Update: {
+          collection_id?: string | null
           component_type?: Database["public"]["Enums"]["dashboard_component_type"]
           config?: Json
           created_at?: string
+          custom_domain_id?: string | null
           dashboard_id?: string
           height?: number
           id?: string
           is_visible?: boolean
+          metric_id?: string | null
           position_col?: number
           position_row?: number
           title?: string | null
@@ -572,10 +836,140 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "dashboard_components_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "data_collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dashboard_components_custom_domain_id_fkey"
+            columns: ["custom_domain_id"]
+            isOneToOne: false
+            referencedRelation: "custom_user_domains"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "dashboard_components_dashboard_id_fkey"
             columns: ["dashboard_id"]
             isOneToOne: false
             referencedRelation: "custom_dashboards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dashboard_components_metric_id_fkey"
+            columns: ["metric_id"]
+            isOneToOne: false
+            referencedRelation: "custom_metrics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      data_collections: {
+        Row: {
+          collection_type: string | null
+          created_at: string | null
+          description: string | null
+          domain_id: string | null
+          id: string
+          is_enabled: boolean | null
+          last_sync_at: string | null
+          name: string
+          record_count: number | null
+          schema: Json | null
+          settings: Json | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          collection_type?: string | null
+          created_at?: string | null
+          description?: string | null
+          domain_id?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          last_sync_at?: string | null
+          name: string
+          record_count?: number | null
+          schema?: Json | null
+          settings?: Json | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          collection_type?: string | null
+          created_at?: string | null
+          description?: string | null
+          domain_id?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          last_sync_at?: string | null
+          name?: string
+          record_count?: number | null
+          schema?: Json | null
+          settings?: Json | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_collections_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "custom_user_domains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      data_records: {
+        Row: {
+          collection_id: string
+          compliance_status: string | null
+          created_at: string | null
+          data: Json
+          external_id: string | null
+          external_source: string | null
+          id: string
+          score: number | null
+          status: string | null
+          tags: string[] | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          collection_id: string
+          compliance_status?: string | null
+          created_at?: string | null
+          data?: Json
+          external_id?: string | null
+          external_source?: string | null
+          id?: string
+          score?: number | null
+          status?: string | null
+          tags?: string[] | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          collection_id?: string
+          compliance_status?: string | null
+          created_at?: string | null
+          data?: Json
+          external_id?: string | null
+          external_source?: string | null
+          id?: string
+          score?: number | null
+          status?: string | null
+          tags?: string[] | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_records_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "data_collections"
             referencedColumns: ["id"]
           },
         ]
@@ -819,6 +1213,56 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      metric_snapshots: {
+        Row: {
+          breakdown: Json | null
+          change_percentage: number | null
+          created_at: string | null
+          id: string
+          metric_id: string
+          notes: string | null
+          previous_value: number | null
+          snapshot_date: string | null
+          snapshot_type: string | null
+          user_id: string
+          value: number
+        }
+        Insert: {
+          breakdown?: Json | null
+          change_percentage?: number | null
+          created_at?: string | null
+          id?: string
+          metric_id: string
+          notes?: string | null
+          previous_value?: number | null
+          snapshot_date?: string | null
+          snapshot_type?: string | null
+          user_id: string
+          value: number
+        }
+        Update: {
+          breakdown?: Json | null
+          change_percentage?: number | null
+          created_at?: string | null
+          id?: string
+          metric_id?: string
+          notes?: string | null
+          previous_value?: number | null
+          snapshot_date?: string | null
+          snapshot_type?: string | null
+          user_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metric_snapshots_metric_id_fkey"
+            columns: ["metric_id"]
+            isOneToOne: false
+            referencedRelation: "custom_metrics"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -1524,6 +1968,15 @@ export type Database = {
         | "period_comparison"
         | "maturity_trend"
         | "domain_indicators"
+      metric_aggregation:
+        | "count"
+        | "sum"
+        | "average"
+        | "min"
+        | "max"
+        | "percentage"
+        | "ratio"
+        | "custom_formula"
       profile_type: "system" | "custom"
     }
     CompositeTypes: {
@@ -1667,6 +2120,16 @@ export const Constants = {
         "period_comparison",
         "maturity_trend",
         "domain_indicators",
+      ],
+      metric_aggregation: [
+        "count",
+        "sum",
+        "average",
+        "min",
+        "max",
+        "percentage",
+        "ratio",
+        "custom_formula",
       ],
       profile_type: ["system", "custom"],
     },
