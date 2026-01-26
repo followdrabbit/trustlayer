@@ -6,12 +6,14 @@ import {
   DragEndEvent,
   DragOverlay,
   DragStartEvent,
+  DragMoveEvent,
   closestCenter,
   PointerSensor,
   useSensor,
   useSensors,
   DragOverEvent,
   useDroppable,
+  Modifier,
 } from '@dnd-kit/core';
 import {
   SortableContext,
@@ -46,6 +48,7 @@ import {
   Target,
   PanelLeftClose,
   PanelLeft,
+  Magnet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -356,6 +359,22 @@ function DroppableCanvasArea({
   );
 }
 
+// Grid size for snap-to-grid functionality
+const GRID_SIZE = 16;
+
+// Custom snap-to-grid modifier
+const createSnapModifier = (gridSize: number, enabled: boolean): Modifier => {
+  return ({ transform }) => {
+    if (!enabled) return transform;
+    
+    return {
+      ...transform,
+      x: Math.round(transform.x / gridSize) * gridSize,
+      y: Math.round(transform.y / gridSize) * gridSize,
+    };
+  };
+};
+
 export function CanvasEditor({
   components,
   layoutColumns,
@@ -370,11 +389,19 @@ export function CanvasEditor({
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [showPalette, setShowPalette] = useState(true);
   const [isOverCanvas, setIsOverCanvas] = useState(false);
+  const [snapEnabled, setSnapEnabled] = useState(true);
+  const [showGrid, setShowGrid] = useState(true);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 8 },
     })
+  );
+
+  // Snap modifier with current state
+  const snapModifier = useMemo(
+    () => createSnapModifier(GRID_SIZE, snapEnabled),
+    [snapEnabled]
   );
 
   const sortableIds = useMemo(
@@ -453,6 +480,7 @@ export function CanvasEditor({
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
+      modifiers={[snapModifier]}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
@@ -497,13 +525,59 @@ export function CanvasEditor({
                   {showPalette ? 'Ocultar paleta' : 'Mostrar paleta'}
                 </TooltipContent>
               </Tooltip>
-              <Grid3X3 className="h-4 w-4 text-muted-foreground" />
+              
+              <div className="h-4 w-px bg-border mx-1" />
+              
+              {/* Snap to grid toggle */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={snapEnabled ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className={cn('h-8 gap-1.5 text-xs', snapEnabled && 'bg-primary/10 text-primary')}
+                    onClick={() => setSnapEnabled(!snapEnabled)}
+                  >
+                    <Magnet className="h-3.5 w-3.5" />
+                    Snap
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {snapEnabled ? 'Desativar snap-to-grid' : 'Ativar snap-to-grid'}
+                </TooltipContent>
+              </Tooltip>
+              
+              {/* Show grid toggle */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={showGrid ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className={cn('h-8 gap-1.5 text-xs', showGrid && 'bg-primary/10 text-primary')}
+                    onClick={() => setShowGrid(!showGrid)}
+                  >
+                    <Grid3X3 className="h-3.5 w-3.5" />
+                    Grid
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {showGrid ? 'Ocultar grade' : 'Mostrar grade'}
+                </TooltipContent>
+              </Tooltip>
+              
+              <div className="h-4 w-px bg-border mx-1" />
+              
               <span className="text-sm font-medium">Canvas</span>
               <Badge variant="outline" className="text-xs">
                 {layoutColumns} colunas
               </Badge>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
+              {snapEnabled && (
+                <Badge variant="secondary" className="text-[10px] gap-1">
+                  <Magnet className="h-3 w-3" />
+                  {GRID_SIZE}px
+                </Badge>
+              )}
               <span className="text-xs text-muted-foreground">
                 {components.length} componentes
               </span>
@@ -511,7 +585,20 @@ export function CanvasEditor({
           </div>
 
           {/* Canvas Grid */}
-          <div className="flex-1 p-4 overflow-auto" onClick={handleCanvasClick}>
+          <div 
+            className={cn(
+              "flex-1 p-4 overflow-auto transition-all",
+              showGrid && "canvas-grid-bg"
+            )} 
+            onClick={handleCanvasClick}
+            style={showGrid ? {
+              backgroundImage: `
+                linear-gradient(to right, hsl(var(--border) / 0.3) 1px, transparent 1px),
+                linear-gradient(to bottom, hsl(var(--border) / 0.3) 1px, transparent 1px)
+              `,
+              backgroundSize: `${GRID_SIZE}px ${GRID_SIZE}px`,
+            } : undefined}
+          >
             <DroppableCanvasArea isEmpty={components.length === 0} isOver={isOverCanvas}>
               {components.length === 0 ? (
                 <div className="h-full min-h-[300px] flex flex-col items-center justify-center p-8">
@@ -522,6 +609,20 @@ export function CanvasEditor({
                   <p className="text-sm text-muted-foreground/70 text-center max-w-xs mb-4">
                     Arraste componentes da paleta lateral para começar
                   </p>
+                  <div className="flex items-center gap-2 mb-4">
+                    {snapEnabled && (
+                      <Badge variant="outline" className="text-[10px] gap-1">
+                        <Magnet className="h-3 w-3" />
+                        Snap: {GRID_SIZE}px
+                      </Badge>
+                    )}
+                    {showGrid && (
+                      <Badge variant="outline" className="text-[10px] gap-1">
+                        <Grid3X3 className="h-3 w-3" />
+                        Grade visível
+                      </Badge>
+                    )}
+                  </div>
                   <Button 
                     variant="outline" 
                     onClick={() => setShowPalette(true)} 
@@ -595,7 +696,8 @@ export function CanvasEditor({
           {/* Help text */}
           <div className="p-2 border-t text-center">
             <p className="text-[10px] text-muted-foreground">
-              💡 Arraste da paleta para adicionar • Arraste componentes para reordenar • Clique para selecionar
+              💡 Arraste da paleta para adicionar • Arraste componentes para reordenar • 
+              {snapEnabled && <span className="text-primary"> Snap ativo ({GRID_SIZE}px)</span>}
             </p>
           </div>
         </div>
