@@ -1,61 +1,35 @@
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from 'next-themes';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useAnswersStore } from '@/lib/stores';
-import { frameworks, Framework } from '@/lib/frameworks';
-import { questions } from '@/lib/dataset';
-import { getQuestionFrameworkIds } from '@/lib/frameworks';
+import { motion } from 'framer-motion';
 import { useAuth } from '@/hooks/useAuth';
+import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { supabase } from '@/integrations/supabase/client';
 import { useSyncedSpeechSynthesis } from '@/hooks/useSyncedSpeechSynthesis';
 import { useVoiceSettings } from '@/contexts/VoiceSettingsContext';
 import { STTProviderType } from '@/lib/sttProviders';
 import { STTConfigurationCard } from '@/components/settings/STTConfigurationCard';
 import { VoiceProfileCard } from '@/components/settings/VoiceProfileCard';
+import { DisabledByAdmin } from '@/components/ui/disabled-by-admin';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Separator } from '@/components/ui/separator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { exportAnswersToXLSX, downloadXLSX, generateExportFilename } from '@/lib/xlsxExport';
-import { FrameworkManagement } from '@/components/settings/FrameworkManagement';
-import { QuestionManagement } from '@/components/settings/QuestionManagement';
-import { DomainManagement } from '@/components/settings/DomainManagement';
 import { SettingsSearch } from '@/components/settings/SettingsSearch';
-import { AnimatedCard, AnimatedSectionCard, AnimatedStatsCard } from '@/components/settings/AnimatedCard';
-import { StaggerContainer, StaggerItem, staggerItemVariants } from '@/components/settings/AnimatedTabContent';
+import { StaggerContainer, StaggerItem } from '@/components/settings/AnimatedTabContent';
 import { 
-  Layers, 
-  BookMarked, 
-  ClipboardList, 
-  Cog,
   Settings2, 
-  FileDown, 
-  Trash2, 
-  RefreshCw, 
-  Building2, 
-  Shield, 
   Home, 
   ChevronRight,
-  BookOpen,
-  Database,
-  Info,
-  CheckCircle2,
-  Activity,
-  Server,
-  Bot,
   Sun,
   Moon,
   Monitor,
@@ -64,36 +38,10 @@ import {
   Mic,
   Play,
   Bell,
-  Palette
+  Palette,
+  ClipboardList,
+  User
 } from 'lucide-react';
-import { AuditLogsPanel } from '@/components/settings/AuditLogsPanel';
-import { SIEMIntegrationsPanel } from '@/components/settings/SIEMIntegrationsPanel';
-import { SIEMHealthPanel } from '@/components/settings/SIEMHealthPanel';
-import { AIProvidersPanel } from '@/components/settings/AIProvidersPanel';
-
-// Animation variants for tab content
-const tabContentVariants = {
-  initial: {
-    opacity: 0,
-    y: 12,
-  },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.25,
-      ease: [0.4, 0, 0.2, 1] as const,
-    },
-  },
-  exit: {
-    opacity: 0,
-    y: -8,
-    transition: {
-      duration: 0.15,
-      ease: [0.4, 0, 1, 1] as const,
-    },
-  },
-};
 
 const LANGUAGES = [
   { code: 'pt-BR', name: 'Português (Brasil)', flag: '🇧🇷' },
@@ -121,60 +69,34 @@ export default function Settings() {
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
   const { user } = useAuth();
+  const { settings: systemSettings, loading: systemLoading } = useSystemSettings();
   const { voices, speak, stop, isSpeaking } = useSyncedSpeechSynthesis();
   const { updateSettings: updateVoiceSettingsContext } = useVoiceSettings();
   
-  // Tab configuration with clear labels
   const TAB_CONFIG = {
-    content: { 
-      label: t('settings.contentTab'), 
-      icon: BookMarked,
-      description: t('settings.manageContentDesc')
+    appearance: { 
+      label: t('profile.appearance'), 
+      icon: Palette,
+      description: t('profile.appearanceDescription')
+    },
+    voice: {
+      label: t('profile.voiceSettings'),
+      icon: Volume2,
+      description: t('profile.voiceSettingsDescription')
+    },
+    notifications: {
+      label: t('profile.notificationPreferences'),
+      icon: Bell,
+      description: t('profile.notificationDescription')
     },
     assessment: { 
-      label: t('settings.assessmentTab'), 
+      label: t('settings.myAssessment'), 
       icon: ClipboardList,
-      description: t('settings.configureAssessmentDesc')
-    },
-    preferences: {
-      label: t('settings.preferencesTab'),
-      icon: Palette,
-      description: t('settings.preferencesDesc')
-    },
-    system: { 
-      label: t('settings.systemTab'), 
-      icon: Cog,
-      description: t('settings.exportAndGeneralDesc')
-    },
-    audit: {
-      label: t('auditLogs.title'),
-      icon: Activity,
-      description: t('auditLogs.description')
-    },
-    siem: {
-      label: t('siem.tabTitle'),
-      icon: Server,
-      description: t('siem.tabDescription')
-    },
-    ai: {
-      label: t('aiProviders.tabTitle', 'Assistente IA'),
-      icon: Bot,
-      description: t('aiProviders.tabDescription', 'Configure provedores de IA')
+      description: t('settings.myAssessmentDesc')
     },
   };
 
-  const audienceLabels: Record<string, string> = {
-    Executive: t('dashboard.executive'),
-    GRC: t('dashboard.grc'),
-    Engineering: t('settings.engineering'),
-  };
-  const { enabledFrameworks, setEnabledFrameworks, answers, clearAnswers, generateDemoData } = useAnswersStore();
-  const [pendingFrameworks, setPendingFrameworks] = useState<string[]>(enabledFrameworks);
-  const [hasChanges, setHasChanges] = useState(false);
-  const [activeTab, setActiveTab] = useState('content');
-  const [assessmentName, setAssessmentName] = useState(t('settings.defaultAssessmentName'));
-  const [organizationName, setOrganizationName] = useState('');
-  const [reassessmentInterval, setReassessmentInterval] = useState('quarterly');
+  const [activeTab, setActiveTab] = useState('appearance');
   const [highlightedSection, setHighlightedSection] = useState<string | null>(null);
 
   // Preferences state
@@ -204,6 +126,8 @@ export default function Settings() {
   const [savingVoice, setSavingVoice] = useState(false);
   const [savingSTT, setSavingSTT] = useState(false);
   const [preferencesLoading, setPreferencesLoading] = useState(true);
+
+  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // Load preferences from profile
   useEffect(() => {
@@ -254,6 +178,27 @@ export default function Settings() {
 
     loadPreferences();
   }, [user]);
+
+  // Handle search navigation
+  const handleSearchNavigate = useCallback((tab: string, sectionId?: string) => {
+    setActiveTab(tab);
+    
+    if (sectionId) {
+      setHighlightedSection(sectionId);
+      
+      setTimeout(() => {
+        const element = sectionRefs.current[sectionId];
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        setTimeout(() => setHighlightedSection(null), 2000);
+      }, 100);
+    }
+  }, []);
+
+  const setSectionRef = useCallback((id: string) => (el: HTMLDivElement | null) => {
+    sectionRefs.current[id] = el;
+  }, []);
 
   // Save language preference
   const handleSaveLanguage = async (newLanguage: string) => {
@@ -401,229 +346,8 @@ export default function Settings() {
   // Filter voices by selected language
   const filteredVoices = voices.filter(v => v.lang.startsWith(voiceSettings.voice_language.split('-')[0]));
 
-  // Refs for scrolling to sections
-  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
-
-  // Handle search navigation
-  const handleSearchNavigate = useCallback((tab: string, sectionId?: string) => {
-    setActiveTab(tab);
-    
-    if (sectionId) {
-      setHighlightedSection(sectionId);
-      
-      // Wait for tab change to render, then scroll
-      setTimeout(() => {
-        const element = sectionRefs.current[sectionId];
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        
-        // Clear highlight after animation
-        setTimeout(() => setHighlightedSection(null), 2000);
-      }, 100);
-    }
-  }, []);
-
-  // Helper to register section refs
-  const setSectionRef = useCallback((id: string) => (el: HTMLDivElement | null) => {
-    sectionRefs.current[id] = el;
-  }, []);
-
-  // Count questions per framework
-  const questionCountByFramework = useMemo(() => {
-    const counts: Record<string, number> = {};
-    frameworks.forEach(fw => {
-      counts[fw.frameworkId] = 0;
-    });
-    
-    questions.forEach(q => {
-      const fwIds = getQuestionFrameworkIds(q.frameworks);
-      fwIds.forEach(fwId => {
-        if (counts[fwId] !== undefined) {
-          counts[fwId]++;
-        }
-      });
-    });
-    
-    return counts;
-  }, []);
-
-  // Count answered questions per framework
-  const answeredCountByFramework = useMemo(() => {
-    const counts: Record<string, number> = {};
-    frameworks.forEach(fw => {
-      counts[fw.frameworkId] = 0;
-    });
-    
-    answers.forEach((answer, questionId) => {
-      const question = questions.find(q => q.questionId === questionId);
-      if (question && answer.response) {
-        const fwIds = getQuestionFrameworkIds(question.frameworks);
-        fwIds.forEach(fwId => {
-          if (counts[fwId] !== undefined) {
-            counts[fwId]++;
-          }
-        });
-      }
-    });
-    
-    return counts;
-  }, [answers]);
-
-  const toggleFramework = (frameworkId: string) => {
-    setPendingFrameworks(prev => {
-      const isEnabled = prev.includes(frameworkId);
-      const newList = isEnabled
-        ? prev.filter(id => id !== frameworkId)
-        : [...prev, frameworkId];
-      setHasChanges(true);
-      return newList;
-    });
-  };
-
-  const selectAll = () => {
-    setPendingFrameworks(frameworks.map(f => f.frameworkId));
-    setHasChanges(true);
-  };
-
-  const selectDefaults = () => {
-    setPendingFrameworks(frameworks.filter(f => f.defaultEnabled).map(f => f.frameworkId));
-    setHasChanges(true);
-  };
-
-  const selectNone = () => {
-    setPendingFrameworks([]);
-    setHasChanges(true);
-  };
-
-  const saveChanges = async () => {
-    if (pendingFrameworks.length === 0) {
-      toast.error(t('settings.selectAtLeastOne'));
-      return;
-    }
-    
-    await setEnabledFrameworks(pendingFrameworks);
-    setHasChanges(false);
-    toast.success(t('settings.settingsSaved'));
-  };
-
-  const cancelChanges = () => {
-    setPendingFrameworks(enabledFrameworks);
-    setHasChanges(false);
-  };
-
-  const totalQuestions = useMemo(() => {
-    const uniqueQuestions = new Set<string>();
-    questions.forEach(q => {
-      const fwIds = getQuestionFrameworkIds(q.frameworks);
-      if (fwIds.some(id => pendingFrameworks.includes(id))) {
-        uniqueQuestions.add(q.questionId);
-      }
-    });
-    return uniqueQuestions.size;
-  }, [pendingFrameworks]);
-
-  const totalAnswered = answers.size;
-  const lastUpdated = answers.size > 0 
-    ? Array.from(answers.values()).reduce((latest, answer) => {
-        const answerDate = new Date(answer.updatedAt);
-        return answerDate > latest ? answerDate : latest;
-      }, new Date(0))
-    : null;
-
-  const handleExportData = async () => {
-    try {
-      const blob = await exportAnswersToXLSX(answers);
-      const filename = generateExportFilename();
-      downloadXLSX(blob, filename);
-      toast.success(t('settings.exportSuccess'));
-    } catch (error) {
-      toast.error(t('settings.exportError'));
-      console.error(error);
-    }
-  };
-
-  const handleClearAnswers = async () => {
-    await clearAnswers();
-    toast.success(t('settings.answersCleared'));
-  };
-
-  const handleGenerateDemo = async () => {
-    await generateDemoData();
-    toast.success(t('settings.demoGenerated'));
-  };
-
-  const FrameworkCard = ({ fw }: { fw: Framework }) => {
-    const isEnabled = pendingFrameworks.includes(fw.frameworkId);
-    const questionCount = questionCountByFramework[fw.frameworkId] || 0;
-    const answeredCount = answeredCountByFramework[fw.frameworkId] || 0;
-    
-    return (
-      <motion.div
-        initial={{ opacity: 1, scale: 1 }}
-        whileHover={{ 
-          scale: 1.02, 
-          y: -2,
-          transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const }
-        }}
-        whileTap={{ scale: 0.98 }}
-        className="cursor-pointer"
-        onClick={() => toggleFramework(fw.frameworkId)}
-      >
-        <Card 
-          className={cn(
-            "transition-colors h-full",
-            isEnabled 
-              ? "border-primary bg-primary/5 shadow-md" 
-              : "border-border opacity-70 hover:opacity-100 hover:border-primary/50"
-          )}
-        >
-          <CardHeader className="pb-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex-1">
-                <CardTitle className="text-base flex items-center gap-2">
-                  {fw.shortName}
-                  {fw.defaultEnabled && (
-                    <Badge variant="secondary" className="text-xs font-normal">
-                      {t('common.default')}
-                    </Badge>
-                  )}
-                </CardTitle>
-                <CardDescription className="text-xs mt-1">
-                  v{fw.version}
-                </CardDescription>
-              </div>
-              <Switch
-                checked={isEnabled}
-                onCheckedChange={() => toggleFramework(fw.frameworkId)}
-                onClick={(e) => e.stopPropagation()}
-              />
-            </div>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-              {fw.description}
-            </p>
-            
-            <div className="flex flex-wrap gap-1 mb-3">
-              {fw.targetAudience.map(audience => (
-                <Badge key={audience} variant="outline" className="text-xs">
-                  {audienceLabels[audience] || audience}
-                </Badge>
-              ))}
-            </div>
-            
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>{questionCount} {t('settings.questions').toLowerCase()}</span>
-              {answeredCount > 0 && (
-                <span className="text-primary">{answeredCount} {t('common.answered')}</span>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
-    );
-  };
+  const isVoiceEnabled = systemSettings.voice_enabled !== false;
+  const isSttEnabled = systemSettings.stt_enabled !== false;
 
   return (
     <div className="space-y-6">
@@ -644,7 +368,7 @@ export default function Settings() {
           <BreadcrumbItem>
             <BreadcrumbPage className="flex items-center gap-1.5 font-medium">
               <Settings2 className="h-3.5 w-3.5" />
-              {t('settings.title')}
+              {t('settings.myPreferences')}
             </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
@@ -655,32 +379,20 @@ export default function Settings() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Settings2 className="h-6 w-6 text-muted-foreground" />
-              {t('settings.title')}
+              <User className="h-6 w-6 text-muted-foreground" />
+              {t('settings.myPreferences')}
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
-              {t('settings.subtitle')}
+              {t('settings.myPreferencesDesc')}
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <SettingsSearch onNavigate={handleSearchNavigate} />
-            {hasChanges && (
-              <>
-                <Button variant="ghost" size="sm" onClick={cancelChanges}>
-                  {t('common.cancel')}
-                </Button>
-                <Button size="sm" onClick={saveChanges}>
-                  {t('common.saveChanges')}
-                </Button>
-              </>
-            )}
-          </div>
+          <SettingsSearch onNavigate={handleSearchNavigate} />
         </div>
       </div>
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-7 h-auto p-1 bg-muted/50">
+        <TabsList className="grid w-full grid-cols-4 h-auto p-1 bg-muted/50">
           {Object.entries(TAB_CONFIG).map(([key, config]) => {
             const Icon = config.icon;
             return (
@@ -696,435 +408,188 @@ export default function Settings() {
           })}
         </TabsList>
 
-        {/* ========== CONTENT TAB ========== */}
-        <TabsContent value="content" className="space-y-6">
+        {/* ========== APPEARANCE TAB ========== */}
+        <TabsContent value="appearance" className="space-y-6">
           <StaggerContainer className="space-y-6">
-          {/* Tab Header */}
-          <StaggerItem>
-            <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <BookMarked className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h2 className="font-semibold">{t('settings.manageContent')}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {t('settings.manageContentDesc')}
-                </p>
-              </div>
-            </div>
-          </StaggerItem>
-
-          {/* Stats */}
-          <StaggerItem>
-            <motion.div 
-              className="grid gap-4 md:grid-cols-3"
-              variants={{
-                animate: {
-                  transition: { staggerChildren: 0.05 }
-                }
-              }}
-            >
-              <motion.div variants={staggerItemVariants}>
-                <AnimatedStatsCard
-                  icon={Layers}
-                  iconClassName="bg-purple-500/10 text-purple-600"
-                  label={t('settings.domains')}
-                  value={3}
-                />
-              </motion.div>
-              <motion.div variants={staggerItemVariants}>
-                <AnimatedStatsCard
-                  icon={Shield}
-                  iconClassName="bg-blue-500/10 text-blue-600"
-                  label={t('settings.frameworks')}
-                  value={frameworks.length}
-                />
-              </motion.div>
-              <motion.div variants={staggerItemVariants}>
-                <AnimatedStatsCard
-                  icon={BookOpen}
-                  iconClassName="bg-green-500/10 text-green-600"
-                  label={t('settings.questions')}
-                  value={questions.length}
-                />
-              </motion.div>
-            </motion.div>
-          </StaggerItem>
-
-          {/* Domain Management */}
-          <StaggerItem>
-            <AnimatedSectionCard
-              ref={setSectionRef('domains')}
-              id="domains"
-              title={t('settings.securityDomains')}
-              description={t('settings.createEditManage')}
-              icon={Layers}
-              isHighlighted={highlightedSection === 'domains'}
-            >
-              <DomainManagement />
-            </AnimatedSectionCard>
-          </StaggerItem>
-
-          {/* Framework Management */}
-          <StaggerItem>
-            <AnimatedSectionCard
-              ref={setSectionRef('frameworks-management')}
-              id="frameworks-management"
-              title={t('settings.frameworks')}
-              description={t('settings.createEditDelete')}
-              icon={Shield}
-              isHighlighted={highlightedSection === 'frameworks-management'}
-            >
-              <FrameworkManagement />
-            </AnimatedSectionCard>
-          </StaggerItem>
-
-          {/* Question Management */}
-          <StaggerItem>
-            <AnimatedSectionCard
-              ref={setSectionRef('questions-management')}
-              id="questions-management"
-              title={t('settings.questions')}
-              description={t('settings.createEditImport')}
-              icon={BookOpen}
-              isHighlighted={highlightedSection === 'questions-management'}
-            >
-              <QuestionManagement />
-            </AnimatedSectionCard>
-          </StaggerItem>
-          </StaggerContainer>
-        </TabsContent>
-
-        {/* ========== ASSESSMENT TAB ========== */}
-        <TabsContent value="assessment" className="space-y-6">
-          <StaggerContainer className="space-y-6">
-          {/* Tab Header */}
-          <StaggerItem>
-            <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-amber-500/5 to-transparent rounded-lg border border-amber-500/10">
-              <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                <ClipboardList className="h-5 w-5 text-amber-600" />
-              </div>
-              <div>
-                <h2 className="font-semibold">{t('settings.configureAssessment')}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {t('settings.configureAssessmentDesc')}
-                </p>
-              </div>
-            </div>
-          </StaggerItem>
-
-          {/* Current Assessment Summary */}
-          <StaggerItem>
-            <motion.div 
-              className="grid gap-4 md:grid-cols-4"
-              variants={{
-                animate: {
-                  transition: { staggerChildren: 0.04 }
-                }
-              }}
-            >
-              <motion.div variants={staggerItemVariants} className="md:col-span-2">
-                <Card className="h-full bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-                  <CardContent className="pt-4 pb-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wide">{t('settings.activeFrameworks')}</p>
-                        <p className="text-3xl font-bold text-primary">{pendingFrameworks.length}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs text-muted-foreground">{t('settings.ofAvailable', { count: frameworks.length })}</p>
-                        <p className="text-sm font-medium text-primary mt-1">
-                          {totalQuestions} {t('settings.questions').toLowerCase()}
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-              <motion.div variants={staggerItemVariants}>
-                <Card className="h-full">
-                  <CardContent className="pt-4 pb-3 text-center">
-                    <p className="text-xs text-muted-foreground">{t('assessment.answered')}</p>
-                    <p className="text-2xl font-bold">{totalAnswered}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-              <motion.div variants={staggerItemVariants}>
-                <Card className="h-full">
-                  <CardContent className="pt-4 pb-3 text-center">
-                    <p className="text-xs text-muted-foreground">{t('settings.lastUpdate')}</p>
-                    <p className="text-sm font-medium">
-                      {lastUpdated 
-                        ? lastUpdated.toLocaleDateString()
-                        : 'N/A'
-                      }
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </motion.div>
-          </StaggerItem>
-
-          {/* Assessment Info */}
-          <StaggerItem>
-            <AnimatedSectionCard
-              ref={setSectionRef('assessment-info')}
-              id="assessment-info"
-              title={t('settings.assessmentInfo')}
-              icon={Building2}
-              isHighlighted={highlightedSection === 'assessment-info'}
-            >
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="space-y-2">
-                  <Label htmlFor="assessmentName">{t('settings.assessmentName')}</Label>
-                  <Input
-                    id="assessmentName"
-                    value={assessmentName}
-                    onChange={(e) => setAssessmentName(e.target.value)}
-                    placeholder={t('settings.assessmentNamePlaceholder')}
-                  />
+            {/* Tab Header */}
+            <StaggerItem>
+              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Palette className="h-5 w-5 text-primary" />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="organizationName">{t('profile.organization')}</Label>
-                  <Input
-                    id="organizationName"
-                    value={organizationName}
-                    onChange={(e) => setOrganizationName(e.target.value)}
-                    placeholder={t('settings.organizationPlaceholder')}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="reassessmentInterval">{t('settings.reassessmentCadence')}</Label>
-                  <Select value={reassessmentInterval} onValueChange={setReassessmentInterval}>
-                    <SelectTrigger id="reassessmentInterval">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="monthly">{t('settings.monthly')}</SelectItem>
-                      <SelectItem value="quarterly">{t('settings.quarterly')}</SelectItem>
-                      <SelectItem value="semiannual">{t('settings.semiannual')}</SelectItem>
-                      <SelectItem value="annual">{t('settings.annual')}</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div>
+                  <h2 className="font-semibold">{t('profile.appearance')}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t('profile.appearanceDescription')}
+                  </p>
                 </div>
               </div>
-            </AnimatedSectionCard>
-          </StaggerItem>
+            </StaggerItem>
 
-          {/* Framework Selection */}
-          <StaggerItem>
-            <div ref={setSectionRef('framework-selection')}>
-              <Card className={cn(
-                "transition-all duration-500",
-                highlightedSection === 'framework-selection' && "ring-2 ring-primary ring-offset-2"
-              )}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="text-base flex items-center gap-2">
-                        <Shield className="h-4 w-4" />
-                        {t('settings.selectFrameworksForAssessment')}
-                      </CardTitle>
-                      <CardDescription>
-                        {t('settings.chooseFrameworksDesc')}
-                      </CardDescription>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="ghost" size="sm" onClick={selectAll}>{t('common.all')}</Button>
-                      <Button variant="ghost" size="sm" onClick={selectDefaults}>{t('common.default')}</Button>
-                      <Button variant="ghost" size="sm" onClick={selectNone}>{t('settings.clear')}</Button>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <motion.div 
-                    className="grid gap-3 md:grid-cols-2 lg:grid-cols-3"
-                    variants={{
-                      animate: {
-                        transition: { staggerChildren: 0.03 }
-                      }
-                    }}
+            {preferencesLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+            ) : (
+              <>
+                {/* Theme Settings */}
+                <StaggerItem>
+                  <motion.div
+                    ref={setSectionRef('theme')}
+                    initial={{ opacity: 1, scale: 1 }}
+                    whileHover={{ scale: 1.005, y: -2, transition: { duration: 0.2 } }}
                   >
-                    {frameworks.map(fw => (
-                      <motion.div key={fw.frameworkId} variants={staggerItemVariants}>
-                        <FrameworkCard fw={fw} />
-                      </motion.div>
-                    ))}
+                    <Card className={cn(
+                      "transition-all duration-300",
+                      highlightedSection === 'theme' && "ring-2 ring-primary ring-offset-2"
+                    )}>
+                      <CardHeader>
+                        <CardTitle className="text-base flex items-center gap-2">
+                          <Sun className="h-4 w-4" />
+                          {t('profile.theme')}
+                        </CardTitle>
+                        <CardDescription>
+                          {t('profile.themeDescription')}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <ToggleGroup
+                          type="single"
+                          value={theme}
+                          onValueChange={(value) => value && setTheme(value)}
+                          className="bg-muted rounded-lg p-1 w-fit"
+                        >
+                          <ToggleGroupItem
+                            value="light"
+                            aria-label="Modo claro"
+                            className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-4 py-2 gap-2"
+                          >
+                            <Sun className="h-4 w-4" />
+                            <span className="hidden sm:inline">{t('profile.light')}</span>
+                          </ToggleGroupItem>
+                          <ToggleGroupItem
+                            value="dark"
+                            aria-label="Modo escuro"
+                            className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-4 py-2 gap-2"
+                          >
+                            <Moon className="h-4 w-4" />
+                            <span className="hidden sm:inline">{t('profile.dark')}</span>
+                          </ToggleGroupItem>
+                          <ToggleGroupItem
+                            value="system"
+                            aria-label="Seguir sistema"
+                            className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-4 py-2 gap-2"
+                          >
+                            <Monitor className="h-4 w-4" />
+                            <span className="hidden sm:inline">{t('profile.system')}</span>
+                          </ToggleGroupItem>
+                        </ToggleGroup>
+                      </CardContent>
+                    </Card>
                   </motion.div>
-                </CardContent>
-              </Card>
-            </div>
-          </StaggerItem>
+                </StaggerItem>
 
-          {/* Info Card */}
-          <StaggerItem>
-            <Card className="bg-muted/30 border-dashed">
-              <CardContent className="pt-4 pb-4">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
-                  <div className="text-sm text-muted-foreground">
-                    <p className="font-medium text-foreground mb-1">{t('settings.howItWorks')}:</p>
-                    <ul className="space-y-1">
-                      <li>• {t('settings.howItWorksItem1')}</li>
-                      <li>• {t('settings.howItWorksItem2')}</li>
-                      <li>• {t('settings.howItWorksItem3')}</li>
-                    </ul>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </StaggerItem>
+                {/* Language Settings */}
+                <StaggerItem>
+                  <motion.div
+                    ref={setSectionRef('language')}
+                    initial={{ opacity: 1, scale: 1 }}
+                    whileHover={{ scale: 1.005, y: -2, transition: { duration: 0.2 } }}
+                  >
+                    <Card className={cn(
+                      "transition-all duration-300",
+                      highlightedSection === 'language' && "ring-2 ring-primary ring-offset-2"
+                    )}>
+                      <CardHeader>
+                        <CardTitle className="text-base flex items-center gap-2">
+                          <Globe className="h-4 w-4" />
+                          {t('profile.language')}
+                        </CardTitle>
+                        <CardDescription>
+                          {t('profile.languageDescription')}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Select
+                          value={language}
+                          onValueChange={handleSaveLanguage}
+                          disabled={savingLanguage}
+                        >
+                          <SelectTrigger className="w-full max-w-xs">
+                            <SelectValue placeholder="Selecionar idioma" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {LANGUAGES.map((lang) => (
+                              <SelectItem key={lang.code} value={lang.code}>
+                                <span className="flex items-center gap-2">
+                                  <span>{lang.flag}</span>
+                                  <span>{lang.name}</span>
+                                </span>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                </StaggerItem>
+              </>
+            )}
           </StaggerContainer>
         </TabsContent>
 
-        {/* ========== PREFERENCES TAB ========== */}
-        <TabsContent value="preferences" className="space-y-6">
+        {/* ========== VOICE TAB ========== */}
+        <TabsContent value="voice" className="space-y-6">
           <StaggerContainer className="space-y-6">
-          {/* Tab Header */}
-          <StaggerItem>
-            <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-pink-500/5 to-transparent rounded-lg border border-pink-500/10">
-              <div className="h-10 w-10 rounded-lg bg-pink-500/10 flex items-center justify-center">
-                <Palette className="h-5 w-5 text-pink-600" />
+            {/* Tab Header */}
+            <StaggerItem>
+              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Volume2 className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <h2 className="font-semibold">{t('profile.voiceSettings')}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t('profile.voiceSettingsDescription')}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="font-semibold">{t('settings.preferencesTab')}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {t('settings.preferencesDesc')}
-                </p>
+            </StaggerItem>
+
+            {preferencesLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
               </div>
-            </div>
-          </StaggerItem>
-
-          {preferencesLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-            </div>
-          ) : (
-            <>
-              {/* Appearance Settings */}
-              <StaggerItem>
-                <motion.div
-                  ref={setSectionRef('appearance')}
-                  initial={{ opacity: 1, scale: 1 }}
-                  whileHover={{ scale: 1.005, y: -2, transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const } }}
-                >
-                  <Card className={cn(
-                    "transition-all duration-300",
-                    highlightedSection === 'appearance' && "ring-2 ring-primary ring-offset-2"
-                  )}>
-                    <CardHeader>
-                      <CardTitle className="text-base flex items-center gap-2">
-                        <Sun className="h-4 w-4" />
-                        {t('profile.appearance')}
-                      </CardTitle>
-                      <CardDescription>
-                        {t('profile.appearanceDescription')}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>{t('profile.theme')}</Label>
-                            <p className="text-sm text-muted-foreground">
-                              {t('profile.themeDescription')}
-                            </p>
-                          </div>
-                          <ToggleGroup
-                            type="single"
-                            value={theme}
-                            onValueChange={(value) => value && setTheme(value)}
-                            className="bg-muted rounded-lg p-1"
-                          >
-                            <ToggleGroupItem
-                              value="light"
-                              aria-label="Modo claro"
-                              className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-3"
-                            >
-                              <Sun className="h-4 w-4" />
-                            </ToggleGroupItem>
-                            <ToggleGroupItem
-                              value="dark"
-                              aria-label="Modo escuro"
-                              className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-3"
-                            >
-                              <Moon className="h-4 w-4" />
-                            </ToggleGroupItem>
-                            <ToggleGroupItem
-                              value="system"
-                              aria-label="Seguir sistema"
-                              className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-3"
-                            >
-                              <Monitor className="h-4 w-4" />
-                            </ToggleGroupItem>
-                          </ToggleGroup>
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label className="flex items-center gap-2">
-                              <Globe className="h-4 w-4" />
-                              {t('profile.language')}
-                            </Label>
-                            <p className="text-sm text-muted-foreground">
-                              {t('profile.languageDescription')}
-                            </p>
-                          </div>
-                          <Select
-                            value={language}
-                            onValueChange={handleSaveLanguage}
-                            disabled={savingLanguage}
-                          >
-                            <SelectTrigger className="w-[200px]">
-                              <SelectValue placeholder="Selecionar idioma" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {LANGUAGES.map((lang) => (
-                                <SelectItem key={lang.code} value={lang.code}>
-                                  <span className="flex items-center gap-2">
-                                    <span>{lang.flag}</span>
-                                    <span>{lang.name}</span>
-                                  </span>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              </StaggerItem>
-
-              {/* Voice Settings */}
-              <StaggerItem>
-                <motion.div
-                  ref={setSectionRef('voice-settings')}
-                  initial={{ opacity: 1, scale: 1 }}
-                  whileHover={{ scale: 1.005, y: -2, transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const } }}
-                >
-                  <Card className={cn(
-                    "transition-all duration-300",
-                    highlightedSection === 'voice-settings' && "ring-2 ring-primary ring-offset-2"
-                  )}>
-                    <CardHeader>
-                      <CardTitle className="text-base flex items-center gap-2">
-                        <Volume2 className="h-4 w-4" />
-                        {t('profile.voiceSettings')}
-                      </CardTitle>
-                      <CardDescription>
-                        {t('profile.voiceSettingsDescription')}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-6">
+            ) : (
+              <>
+                {/* Voice Output Settings */}
+                <StaggerItem>
+                  <motion.div
+                    ref={setSectionRef('voice-output')}
+                    initial={{ opacity: 1, scale: 1 }}
+                    whileHover={{ scale: 1.005, y: -2, transition: { duration: 0.2 } }}
+                  >
+                    <Card className={cn(
+                      "transition-all duration-300 relative",
+                      highlightedSection === 'voice-output' && "ring-2 ring-primary ring-offset-2",
+                      !isVoiceEnabled && "opacity-60"
+                    )}>
+                      {!isVoiceEnabled && <DisabledByAdmin />}
+                      <CardHeader>
+                        <CardTitle className="text-base flex items-center gap-2">
+                          <Volume2 className="h-4 w-4" />
+                          {t('profile.voiceOutput')}
+                          {!isVoiceEnabled && <DisabledByAdmin variant="badge" />}
+                        </CardTitle>
+                        <CardDescription>
+                          {t('profile.voiceOutputDescription')}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-6">
                         {/* Voice Language */}
                         <div className="flex items-center justify-between">
                           <div className="space-y-0.5">
-                            <Label className="flex items-center gap-2">
-                              <Mic className="h-4 w-4" />
-                              {t('profile.voiceLanguage')}
-                            </Label>
+                            <Label>{t('profile.voiceLanguage')}</Label>
                             <p className="text-sm text-muted-foreground">
                               {t('profile.voiceLanguageDescription')}
                             </p>
@@ -1132,10 +597,10 @@ export default function Settings() {
                           <Select
                             value={voiceSettings.voice_language}
                             onValueChange={(v) => handleSaveVoiceSetting('voice_language', v)}
-                            disabled={savingVoice}
+                            disabled={savingVoice || !isVoiceEnabled}
                           >
                             <SelectTrigger className="w-[200px]">
-                              <SelectValue placeholder="Selecionar idioma" />
+                              <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                               {LANGUAGES.map((lang) => (
@@ -1163,7 +628,7 @@ export default function Settings() {
                               <Select
                                 value={voiceSettings.voice_name || 'auto'}
                                 onValueChange={(v) => handleSaveVoiceSetting('voice_name', v === 'auto' ? null : v)}
-                                disabled={savingVoice}
+                                disabled={savingVoice || !isVoiceEnabled}
                               >
                                 <SelectTrigger className="w-[200px]">
                                   <SelectValue placeholder={t('profile.selectVoice')} />
@@ -1191,6 +656,7 @@ export default function Settings() {
                                 variant="outline"
                                 size="icon"
                                 onClick={testVoice}
+                                disabled={!isVoiceEnabled}
                                 className={isSpeaking ? 'text-primary' : ''}
                               >
                                 <Play className="h-4 w-4" />
@@ -1202,12 +668,7 @@ export default function Settings() {
                         {/* Speech Rate */}
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
-                            <div className="space-y-0.5">
-                              <Label>{t('profile.speechRate')}</Label>
-                              <p className="text-sm text-muted-foreground">
-                                {t('profile.speechRateDescription')}
-                              </p>
-                            </div>
+                            <Label>{t('profile.speechRate')}</Label>
                             <span className="text-sm font-medium w-12 text-right">{voiceSettings.voice_rate.toFixed(1)}x</span>
                           </div>
                           <Slider
@@ -1217,73 +678,15 @@ export default function Settings() {
                             step={0.1}
                             onValueCommit={(value) => handleSaveVoiceSetting('voice_rate', value[0])}
                             onValueChange={(value) => setVoiceSettings(prev => ({ ...prev, voice_rate: value[0] }))}
-                            disabled={savingVoice}
-                            className="w-full"
-                          />
-                          <div className="flex justify-between text-xs text-muted-foreground">
-                            <span>{t('profile.slower')}</span>
-                            <span>{t('profile.normal')}</span>
-                            <span>{t('profile.faster')}</span>
-                          </div>
-                        </div>
-
-                        {/* Pitch */}
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div className="space-y-0.5">
-                              <Label>{t('profile.voicePitch')}</Label>
-                              <p className="text-sm text-muted-foreground">
-                                {t('profile.voicePitchDescription')}
-                              </p>
-                            </div>
-                            <span className="text-sm font-medium w-12 text-right">{voiceSettings.voice_pitch.toFixed(1)}</span>
-                          </div>
-                          <Slider
-                            value={[voiceSettings.voice_pitch]}
-                            min={0.5}
-                            max={2}
-                            step={0.1}
-                            onValueCommit={(value) => handleSaveVoiceSetting('voice_pitch', value[0])}
-                            onValueChange={(value) => setVoiceSettings(prev => ({ ...prev, voice_pitch: value[0] }))}
-                            disabled={savingVoice}
-                            className="w-full"
-                          />
-                          <div className="flex justify-between text-xs text-muted-foreground">
-                            <span>{t('profile.lower')}</span>
-                            <span>{t('profile.default')}</span>
-                            <span>{t('profile.higher')}</span>
-                          </div>
-                        </div>
-
-                        {/* Volume */}
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div className="space-y-0.5">
-                              <Label>{t('profile.voiceVolume')}</Label>
-                              <p className="text-sm text-muted-foreground">
-                                {t('profile.voiceVolumeDescription')}
-                              </p>
-                            </div>
-                            <span className="text-sm font-medium w-12 text-right">{Math.round(voiceSettings.voice_volume * 100)}%</span>
-                          </div>
-                          <Slider
-                            value={[voiceSettings.voice_volume]}
-                            min={0}
-                            max={1}
-                            step={0.1}
-                            onValueCommit={(value) => handleSaveVoiceSetting('voice_volume', value[0])}
-                            onValueChange={(value) => setVoiceSettings(prev => ({ ...prev, voice_volume: value[0] }))}
-                            disabled={savingVoice}
+                            disabled={savingVoice || !isVoiceEnabled}
                             className="w-full"
                           />
                         </div>
 
+                        {/* Auto-speak */}
                         <div className="flex items-center justify-between pt-2 border-t">
                           <div className="space-y-0.5">
-                            <Label htmlFor="voice_auto_speak" className="flex items-center gap-2">
-                              <Volume2 className="h-4 w-4" />
-                              {t('profile.autoSpeak')}
-                            </Label>
+                            <Label htmlFor="voice_auto_speak">{t('profile.autoSpeak')}</Label>
                             <p className="text-sm text-muted-foreground">
                               {t('profile.autoSpeakDescription')}
                             </p>
@@ -1292,486 +695,174 @@ export default function Settings() {
                             id="voice_auto_speak"
                             checked={voiceSettings.voice_auto_speak}
                             onCheckedChange={(checked) => handleSaveVoiceSetting('voice_auto_speak', checked)}
-                            disabled={savingVoice}
+                            disabled={savingVoice || !isVoiceEnabled}
                           />
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              </StaggerItem>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                </StaggerItem>
 
-              {/* STT Configuration */}
-              <StaggerItem>
-                <div ref={setSectionRef('stt-config')}>
-                  <STTConfigurationCard
-                    settings={sttSettings}
-                    onSave={handleSaveSTTSetting}
-                    isSaving={savingSTT}
-                  />
-                </div>
-              </StaggerItem>
+                {/* STT Configuration */}
+                <StaggerItem>
+                  <div ref={setSectionRef('stt-config')} className="relative">
+                    {!isSttEnabled && <DisabledByAdmin />}
+                    <div className={cn(!isSttEnabled && "opacity-60 pointer-events-none")}>
+                      <STTConfigurationCard
+                        settings={sttSettings}
+                        onSave={handleSaveSTTSetting}
+                        isSaving={savingSTT}
+                      />
+                    </div>
+                  </div>
+                </StaggerItem>
 
-              {/* Voice Profile (Speaker Recognition) */}
-              <StaggerItem>
-                <div ref={setSectionRef('voice-profile')}>
-                  <VoiceProfileCard language={voiceSettings.voice_language} />
-                </div>
-              </StaggerItem>
-
-              {/* Notification Preferences */}
-              <StaggerItem>
-                <motion.div
-                  ref={setSectionRef('notifications')}
-                  initial={{ opacity: 1, scale: 1 }}
-                  whileHover={{ scale: 1.005, y: -2, transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const } }}
-                >
-                  <Card className={cn(
-                    "transition-all duration-300",
-                    highlightedSection === 'notifications' && "ring-2 ring-primary ring-offset-2"
-                  )}>
-                    <CardHeader>
-                      <CardTitle className="text-base flex items-center gap-2">
-                        <Bell className="h-4 w-4" />
-                        {t('profile.notificationPreferences')}
-                      </CardTitle>
-                      <CardDescription>
-                        {t('profile.notificationDescription')}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label htmlFor="notify_assessment_updates">{t('profile.assessmentUpdates')}</Label>
-                            <p className="text-sm text-muted-foreground">
-                              {t('profile.assessmentUpdatesDescription')}
-                            </p>
-                          </div>
-                          <Switch
-                            id="notify_assessment_updates"
-                            checked={notifications.notify_assessment_updates}
-                            onCheckedChange={(checked) => handleSaveNotifications('notify_assessment_updates', checked)}
-                            disabled={savingNotifications}
-                          />
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label htmlFor="notify_security_alerts">{t('profile.securityAlerts')}</Label>
-                            <p className="text-sm text-muted-foreground">
-                              {t('profile.securityAlertsDescription')}
-                            </p>
-                          </div>
-                          <Switch
-                            id="notify_security_alerts"
-                            checked={notifications.notify_security_alerts}
-                            onCheckedChange={(checked) => handleSaveNotifications('notify_security_alerts', checked)}
-                            disabled={savingNotifications}
-                          />
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label htmlFor="notify_weekly_digest">{t('profile.weeklyDigest')}</Label>
-                            <p className="text-sm text-muted-foreground">
-                              {t('profile.weeklyDigestDescription')}
-                            </p>
-                          </div>
-                          <Switch
-                            id="notify_weekly_digest"
-                            checked={notifications.notify_weekly_digest}
-                            onCheckedChange={(checked) => handleSaveNotifications('notify_weekly_digest', checked)}
-                            disabled={savingNotifications}
-                          />
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label htmlFor="notify_new_features">{t('profile.newFeatures')}</Label>
-                            <p className="text-sm text-muted-foreground">
-                              {t('profile.newFeaturesDescription')}
-                            </p>
-                          </div>
-                          <Switch
-                            id="notify_new_features"
-                            checked={notifications.notify_new_features}
-                            onCheckedChange={(checked) => handleSaveNotifications('notify_new_features', checked)}
-                            disabled={savingNotifications}
-                          />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              </StaggerItem>
-            </>
-          )}
+                {/* Voice Profile */}
+                <StaggerItem>
+                  <div ref={setSectionRef('voice-profile')}>
+                    <VoiceProfileCard language={voiceSettings.voice_language} />
+                  </div>
+                </StaggerItem>
+              </>
+            )}
           </StaggerContainer>
         </TabsContent>
 
-        {/* ========== SYSTEM TAB ========== */}
-        <TabsContent value="system" className="space-y-6">
+        {/* ========== NOTIFICATIONS TAB ========== */}
+        <TabsContent value="notifications" className="space-y-6">
           <StaggerContainer className="space-y-6">
-          {/* Tab Header */}
-          <StaggerItem>
-            <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-gray-500/5 to-transparent rounded-lg border border-gray-500/10">
-              <div className="h-10 w-10 rounded-lg bg-gray-500/10 flex items-center justify-center">
-                <Cog className="h-5 w-5 text-gray-600" />
+            {/* Tab Header */}
+            <StaggerItem>
+              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Bell className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <h2 className="font-semibold">{t('profile.notificationPreferences')}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t('profile.notificationDescription')}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="font-semibold">{t('settings.systemTab')}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {t('settings.exportAndGeneralDesc')}
-                </p>
+            </StaggerItem>
+
+            {preferencesLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
               </div>
-            </div>
-          </StaggerItem>
+            ) : (
+              <StaggerItem>
+                <Card>
+                  <CardContent className="pt-6 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="notify_assessment">{t('profile.assessmentUpdates')}</Label>
+                        <p className="text-sm text-muted-foreground">
+                          {t('profile.assessmentUpdatesDescription')}
+                        </p>
+                      </div>
+                      <Switch
+                        id="notify_assessment"
+                        checked={notifications.notify_assessment_updates}
+                        onCheckedChange={(checked) => handleSaveNotifications('notify_assessment_updates', checked)}
+                        disabled={savingNotifications}
+                      />
+                    </div>
 
-          {/* System Stats */}
-          <StaggerItem>
-            <motion.div 
-              className="grid gap-4 md:grid-cols-4"
-              variants={{
-                animate: {
-                  transition: { staggerChildren: 0.04 }
-                }
-              }}
-            >
-              <motion.div variants={staggerItemVariants}>
-                <Card className="h-full">
-                  <CardContent className="pt-4 pb-3 text-center">
-                    <p className="text-sm text-muted-foreground">{t('settings.version')}</p>
-                    <p className="text-xl font-bold">2.0.0</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-              <motion.div variants={staggerItemVariants}>
-                <Card className="h-full">
-                  <CardContent className="pt-4 pb-3 text-center">
-                    <p className="text-sm text-muted-foreground">{t('settings.frameworks')}</p>
-                    <p className="text-xl font-bold">{frameworks.length}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-              <motion.div variants={staggerItemVariants}>
-                <Card className="h-full">
-                  <CardContent className="pt-4 pb-3 text-center">
-                    <p className="text-sm text-muted-foreground">{t('settings.questions')}</p>
-                    <p className="text-xl font-bold">{questions.length}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-              <motion.div variants={staggerItemVariants}>
-                <Card className="h-full">
-                  <CardContent className="pt-4 pb-3 text-center">
-                    <p className="text-sm text-muted-foreground">{t('settings.update')}</p>
-                    <p className="text-xl font-bold">Jan/25</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </motion.div>
-          </StaggerItem>
-
-          <StaggerItem>
-            <div className="grid gap-6 lg:grid-cols-2">
-              {/* Export */}
-              <motion.div
-                ref={setSectionRef('export')}
-                initial={{ opacity: 1, scale: 1 }}
-                whileHover={{ scale: 1.01, y: -3, transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const } }}
-              >
-                <Card className={cn(
-                  "transition-all duration-300 h-full",
-                  highlightedSection === 'export' && "ring-2 ring-primary ring-offset-2"
-                )}>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <FileDown className="h-4 w-4" />
-                      {t('settings.exportBackup')}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                      {t('settings.exportDescription')}
-                    </p>
-                    <Button variant="outline" onClick={handleExportData} className="w-full justify-start">
-                      <FileDown className="h-4 w-4 mr-2" />
-                      {t('settings.exportToExcel')}
-                    </Button>
                     <Separator />
-                    <div ref={setSectionRef('demo-data')}>
-                      <p className="text-sm text-muted-foreground mb-3">
-                        {t('settings.generateDemoDescription')}
-                      </p>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="outline" className="w-full justify-start">
-                            <RefreshCw className="h-4 w-4 mr-2" />
-                            {t('settings.generateDemoData')}
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>{t('settings.generateDemoTitle')}</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              {t('settings.generateDemoDescription2')}
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                            <AlertDialogAction onClick={handleGenerateDemo}>
-                              {t('settings.generateData')}
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="notify_security">{t('profile.securityAlerts')}</Label>
+                        <p className="text-sm text-muted-foreground">
+                          {t('profile.securityAlertsDescription')}
+                        </p>
+                      </div>
+                      <Switch
+                        id="notify_security"
+                        checked={notifications.notify_security_alerts}
+                        onCheckedChange={(checked) => handleSaveNotifications('notify_security_alerts', checked)}
+                        disabled={savingNotifications}
+                      />
+                    </div>
+
+                    <Separator />
+
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="notify_digest">{t('profile.weeklyDigest')}</Label>
+                        <p className="text-sm text-muted-foreground">
+                          {t('profile.weeklyDigestDescription')}
+                        </p>
+                      </div>
+                      <Switch
+                        id="notify_digest"
+                        checked={notifications.notify_weekly_digest}
+                        onCheckedChange={(checked) => handleSaveNotifications('notify_weekly_digest', checked)}
+                        disabled={savingNotifications}
+                      />
+                    </div>
+
+                    <Separator />
+
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="notify_features">{t('profile.newFeatures')}</Label>
+                        <p className="text-sm text-muted-foreground">
+                          {t('profile.newFeaturesDescription')}
+                        </p>
+                      </div>
+                      <Switch
+                        id="notify_features"
+                        checked={notifications.notify_new_features}
+                        onCheckedChange={(checked) => handleSaveNotifications('notify_new_features', checked)}
+                        disabled={savingNotifications}
+                      />
                     </div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </StaggerItem>
+            )}
+          </StaggerContainer>
+        </TabsContent>
 
-              {/* Danger Zone */}
-              <motion.div
-                ref={setSectionRef('clear-answers')}
-                initial={{ opacity: 1, scale: 1 }}
-                whileHover={{ scale: 1.01, y: -3, transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const } }}
-              >
-                <Card className={cn(
-                  "transition-all duration-300 h-full",
-                  (highlightedSection === 'clear-answers' || highlightedSection === 'restore-defaults') && "ring-2 ring-primary ring-offset-2"
-                )}>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <Trash2 className="h-4 w-4" />
-                      {t('settings.dangerZone')}
-                    </CardTitle>
-                    <CardDescription>
-                      {t('settings.dangerZoneDesc')}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
-                      <div>
-                        <div className="font-medium text-sm">{t('settings.clearAnswers')}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {t('settings.removesAllAnswers', { count: totalAnswered })}
-                        </div>
-                      </div>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="outline" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                            {t('settings.clear')}
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>{t('settings.clearAllAnswersTitle')}</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              {t('settings.clearAllAnswersDesc', { count: totalAnswered })}
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                            <AlertDialogAction 
-                              onClick={handleClearAnswers}
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                            >
-                              {t('settings.clearAnswers')}
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
+        {/* ========== ASSESSMENT TAB ========== */}
+        <TabsContent value="assessment" className="space-y-6">
+          <StaggerContainer className="space-y-6">
+            {/* Tab Header */}
+            <StaggerItem>
+              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-amber-500/5 to-transparent rounded-lg border border-amber-500/10">
+                <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                  <ClipboardList className="h-5 w-5 text-amber-600" />
+                </div>
+                <div>
+                  <h2 className="font-semibold">{t('settings.myAssessment')}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t('settings.myAssessmentDesc')}
+                  </p>
+                </div>
+              </div>
+            </StaggerItem>
 
-                    <div ref={setSectionRef('restore-defaults')} className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
-                      <div>
-                        <div className="font-medium text-sm">{t('settings.restoreDefaults')}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {t('settings.resetsSettingsAndData')}
-                        </div>
-                      </div>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="outline" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                            {t('settings.restore')}
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>{t('settings.restoreDefaultsTitle')}</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              {t('settings.restoreDefaultsDesc')}
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                            <AlertDialogAction 
-                              onClick={async () => {
-                                await clearAnswers();
-                                await setEnabledFrameworks(
-                                  frameworks.filter(f => f.defaultEnabled).map(f => f.frameworkId)
-                                );
-                                setPendingFrameworks(
-                                  frameworks.filter(f => f.defaultEnabled).map(f => f.frameworkId)
-                                );
-                                toast.success(t('settings.settingsRestored'));
-                              }}
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                            >
-                              {t('settings.restoreDefaults')}
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </div>
-          </StaggerItem>
-
-          {/* About */}
-          <StaggerItem>
-            <motion.div
-              ref={setSectionRef('about')}
-              initial={{ opacity: 1, scale: 1 }}
-              whileHover={{ scale: 1.005, y: -2, transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const } }}
-            >
-              <Card className={cn(
-                "transition-all duration-300",
-                highlightedSection === 'about' && "ring-2 ring-primary ring-offset-2"
-              )}>
+            <StaggerItem>
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Info className="h-4 w-4" />
-                    {t('settings.aboutPlatform')}
-                  </CardTitle>
+                  <CardTitle className="text-base">{t('settings.assessmentPreferences')}</CardTitle>
+                  <CardDescription>
+                    {t('settings.assessmentPreferencesDesc')}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div>
-                    <h4 className="font-medium text-sm mb-2">{t('settings.supportedFrameworks')}</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {frameworks.map(fw => (
-                        <Badge key={fw.frameworkId} variant="outline" className="text-xs">
-                          {fw.shortName}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <Separator />
-                  
-                  <div>
-                    <h4 className="font-medium text-sm mb-2">{t('settings.assessmentMethodology')}</h4>
-                    <ul className="text-sm text-muted-foreground space-y-1.5">
-                      <li className="flex items-start gap-2">
-                        <span className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary shrink-0">1</span>
-                        <span>{t('settings.methodologyItem1')}</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary shrink-0">2</span>
-                        <span>{t('settings.methodologyItem2')}</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary shrink-0">3</span>
-                        <span>{t('settings.methodologyItem3')}</span>
-                      </li>
-                    </ul>
-                  </div>
-                  
-                  <Separator />
-                  
-                  <Card className="bg-muted/50">
-                    <CardContent className="pt-4 pb-4">
-                      <h4 className="font-medium mb-2 text-sm">{t('settings.privacyStorage')}</h4>
-                      <ul className="text-xs text-muted-foreground space-y-1">
-                        <li>• {t('settings.privacyItem1')}</li>
-                        <li>• {t('settings.privacyItem2')}</li>
-                        <li>• {t('settings.privacyItem3')}</li>
-                      </ul>
-                    </CardContent>
-                  </Card>
+                  <p className="text-sm text-muted-foreground">
+                    {t('settings.assessmentNote')}
+                  </p>
+                  <Button variant="outline" asChild>
+                    <Link to="/assessment">
+                      {t('settings.goToAssessment')}
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
-            </motion.div>
-          </StaggerItem>
-          </StaggerContainer>
-        </TabsContent>
-
-        {/* ========== AUDIT LOGS TAB ========== */}
-        <TabsContent value="audit" className="space-y-6">
-          <StaggerContainer className="space-y-6">
-            {/* Tab Header */}
-            <StaggerItem>
-              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Activity className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h2 className="font-semibold">{t('auditLogs.title')}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {t('auditLogs.description')}
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-
-            <StaggerItem>
-              <AuditLogsPanel />
-            </StaggerItem>
-          </StaggerContainer>
-        </TabsContent>
-
-        {/* ========== SIEM INTEGRATIONS TAB ========== */}
-        <TabsContent value="siem" className="space-y-6">
-          <StaggerContainer className="space-y-6">
-            {/* Tab Header */}
-            <StaggerItem>
-              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Server className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h2 className="font-semibold">{t('siem.title')}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {t('siem.description')}
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-
-            <StaggerItem>
-              <SIEMIntegrationsPanel />
-            </StaggerItem>
-
-            {/* Health Monitoring */}
-            <StaggerItem>
-              <SIEMHealthPanel />
-            </StaggerItem>
-          </StaggerContainer>
-        </TabsContent>
-
-        {/* ========== AI PROVIDERS TAB ========== */}
-        <TabsContent value="ai" className="space-y-6">
-          <StaggerContainer className="space-y-6">
-            {/* Tab Header */}
-            <StaggerItem>
-              <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-lg border border-primary/10">
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Bot className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h2 className="font-semibold">{t('aiProviders.title', 'Provedores de IA')}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {t('aiProviders.description', 'Configure diferentes provedores de IA para o assistente')}
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-
-            <StaggerItem>
-              <AIProvidersPanel />
             </StaggerItem>
           </StaggerContainer>
         </TabsContent>

@@ -15,14 +15,17 @@ import {
 } from '@/components/ui/select';
 import { 
   Globe, 
-  Palette, 
-  Bell, 
   Mail,
   Save,
   Loader2,
   RefreshCw,
   Database,
-  AlertTriangle
+  AlertTriangle,
+  Volume2,
+  Mic,
+  Bot,
+  Server,
+  ToggleLeft
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -40,6 +43,11 @@ interface SystemSettings {
   smtp_host: string;
   smtp_port: string;
   smtp_from_email: string;
+  // Feature toggles
+  voice_enabled: boolean;
+  stt_enabled: boolean;
+  ai_enabled: boolean;
+  siem_enabled: boolean;
 }
 
 const defaultSettings: SystemSettings = {
@@ -55,6 +63,11 @@ const defaultSettings: SystemSettings = {
   smtp_host: '',
   smtp_port: '587',
   smtp_from_email: '',
+  // Feature toggles
+  voice_enabled: true,
+  stt_enabled: true,
+  ai_enabled: true,
+  siem_enabled: true,
 };
 
 export function AdminSystemPanel() {
@@ -270,6 +283,90 @@ export function AdminSystemPanel() {
                 onChange={(e) => updateSetting('session_timeout_hours', parseInt(e.target.value))}
               />
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Feature Toggles */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <ToggleLeft className="h-5 w-5" />
+            Recursos do Sistema
+          </CardTitle>
+          <CardDescription>
+            Habilite ou desabilite recursos para todos os usuários. Quando desabilitado, o recurso aparecerá como indisponível para os usuários.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Bot className="h-4 w-4" />
+                Assistente de IA
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Habilitar o assistente de IA para todos os usuários
+              </p>
+            </div>
+            <Switch
+              checked={settings.ai_enabled}
+              onCheckedChange={(checked) => updateSetting('ai_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Volume2 className="h-4 w-4" />
+                Síntese de Voz (TTS)
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Permitir que usuários utilizem síntese de voz
+              </p>
+            </div>
+            <Switch
+              checked={settings.voice_enabled}
+              onCheckedChange={(checked) => updateSetting('voice_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Mic className="h-4 w-4" />
+                Reconhecimento de Voz (STT)
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Permitir que usuários utilizem reconhecimento de voz
+              </p>
+            </div>
+            <Switch
+              checked={settings.stt_enabled}
+              onCheckedChange={(checked) => updateSetting('stt_enabled', checked)}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2">
+                <Server className="h-4 w-4" />
+                Integração SIEM
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Habilitar integrações com sistemas SIEM
+              </p>
+            </div>
+            <Switch
+              checked={settings.siem_enabled}
+              onCheckedChange={(checked) => updateSetting('siem_enabled', checked)}
+            />
           </div>
         </CardContent>
       </Card>
