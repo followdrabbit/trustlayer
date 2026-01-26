@@ -22,6 +22,7 @@ import { KeyboardShortcutsHelp, KeyboardShortcutsBadge } from './KeyboardShortcu
 
 type WindowState = 'fullscreen' | 'maximized' | 'normal' | 'minimized';
 type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw' | null;
+type SnapZone = 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | null;
 
 interface WindowPosition {
   x: number;
@@ -35,6 +36,8 @@ interface WindowSize {
 
 const MIN_WIDTH = 600;
 const MIN_HEIGHT = 400;
+const SNAP_THRESHOLD = 20; // Distance in pixels to trigger snap preview
+const SNAP_EDGE_SIZE = 8; // Size of edge detection zone
 
 interface FullscreenEditorShellProps {
   open: boolean;
@@ -76,6 +79,14 @@ export function FullscreenEditorShell({
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState<WindowPosition>({ x: 0, y: 0 });
   const [dragStart, setDragStart] = useState<{ x: number; y: number; posX: number; posY: number } | null>(null);
+  
+  // Snap state
+  const [snapZone, setSnapZone] = useState<SnapZone>(null);
+  const [preSnapState, setPreSnapState] = useState<{
+    position: WindowPosition;
+    size: WindowSize;
+    windowState: WindowState;
+  } | null>(null);
   
   // Resize state
   const [isResizing, setIsResizing] = useState(false);
@@ -144,6 +155,101 @@ export function FullscreenEditorShell({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, windowState]);
 
+  // Detect snap zone based on cursor position
+  const detectSnapZone = useCallback((clientX: number, clientY: number): SnapZone => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    
+    const nearLeft = clientX <= SNAP_THRESHOLD;
+    const nearRight = clientX >= vw - SNAP_THRESHOLD;
+    const nearTop = clientY <= SNAP_THRESHOLD;
+    const nearBottom = clientY >= vh - SNAP_THRESHOLD;
+    
+    // Corner zones (priority)
+    if (nearTop && nearLeft) return 'top-left';
+    if (nearTop && nearRight) return 'top-right';
+    if (nearBottom && nearLeft) return 'bottom-left';
+    if (nearBottom && nearRight) return 'bottom-right';
+    
+    // Edge zones
+    if (nearTop) return 'top';
+    if (nearBottom) return 'bottom';
+    if (nearLeft) return 'left';
+    if (nearRight) return 'right';
+    
+    return null;
+  }, []);
+
+  // Apply snap to a specific zone
+  const applySnap = useCallback((zone: SnapZone) => {
+    if (!zone) return;
+    
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 8;
+    
+    // Store current state before snapping (for restore on unsnap)
+    if (!preSnapState && windowState !== 'fullscreen') {
+      setPreSnapState({
+        position: { ...position },
+        size: { ...size },
+        windowState,
+      });
+    }
+    
+    switch (zone) {
+      case 'top':
+        // Maximize
+        setWindowState('maximized');
+        setPosition({ x: 0, y: 0 });
+        break;
+      case 'left':
+        // Snap to left half
+        setWindowState('normal');
+        setPosition({ x: -64 + margin, y: -64 + margin });
+        setSize({ width: vw / 2 - margin * 2, height: vh - margin * 2 - 64 });
+        break;
+      case 'right':
+        // Snap to right half
+        setWindowState('normal');
+        setPosition({ x: vw / 2 - 64 + margin, y: -64 + margin });
+        setSize({ width: vw / 2 - margin * 2, height: vh - margin * 2 - 64 });
+        break;
+      case 'bottom':
+        // Snap to bottom half
+        setWindowState('normal');
+        setPosition({ x: -64 + margin, y: vh / 2 - 64 + margin });
+        setSize({ width: vw - margin * 2 - 64, height: vh / 2 - margin * 2 });
+        break;
+      case 'top-left':
+        // Snap to top-left quarter
+        setWindowState('normal');
+        setPosition({ x: -64 + margin, y: -64 + margin });
+        setSize({ width: vw / 2 - margin * 2, height: vh / 2 - margin * 2 });
+        break;
+      case 'top-right':
+        // Snap to top-right quarter
+        setWindowState('normal');
+        setPosition({ x: vw / 2 - 64 + margin, y: -64 + margin });
+        setSize({ width: vw / 2 - margin * 2, height: vh / 2 - margin * 2 });
+        break;
+      case 'bottom-left':
+        // Snap to bottom-left quarter
+        setWindowState('normal');
+        setPosition({ x: -64 + margin, y: vh / 2 - 64 + margin });
+        setSize({ width: vw / 2 - margin * 2, height: vh / 2 - margin * 2 });
+        break;
+      case 'bottom-right':
+        // Snap to bottom-right quarter
+        setWindowState('normal');
+        setPosition({ x: vw / 2 - 64 + margin, y: vh / 2 - 64 + margin });
+        setSize({ width: vw / 2 - margin * 2, height: vh / 2 - margin * 2 });
+        break;
+    }
+    
+    setSnapZone(null);
+  }, [position, size, windowState, preSnapState]);
+
   // Handle drag events
   useEffect(() => {
     if (!isDragging || !dragStart) return;
@@ -169,11 +275,22 @@ export function FullscreenEditorShell({
         x: Math.max(minX, Math.min(maxX, newX)),
         y: Math.max(minY, Math.min(maxY, newY)),
       });
+      
+      // Detect snap zone while dragging
+      const detectedZone = detectSnapZone(e.clientX, e.clientY);
+      setSnapZone(detectedZone);
     };
 
-    const handleMouseUp = () => {
+    const handleMouseUp = (e: MouseEvent) => {
+      // Apply snap if in a snap zone
+      const finalZone = detectSnapZone(e.clientX, e.clientY);
+      if (finalZone) {
+        applySnap(finalZone);
+      }
+      
       setIsDragging(false);
       setDragStart(null);
+      setSnapZone(null);
     };
 
     document.addEventListener('mousemove', handleMouseMove);
@@ -183,7 +300,7 @@ export function FullscreenEditorShell({
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, dragStart]);
+  }, [isDragging, dragStart, detectSnapZone, applySnap]);
 
   // Handle resize events
   useEffect(() => {
@@ -458,6 +575,34 @@ export function FullscreenEditorShell({
     );
   }
 
+  // Get snap zone preview styles
+  const getSnapPreviewStyles = (): React.CSSProperties => {
+    const margin = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    
+    switch (snapZone) {
+      case 'top':
+        return { inset: margin };
+      case 'left':
+        return { top: margin, left: margin, bottom: margin, width: vw / 2 - margin * 2 };
+      case 'right':
+        return { top: margin, right: margin, bottom: margin, width: vw / 2 - margin * 2 };
+      case 'bottom':
+        return { left: margin, right: margin, bottom: margin, height: vh / 2 - margin * 2 };
+      case 'top-left':
+        return { top: margin, left: margin, width: vw / 2 - margin * 2, height: vh / 2 - margin * 2 };
+      case 'top-right':
+        return { top: margin, right: margin, width: vw / 2 - margin * 2, height: vh / 2 - margin * 2 };
+      case 'bottom-left':
+        return { bottom: margin, left: margin, width: vw / 2 - margin * 2, height: vh / 2 - margin * 2 };
+      case 'bottom-right':
+        return { bottom: margin, right: margin, width: vw / 2 - margin * 2, height: vh / 2 - margin * 2 };
+      default:
+        return {};
+    }
+  };
+
   return (
     <>
       {/* Backdrop */}
@@ -469,6 +614,20 @@ export function FullscreenEditorShell({
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm"
             onClick={handleClose}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Snap Zone Preview */}
+      <AnimatePresence>
+        {isDragging && snapZone && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.15 }}
+            style={getSnapPreviewStyles()}
+            className="fixed z-45 rounded-xl border-2 border-primary/50 bg-primary/10 backdrop-blur-sm pointer-events-none"
           />
         )}
       </AnimatePresence>
