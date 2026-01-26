@@ -24,6 +24,8 @@ import {
   PanelLeft,
   FolderOpen,
   LayoutTemplate,
+  FileJson,
+  Upload,
 } from 'lucide-react';
 import { DashboardVisualGrid } from './DashboardVisualGrid';
 import { ComponentPalette } from './ComponentPalette';
@@ -36,6 +38,7 @@ import { CanvasEditor } from './CanvasEditor';
 import { LivePreviewPanel } from './LivePreviewPanel';
 import { SaveTemplateDialog } from './SaveTemplateDialog';
 import { LoadTemplateDialog } from './LoadTemplateDialog';
+import { ExportTemplateDialog, ImportTemplateDialog } from './TemplateJsonExport';
 import { DashboardTemplate, getTemplateById } from '@/lib/dashboardTemplates';
 import {
   Dialog,
@@ -165,6 +168,8 @@ export function DashboardEditorDialog({
   const [showLivePreview, setShowLivePreview] = useState(false);
   const [showSaveTemplateDialog, setShowSaveTemplateDialog] = useState(false);
   const [showLoadTemplateDialog, setShowLoadTemplateDialog] = useState(false);
+  const [showExportJsonDialog, setShowExportJsonDialog] = useState(false);
+  const [showImportJsonDialog, setShowImportJsonDialog] = useState(false);
 
   // Calculate current step index for wizard
   const currentStepIndex = useMemo(() => {
@@ -892,10 +897,44 @@ export function DashboardEditorDialog({
                         className="gap-2"
                       >
                         <LayoutTemplate className="h-4 w-4" />
-                        Salvar como Template
+                        Salvar Template
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Salvar layout atual como template reutilizável</TooltipContent>
+                    <TooltipContent>Salvar layout no banco de dados</TooltipContent>
+                  </Tooltip>
+                  
+                  <div className="h-4 w-px bg-border" />
+                  
+                  {/* JSON Export/Import */}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowExportJsonDialog(true)}
+                        disabled={components.length === 0}
+                        className="gap-2"
+                      >
+                        <FileJson className="h-4 w-4" />
+                        Exportar JSON
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Exportar layout como arquivo JSON para compartilhamento</TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowImportJsonDialog(true)}
+                        className="gap-2"
+                      >
+                        <Upload className="h-4 w-4" />
+                        Importar JSON
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Importar layout de um arquivo JSON</TooltipContent>
                   </Tooltip>
                 </div>
               </div>
@@ -1119,6 +1158,34 @@ export function DashboardEditorDialog({
         open={showLoadTemplateDialog}
         onOpenChange={setShowLoadTemplateDialog}
         onLoadTemplate={(loadedComponents, layoutConfig, filtersConfig, templateName, templateIcon, templateColor) => {
+          setComponents(loadedComponents);
+          setFormData(prev => ({
+            ...prev,
+            layoutConfig,
+            filtersConfig,
+            icon: templateIcon,
+            color: templateColor,
+          }));
+        }}
+      />
+      
+      {/* Export JSON Dialog */}
+      <ExportTemplateDialog
+        open={showExportJsonDialog}
+        onOpenChange={setShowExportJsonDialog}
+        components={components}
+        layoutConfig={formData.layoutConfig}
+        filtersConfig={formData.filtersConfig}
+        dashboardName={formData.name}
+        dashboardIcon={formData.icon}
+        dashboardColor={formData.color}
+      />
+      
+      {/* Import JSON Dialog */}
+      <ImportTemplateDialog
+        open={showImportJsonDialog}
+        onOpenChange={setShowImportJsonDialog}
+        onImportTemplate={(loadedComponents, layoutConfig, filtersConfig, templateName, templateIcon, templateColor) => {
           setComponents(loadedComponents);
           setFormData(prev => ({
             ...prev,
