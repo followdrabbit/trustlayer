@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { 
   AlertDialog, 
   AlertDialogAction, 
@@ -285,37 +286,60 @@ export default function AdminDashboards() {
                   </div>
                   
                   <div className="flex items-center gap-1">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="flex-1 text-xs h-8"
-                      onClick={() => handleEdit(dashboard)}
-                    >
-                      <Pencil className="h-3 w-3 mr-1" />
-                      {t('common.edit', 'Editar')}
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      className="h-8 w-8 p-0"
-                      onClick={() => handleDuplicateQuick(dashboard)}
-                      disabled={duplicating === dashboard.id}
-                    >
-                      {duplicating === dashboard.id ? (
-                        <Loader2 className="h-3 w-3 animate-spin" />
-                      ) : (
-                        <Copy className="h-3 w-3" />
-                      )}
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="flex-1 text-xs h-8"
+                          onClick={() => handleEdit(dashboard)}
+                        >
+                          <Pencil className="h-3 w-3 mr-1" />
+                          {t('common.edit', 'Editar')}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {t('admin.dashboards.editTooltip', 'Editar configurações do dashboard')}
+                      </TooltipContent>
+                    </Tooltip>
+                    
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          className="h-8 w-8 p-0"
+                          onClick={() => handleDuplicateQuick(dashboard)}
+                          disabled={duplicating === dashboard.id}
+                        >
+                          {duplicating === dashboard.id ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <Copy className="h-3 w-3" />
+                          )}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {t('admin.dashboards.duplicateTooltip', 'Duplicar dashboard com todos os componentes')}
+                      </TooltipContent>
+                    </Tooltip>
+                    
                     {!dashboard.isSystem && (
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                        onClick={() => handleDeleteClick(dashboard)}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                            onClick={() => handleDeleteClick(dashboard)}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {t('admin.dashboards.deleteTooltip', 'Excluir dashboard permanentemente')}
+                        </TooltipContent>
+                      </Tooltip>
                     )}
                   </div>
                 </CardContent>
