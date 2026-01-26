@@ -158,9 +158,16 @@ export function FullscreenEditorShell({
     const prefs = loadWindowPreferences();
     if (prefs) {
       setWindowState(prefs.windowState);
-      setPosition(prefs.position);
-      if (prefs.size.width > 0 && prefs.size.height > 0) {
-        setSize(prefs.size);
+      // Only apply position/size for non-fullscreen states
+      if (prefs.windowState !== 'fullscreen') {
+        setPosition(prefs.position);
+        if (prefs.size.width > 0 && prefs.size.height > 0) {
+          setSize(prefs.size);
+        }
+      } else {
+        // Ensure fullscreen has reset position
+        setPosition({ x: 0, y: 0 });
+        setSize({ width: 0, height: 0 });
       }
     }
     setIsInitialized(true);
@@ -566,6 +573,15 @@ export function FullscreenEditorShell({
 
   // Calculate inline styles for positioned window
   const getPositionStyles = (): React.CSSProperties => {
+    if (windowState === 'fullscreen') {
+      // Explicit fullscreen - no position offsets, let inset-0 handle it
+      return {
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+      };
+    }
     if (windowState === 'normal') {
       return {
         top: `calc(4rem + ${position.y}px)`,
