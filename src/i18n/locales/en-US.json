@@ -1539,6 +1539,7 @@
     "next": "Next",
     "finish": "Finish",
     "skipHint": "Press ESC to skip the tour",
+    "restartTour": "Restart Tour",
     "steps": {
       "welcome": {
         "title": "Welcome to TrustLayer!",
