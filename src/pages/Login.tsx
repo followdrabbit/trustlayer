@@ -128,9 +128,9 @@ export default function Login() {
             )}
             
             {!locked && attempts > 0 && attemptsRemaining > 0 && attemptsRemaining <= 3 && (
-              <Alert variant="default" className="border-amber-500/50 bg-amber-500/10">
-                <AlertTriangle className="h-4 w-4 text-amber-500" />
-                <AlertDescription className="ml-2 text-amber-700 dark:text-amber-400">
+              <Alert variant="default" className="border-warning/50 bg-warning/10">
+                <AlertTriangle className="h-4 w-4 text-warning" />
+                <AlertDescription className="ml-2 text-warning-foreground">
                   {t('auth.attemptsRemaining', { count: attemptsRemaining })}
                 </AlertDescription>
               </Alert>

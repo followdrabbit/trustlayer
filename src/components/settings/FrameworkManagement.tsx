@@ -380,9 +380,9 @@ export function FrameworkManagement() {
                       <Badge className={cn(
                         "text-[10px]",
                         fw.category === 'core' && "bg-primary",
-                        fw.category === 'high-value' && "bg-amber-500",
-                        fw.category === 'tech-focused' && "bg-blue-500",
-                        fw.category === 'custom' && "bg-purple-500"
+                        fw.category === 'high-value' && "bg-secondary text-secondary-foreground",
+                        fw.category === 'tech-focused' && "bg-accent text-accent-foreground",
+                        fw.category === 'custom' && "bg-muted text-muted-foreground"
                       )}>
                         {categoryLabels[fw.category as CategoryType]}
                       </Badge>
