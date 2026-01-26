@@ -681,6 +681,108 @@ export function AdminUsageDashboard() {
         </Card>
       </div>
 
+      {/* Period Comparison Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUp className="h-4 w-4" />
+            Comparativo de Períodos
+          </CardTitle>
+          <CardDescription>
+            {getPeriodLabel()} atual vs {getPeriodLabel()} anterior
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {/* Active Users Comparison */}
+            <div className="space-y-3">
+              <p className="text-sm font-medium text-muted-foreground">Usuários Ativos</p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-primary/10 p-3 text-center">
+                  <p className="text-xs text-muted-foreground mb-1">Atual</p>
+                  <p className="text-xl font-bold text-primary">{stats.activeUsersInPeriod}</p>
+                </div>
+                <div className="rounded-lg bg-muted p-3 text-center">
+                  <p className="text-xs text-muted-foreground mb-1">Anterior</p>
+                  <p className="text-xl font-bold text-muted-foreground">{stats.activeUsersPreviousPeriod}</p>
+                </div>
+              </div>
+              <div className="flex justify-center">
+                <TrendIndicator 
+                  current={stats.activeUsersInPeriod} 
+                  previous={stats.activeUsersPreviousPeriod} 
+                />
+              </div>
+            </div>
+
+            {/* Assessments Comparison */}
+            <div className="space-y-3">
+              <p className="text-sm font-medium text-muted-foreground">Avaliações</p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-primary/10 p-3 text-center">
+                  <p className="text-xs text-muted-foreground mb-1">Atual</p>
+                  <p className="text-xl font-bold text-primary">{stats.totalAssessments}</p>
+                </div>
+                <div className="rounded-lg bg-muted p-3 text-center">
+                  <p className="text-xs text-muted-foreground mb-1">Anterior</p>
+                  <p className="text-xl font-bold text-muted-foreground">{stats.assessmentsPreviousPeriod}</p>
+                </div>
+              </div>
+              <div className="flex justify-center">
+                <TrendIndicator 
+                  current={stats.totalAssessments} 
+                  previous={stats.assessmentsPreviousPeriod} 
+                />
+              </div>
+            </div>
+
+            {/* Answers Comparison */}
+            <div className="space-y-3">
+              <p className="text-sm font-medium text-muted-foreground">Respostas</p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-primary/10 p-3 text-center">
+                  <p className="text-xs text-muted-foreground mb-1">Atual</p>
+                  <p className="text-xl font-bold text-primary">{stats.totalAnswers}</p>
+                </div>
+                <div className="rounded-lg bg-muted p-3 text-center">
+                  <p className="text-xs text-muted-foreground mb-1">Anterior</p>
+                  <p className="text-xl font-bold text-muted-foreground">{stats.answersPreviousPeriod}</p>
+                </div>
+              </div>
+              <div className="flex justify-center">
+                <TrendIndicator 
+                  current={stats.totalAnswers} 
+                  previous={stats.answersPreviousPeriod} 
+                />
+              </div>
+            </div>
+
+            {/* Engagement Rate Comparison */}
+            <div className="space-y-3">
+              <p className="text-sm font-medium text-muted-foreground">Taxa de Engajamento</p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-primary/10 p-3 text-center">
+                  <p className="text-xs text-muted-foreground mb-1">Atual</p>
+                  <p className="text-xl font-bold text-primary">{activeUserPercentage}%</p>
+                </div>
+                <div className="rounded-lg bg-muted p-3 text-center">
+                  <p className="text-xs text-muted-foreground mb-1">Anterior</p>
+                  <p className="text-xl font-bold text-muted-foreground">
+                    {stats.totalUsers > 0 ? Math.round((stats.activeUsersPreviousPeriod / stats.totalUsers) * 100) : 0}%
+                  </p>
+                </div>
+              </div>
+              <div className="flex justify-center">
+                <TrendIndicator 
+                  current={activeUserPercentage} 
+                  previous={stats.totalUsers > 0 ? Math.round((stats.activeUsersPreviousPeriod / stats.totalUsers) * 100) : 0} 
+                />
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Charts Row */}
       <div className="grid gap-4 md:grid-cols-2">
         {/* Activity Timeline */}
