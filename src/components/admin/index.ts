@@ -8,3 +8,6 @@ export { ResetPasswordDialog } from './ResetPasswordDialog';
 export { DashboardComponentGrid } from './DashboardComponentGrid';
 export { DashboardPreview } from './DashboardPreview';
 export { DashboardTemplateSelector } from './DashboardTemplateSelector';
+export { DashboardVisualGrid } from './DashboardVisualGrid';
+export { ComponentPalette } from './ComponentPalette';
+export { DashboardBuilderWizard, BuilderQuickTips, BuilderNavigation } from './DashboardBuilderWizard';
