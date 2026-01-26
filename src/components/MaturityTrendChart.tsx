@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   LineChart,
   Line,
@@ -15,7 +16,7 @@ import {
 } from 'recharts';
 import { format, parseISO, startOfMonth, endOfMonth, subMonths, isWithinInterval, startOfQuarter, endOfQuarter, subQuarters, subWeeks, startOfWeek, endOfWeek, subDays, addDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { TrendingUp, TrendingDown, Minus, ArrowUpRight, ArrowDownRight, CalendarIcon, Flag } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, ArrowUpRight, ArrowDownRight, CalendarIcon, Flag, Info } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -36,6 +37,7 @@ import { getMaturitySnapshots, MaturitySnapshot, getChartAnnotations, ChartAnnot
 import { cn } from '@/lib/utils';
 import ChartAnnotations from '@/components/ChartAnnotations';
 import { useAnswersStore } from '@/lib/stores';
+import { ContextualTooltip } from '@/components/ui/contextual-tooltip';
 
 interface MaturityTrendChartProps {
   className?: string;
@@ -101,6 +103,7 @@ function calculateMovingAverage(data: number[], windowSize: number): (number | n
 }
 
 export default function MaturityTrendChart({ className, securityDomainId: propDomainId }: MaturityTrendChartProps) {
+  const { t } = useTranslation();
   const { selectedSecurityDomain } = useAnswersStore();
   const effectiveDomainId = propDomainId || selectedSecurityDomain || undefined;
   
@@ -478,9 +481,14 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
     return (
       <Card className={cn("p-6", className)}>
         <div className="flex flex-col items-center justify-center h-64 text-center">
-          <p className="text-muted-foreground mb-2">Nenhum dado histórico disponível.</p>
-          <p className="text-sm text-muted-foreground">
-            Os snapshots são salvos automaticamente diariamente conforme você responde as perguntas.
+          <Info className="h-12 w-12 text-muted-foreground/50 mb-4" />
+          <p className="text-muted-foreground mb-2">{t('dashboard.noHistoricalData', 'Nenhum dado histórico disponível.')}</p>
+          <p className="text-sm text-muted-foreground flex items-center gap-1">
+            {t('tooltips.historicalData', 'São necessários snapshots históricos para visualizar a evolução.')}
+            <ContextualTooltip 
+              content={t('tooltips.snapshotInfo', 'Snapshots são salvos diariamente para histórico de evolução')}
+              side="right"
+            />
           </p>
         </div>
       </Card>
@@ -490,11 +498,17 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
   return (
     <Card className={cn("p-6", className)}>
       <div className="flex items-center justify-between mb-4">
-        <div>
-          <h3 className="font-semibold">Evolução da Maturidade</h3>
-          <p className="text-sm text-muted-foreground">
-            Acompanhe a evolução dos scores ao longo do tempo
-          </p>
+        <div className="flex items-start gap-2">
+          <div>
+            <h3 className="font-semibold">{t('dashboard.maturityEvolution', 'Evolução da Maturidade')}</h3>
+            <p className="text-sm text-muted-foreground">
+              {t('dashboard.trackScores', 'Acompanhe a evolução dos scores ao longo do tempo')}
+            </p>
+          </div>
+          <ContextualTooltip 
+            content={t('tooltips.maturityTrend')}
+            side="right"
+          />
         </div>
         <Select value={daysBack} onValueChange={setDaysBack}>
           <SelectTrigger className="w-[140px]">
