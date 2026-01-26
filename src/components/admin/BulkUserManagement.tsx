@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -23,12 +23,16 @@ import {
   ClipboardCheck,
   BarChart2,
   AlertTriangle,
+  CalendarDays,
+  Clock,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { 
   Select, 
   SelectContent, 
@@ -56,11 +60,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useBulkUserManagement, UserWithProfile } from '@/hooks/useBulkUserManagement';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptBR, es, enUS } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
+import i18n from '@/i18n';
 
 const profileIcons: Record<string, React.ReactNode> = {
   'eye': <Eye className="h-3 w-3" />,
@@ -85,10 +96,19 @@ const roleColors: Record<string, string> = {
   user: 'bg-muted text-muted-foreground',
 };
 
+// Get locale for date-fns based on current language
+const getDateLocale = () => {
+  const lang = i18n.language;
+  if (lang.startsWith('pt')) return ptBR;
+  if (lang.startsWith('es')) return es;
+  return enUS;
+};
+
 export function BulkUserManagement() {
   const { t } = useTranslation();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   
   const {
     users,
@@ -110,6 +130,27 @@ export function BulkUserManagement() {
     exportUsersToCSV,
     refetch,
   } = useBulkUserManagement();
+
+  // Count active filters
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (filters.status && filters.status !== 'all') count++;
+    if (filters.role) count++;
+    if (filters.organization) count++;
+    if (filters.search) count++;
+    if (filters.createdFrom) count++;
+    if (filters.createdTo) count++;
+    if (filters.lastLoginFrom) count++;
+    if (filters.lastLoginTo) count++;
+    if (filters.loginStatus && filters.loginStatus !== 'all') count++;
+    return count;
+  }, [filters]);
+
+  const clearAllFilters = () => {
+    setFilters({ status: 'all' });
+  };
+
+  const dateLocale = getDateLocale();
 
   const hasSelection = selectedUserIds.length > 0;
   const allSelected = users.length > 0 && selectedUserIds.length === users.length;
@@ -243,60 +284,297 @@ export function BulkUserManagement() {
                 exit={{ height: 0, opacity: 0 }}
                 className="overflow-hidden"
               >
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder={t('admin.userManagement.searchPlaceholder')}
-                      value={filters.search || ''}
-                      onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-                      className="pl-9"
-                    />
-                  </div>
-                  <Select
-                    value={filters.status || 'all'}
-                    onValueChange={(v) => setFilters({ ...filters, status: v as 'active' | 'inactive' | 'all' })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={t('admin.userManagement.filterStatus')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">{t('admin.userManagement.statusAll')}</SelectItem>
-                      <SelectItem value="active">{t('admin.userManagement.statusActive')}</SelectItem>
-                      <SelectItem value="inactive">{t('admin.userManagement.statusInactive')}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Select
-                    value={filters.role || 'all'}
-                    onValueChange={(v) => setFilters({ ...filters, role: v === 'all' ? undefined : v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={t('admin.userManagement.filterRole')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">{t('admin.userManagement.roleAll')}</SelectItem>
-                      <SelectItem value="admin">{t('admin.userManagement.roles.admin')}</SelectItem>
-                      <SelectItem value="moderator">{t('admin.userManagement.roles.moderator')}</SelectItem>
-                      <SelectItem value="user">{t('admin.userManagement.roles.user')}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {organizations.length > 0 && (
+                <div className="space-y-4 pt-4">
+                  {/* Basic filters row */}
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        placeholder={t('admin.userManagement.searchPlaceholder')}
+                        value={filters.search || ''}
+                        onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                        className="pl-9"
+                      />
+                    </div>
                     <Select
-                      value={filters.organization || 'all'}
-                      onValueChange={(v) => setFilters({ ...filters, organization: v === 'all' ? undefined : v })}
+                      value={filters.status || 'all'}
+                      onValueChange={(v) => setFilters({ ...filters, status: v as 'active' | 'inactive' | 'all' })}
                     >
                       <SelectTrigger>
-                        <Building className="h-4 w-4 mr-2" />
-                        <SelectValue placeholder={t('admin.userManagement.filterOrg')} />
+                        <SelectValue placeholder={t('admin.userManagement.filterStatus')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">{t('admin.userManagement.orgAll')}</SelectItem>
-                        {organizations.map(org => (
-                          <SelectItem key={org} value={org}>{org}</SelectItem>
-                        ))}
+                        <SelectItem value="all">{t('admin.userManagement.statusAll')}</SelectItem>
+                        <SelectItem value="active">{t('admin.userManagement.statusActive')}</SelectItem>
+                        <SelectItem value="inactive">{t('admin.userManagement.statusInactive')}</SelectItem>
                       </SelectContent>
                     </Select>
-                  )}
+                    <Select
+                      value={filters.role || 'all'}
+                      onValueChange={(v) => setFilters({ ...filters, role: v === 'all' ? undefined : v })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder={t('admin.userManagement.filterRole')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">{t('admin.userManagement.roleAll')}</SelectItem>
+                        <SelectItem value="admin">{t('admin.userManagement.roles.admin')}</SelectItem>
+                        <SelectItem value="moderator">{t('admin.userManagement.roles.moderator')}</SelectItem>
+                        <SelectItem value="user">{t('admin.userManagement.roles.user')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {organizations.length > 0 ? (
+                      <Select
+                        value={filters.organization || 'all'}
+                        onValueChange={(v) => setFilters({ ...filters, organization: v === 'all' ? undefined : v })}
+                      >
+                        <SelectTrigger>
+                          <Building className="h-4 w-4 mr-2" />
+                          <SelectValue placeholder={t('admin.userManagement.filterOrg')} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">{t('admin.userManagement.orgAll')}</SelectItem>
+                          {organizations.map(org => (
+                            <SelectItem key={org} value={org}>{org}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <Select
+                        value={filters.loginStatus || 'all'}
+                        onValueChange={(v) => setFilters({ ...filters, loginStatus: v === 'all' ? undefined : v as 'logged' | 'never' | 'all' })}
+                      >
+                        <SelectTrigger>
+                          <Clock className="h-4 w-4 mr-2" />
+                          <SelectValue placeholder={t('admin.userManagement.filterLoginStatus')} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">{t('admin.userManagement.loginStatusAll')}</SelectItem>
+                          <SelectItem value="logged">{t('admin.userManagement.loginStatusLogged')}</SelectItem>
+                          <SelectItem value="never">{t('admin.userManagement.loginStatusNever')}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </div>
+
+                  {/* Advanced filters section */}
+                  <Collapsible open={showAdvancedFilters} onOpenChange={setShowAdvancedFilters}>
+                    <div className="flex items-center justify-between">
+                      <CollapsibleTrigger asChild>
+                        <Button variant="ghost" size="sm" className="gap-2">
+                          <CalendarDays className="h-4 w-4" />
+                          {t('admin.userManagement.advancedFilters')}
+                          <ChevronDown className={cn("h-4 w-4 transition-transform", showAdvancedFilters && "rotate-180")} />
+                        </Button>
+                      </CollapsibleTrigger>
+                      {activeFilterCount > 0 && (
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary">
+                            {t('admin.userManagement.activeFilters', { count: activeFilterCount })}
+                          </Badge>
+                          <Button variant="ghost" size="sm" onClick={clearAllFilters}>
+                            <X className="h-4 w-4 mr-1" />
+                            {t('admin.userManagement.clearFilters')}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                    <CollapsibleContent className="pt-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {/* Created Date From */}
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                            <CalendarDays className="h-4 w-4" />
+                            {t('admin.userManagement.createdFrom')}
+                          </label>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  "w-full justify-start text-left font-normal",
+                                  !filters.createdFrom && "text-muted-foreground"
+                                )}
+                              >
+                                <Calendar className="mr-2 h-4 w-4" />
+                                {filters.createdFrom 
+                                  ? format(filters.createdFrom, "PPP", { locale: dateLocale })
+                                  : t('admin.userManagement.selectDate')}
+                                {filters.createdFrom && (
+                                  <X 
+                                    className="ml-auto h-4 w-4 hover:text-destructive" 
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setFilters({ ...filters, createdFrom: undefined });
+                                    }}
+                                  />
+                                )}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                              <CalendarComponent
+                                mode="single"
+                                selected={filters.createdFrom}
+                                onSelect={(date) => setFilters({ ...filters, createdFrom: date })}
+                                disabled={(date) => date > new Date()}
+                                initialFocus
+                                className="p-3 pointer-events-auto"
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+
+                        {/* Created Date To */}
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                            <CalendarDays className="h-4 w-4" />
+                            {t('admin.userManagement.createdTo')}
+                          </label>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  "w-full justify-start text-left font-normal",
+                                  !filters.createdTo && "text-muted-foreground"
+                                )}
+                              >
+                                <Calendar className="mr-2 h-4 w-4" />
+                                {filters.createdTo 
+                                  ? format(filters.createdTo, "PPP", { locale: dateLocale })
+                                  : t('admin.userManagement.selectDate')}
+                                {filters.createdTo && (
+                                  <X 
+                                    className="ml-auto h-4 w-4 hover:text-destructive" 
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setFilters({ ...filters, createdTo: undefined });
+                                    }}
+                                  />
+                                )}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                              <CalendarComponent
+                                mode="single"
+                                selected={filters.createdTo}
+                                onSelect={(date) => setFilters({ ...filters, createdTo: date })}
+                                disabled={(date) => date > new Date() || (filters.createdFrom ? date < filters.createdFrom : false)}
+                                initialFocus
+                                className="p-3 pointer-events-auto"
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+
+                        {/* Last Login From */}
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                            <Clock className="h-4 w-4" />
+                            {t('admin.userManagement.lastLoginFrom')}
+                          </label>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  "w-full justify-start text-left font-normal",
+                                  !filters.lastLoginFrom && "text-muted-foreground"
+                                )}
+                              >
+                                <Calendar className="mr-2 h-4 w-4" />
+                                {filters.lastLoginFrom 
+                                  ? format(filters.lastLoginFrom, "PPP", { locale: dateLocale })
+                                  : t('admin.userManagement.selectDate')}
+                                {filters.lastLoginFrom && (
+                                  <X 
+                                    className="ml-auto h-4 w-4 hover:text-destructive" 
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setFilters({ ...filters, lastLoginFrom: undefined });
+                                    }}
+                                  />
+                                )}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                              <CalendarComponent
+                                mode="single"
+                                selected={filters.lastLoginFrom}
+                                onSelect={(date) => setFilters({ ...filters, lastLoginFrom: date })}
+                                disabled={(date) => date > new Date()}
+                                initialFocus
+                                className="p-3 pointer-events-auto"
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+
+                        {/* Last Login To */}
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                            <Clock className="h-4 w-4" />
+                            {t('admin.userManagement.lastLoginTo')}
+                          </label>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  "w-full justify-start text-left font-normal",
+                                  !filters.lastLoginTo && "text-muted-foreground"
+                                )}
+                              >
+                                <Calendar className="mr-2 h-4 w-4" />
+                                {filters.lastLoginTo 
+                                  ? format(filters.lastLoginTo, "PPP", { locale: dateLocale })
+                                  : t('admin.userManagement.selectDate')}
+                                {filters.lastLoginTo && (
+                                  <X 
+                                    className="ml-auto h-4 w-4 hover:text-destructive" 
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setFilters({ ...filters, lastLoginTo: undefined });
+                                    }}
+                                  />
+                                )}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                              <CalendarComponent
+                                mode="single"
+                                selected={filters.lastLoginTo}
+                                onSelect={(date) => setFilters({ ...filters, lastLoginTo: date })}
+                                disabled={(date) => date > new Date() || (filters.lastLoginFrom ? date < filters.lastLoginFrom : false)}
+                                initialFocus
+                                className="p-3 pointer-events-auto"
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+                      </div>
+
+                      {/* Login status filter (when organizations exist) */}
+                      {organizations.length > 0 && (
+                        <div className="mt-4">
+                          <Select
+                            value={filters.loginStatus || 'all'}
+                            onValueChange={(v) => setFilters({ ...filters, loginStatus: v === 'all' ? undefined : v as 'logged' | 'never' | 'all' })}
+                          >
+                            <SelectTrigger className="w-[200px]">
+                              <Clock className="h-4 w-4 mr-2" />
+                              <SelectValue placeholder={t('admin.userManagement.filterLoginStatus')} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">{t('admin.userManagement.loginStatusAll')}</SelectItem>
+                              <SelectItem value="logged">{t('admin.userManagement.loginStatusLogged')}</SelectItem>
+                              <SelectItem value="never">{t('admin.userManagement.loginStatusNever')}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                    </CollapsibleContent>
+                  </Collapsible>
                 </div>
               </motion.div>
             )}
