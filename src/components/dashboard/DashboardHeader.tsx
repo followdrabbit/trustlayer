@@ -2,6 +2,8 @@ import { ReactNode } from 'react';
 import { Download, LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useSystemSettings } from '@/hooks/useSystemSettings';
+import { DisabledByAdmin } from '@/components/ui/disabled-by-admin';
 
 interface DashboardHeaderProps {
   title: string;
@@ -10,6 +12,7 @@ interface DashboardHeaderProps {
   domainSwitcher?: ReactNode;
   onExport?: () => void;
   exportLabel?: string;
+  exportFormat?: 'html' | 'xlsx' | 'pdf';
   className?: string;
   children?: ReactNode;
 }
@@ -21,9 +24,24 @@ export function DashboardHeader({
   domainSwitcher,
   onExport,
   exportLabel = 'Exportar Relatório',
+  exportFormat = 'html',
   className,
   children,
 }: DashboardHeaderProps) {
+  const { settings } = useSystemSettings();
+
+  // Check if export is enabled based on format
+  const isExportEnabled = () => {
+    switch (exportFormat) {
+      case 'html': return settings.export_html_enabled;
+      case 'xlsx': return settings.export_xlsx_enabled;
+      case 'pdf': return settings.export_pdf_enabled;
+      default: return true;
+    }
+  };
+
+  const exportEnabled = isExportEnabled();
+
   return (
     <div className={cn(
       "card-elevated p-4 sm:p-6 bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20",
@@ -47,16 +65,19 @@ export function DashboardHeader({
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             {domainSwitcher}
             {onExport && (
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={onExport}
-                className="h-7 rounded-full px-2 sm:px-3 text-xs gap-1 sm:gap-1.5"
-              >
-                <Download className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                <span className="hidden xs:inline">{exportLabel}</span>
-                <span className="xs:hidden">Export</span>
-              </Button>
+              <DisabledByAdmin disabled={!exportEnabled} feature="Exportação">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={exportEnabled ? onExport : undefined}
+                  disabled={!exportEnabled}
+                  className="h-7 rounded-full px-2 sm:px-3 text-xs gap-1 sm:gap-1.5"
+                >
+                  <Download className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                  <span className="hidden xs:inline">{exportLabel}</span>
+                  <span className="xs:hidden">Export</span>
+                </Button>
+              </DisabledByAdmin>
             )}
           </div>
         </div>
