@@ -469,6 +469,7 @@ export function EditUserDialog({
               <UserActionTimeline 
                 userId={user.id} 
                 userName={user.display_name || user.email}
+                userEmail={user.email}
                 maxHeight="450px"
               />
             </motion.div>
