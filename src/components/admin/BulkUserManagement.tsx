@@ -30,6 +30,8 @@ import {
   AlertTriangle,
   CalendarDays,
   Clock,
+  LineChart,
+  TrendingUp,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -72,6 +74,7 @@ import {
 } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useBulkUserManagement, UserWithProfile, PAGE_SIZE_OPTIONS } from '@/hooks/useBulkUserManagement';
+import { UserAnalyticsCharts } from './UserAnalyticsCharts';
 import { format } from 'date-fns';
 import { ptBR, es, enUS } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -113,6 +116,7 @@ export function BulkUserManagement() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
   
   const {
     users,
@@ -258,7 +262,42 @@ export function BulkUserManagement() {
             </div>
           </div>
         </Card>
+        <Card 
+          className="p-4 cursor-pointer hover:shadow-md transition-shadow"
+          onClick={() => setShowAnalytics(!showAnalytics)}
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <LineChart className="h-5 w-5 text-primary" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-medium">{t('admin.userManagement.analytics.title')}</p>
+              <p className="text-xs text-muted-foreground">
+                {showAnalytics 
+                  ? t('admin.userManagement.analytics.hideCharts') 
+                  : t('admin.userManagement.analytics.showCharts')
+                }
+              </p>
+            </div>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          </div>
+        </Card>
       </div>
+
+      {/* Analytics Charts */}
+      <AnimatePresence>
+        {showAnalytics && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="overflow-hidden"
+          >
+            <UserAnalyticsCharts users={allUsers} />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Main card */}
       <Card>

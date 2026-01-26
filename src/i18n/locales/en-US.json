@@ -1516,6 +1516,24 @@
         "goToPage": "Go to page",
         "selectAll": "Select all {{count}} users",
         "selectPage": "Select this page"
+      },
+      "analytics": {
+        "title": "User Analytics",
+        "description": "User activity and growth metrics",
+        "showCharts": "Show Charts",
+        "hideCharts": "Hide Charts",
+        "activeWeek": "Active (7 days)",
+        "activeMonth": "Active (30 days)",
+        "newThisMonth": "New This Month",
+        "neverLogged": "Never Logged In",
+        "vsLastMonth": "vs last month",
+        "dailyActivity": "Daily Activity (Last 30 Days)",
+        "monthlyGrowth": "Monthly User Growth",
+        "roleDistribution": "Role Distribution",
+        "statusDistribution": "Status Distribution",
+        "newUsers": "New Users",
+        "logins": "Logins",
+        "totalUsers": "Total Users"
       }
     }
   },
