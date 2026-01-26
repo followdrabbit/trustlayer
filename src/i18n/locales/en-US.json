@@ -1491,5 +1491,44 @@
       "description": "Information about version, methodology, and supported frameworks",
       "section": "About the Platform"
     }
+  },
+  "onboarding": {
+    "back": "Back",
+    "next": "Next",
+    "start": "Get Started",
+    "saving": "Saving...",
+    "completed": "Setup completed successfully!",
+    "error": "Error saving settings",
+    "welcome": {
+      "title": "Welcome to TrustLayer",
+      "description": "Your corporate platform for security maturity assessment",
+      "heading": "Assess and improve your security posture",
+      "text": "TrustLayer provides a complete view of your organization's security maturity, with recognized frameworks and executive dashboards.",
+      "feature1": "Guided assessments",
+      "feature2": "Multiple frameworks",
+      "feature3": "Executive dashboards"
+    },
+    "profile": {
+      "title": "Set up your profile",
+      "description": "Enter your details to personalize your experience",
+      "displayName": "Display name",
+      "displayNamePlaceholder": "Your full name",
+      "role": "Role",
+      "rolePlaceholder": "E.g.: Security Analyst"
+    },
+    "organization": {
+      "title": "Your organization",
+      "description": "Information about your company",
+      "name": "Organization name",
+      "namePlaceholder": "Your company name",
+      "language": "Preferred language"
+    },
+    "ready": {
+      "title": "All set!",
+      "description": "You're ready to get started",
+      "heading": "Setup complete",
+      "text": "Your profile is configured. You can now explore dashboards, start assessments, and track your organization's security maturity.",
+      "summary": "Summary:"
+    }
   }
 }
