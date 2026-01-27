@@ -437,14 +437,18 @@ export function FrameworkManagement() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {editingFramework ? 'Editar Framework' : isEditingDefault ? 'Editar Framework Padrão' : 'Novo Framework'}
+              {editingFramework 
+                ? t('frameworkManagement.dialog.titleEdit') 
+                : isEditingDefault 
+                  ? t('frameworkManagement.dialog.titleEditDefault') 
+                  : t('frameworkManagement.dialog.titleNew')}
             </DialogTitle>
             <DialogDescription>
               {editingFramework 
-                ? 'Atualize as informações do framework personalizado.'
+                ? t('frameworkManagement.dialog.descEdit')
                 : isEditingDefault
-                  ? 'Crie uma versão personalizada do framework padrão. O original será substituído.'
-                  : 'Crie um novo framework personalizado para sua avaliação.'
+                  ? t('frameworkManagement.dialog.descEditDefault')
+                  : t('frameworkManagement.dialog.descNew')
               }
             </DialogDescription>
           </DialogHeader>
@@ -452,20 +456,22 @@ export function FrameworkManagement() {
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="frameworkId">ID do Framework *</Label>
+                <Label htmlFor="frameworkId">{t('frameworkManagement.form.frameworkId')} *</Label>
                 <Input
                   id="frameworkId"
                   value={formData.frameworkId}
                   onChange={(e) => setFormData(prev => ({ ...prev, frameworkId: e.target.value.toUpperCase().replace(/\s/g, '_') }))}
-                  placeholder="MEU_FRAMEWORK"
+                  placeholder={t('frameworkManagement.form.frameworkIdPlaceholder')}
                   disabled={!!editingFramework || isEditingDefault}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {isEditingDefault ? 'ID mantido para substituir o framework padrão' : 'Identificador único (não pode ser alterado depois)'}
+                  {isEditingDefault 
+                    ? t('frameworkManagement.form.frameworkIdHintDefault') 
+                    : t('frameworkManagement.form.frameworkIdHint')}
                 </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="version">Versão</Label>
+                <Label htmlFor="version">{t('frameworkManagement.form.version')}</Label>
                 <Input
                   id="version"
                   value={formData.version}
@@ -477,55 +483,55 @@ export function FrameworkManagement() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="frameworkName">Nome Completo *</Label>
+                <Label htmlFor="frameworkName">{t('frameworkManagement.form.fullName')} *</Label>
                 <Input
                   id="frameworkName"
                   value={formData.frameworkName}
                   onChange={(e) => setFormData(prev => ({ ...prev, frameworkName: e.target.value }))}
-                  placeholder="Meu Framework de Segurança"
+                  placeholder={t('frameworkManagement.form.fullNamePlaceholder')}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="shortName">Nome Curto *</Label>
+                <Label htmlFor="shortName">{t('frameworkManagement.form.shortName')} *</Label>
                 <Input
                   id="shortName"
                   value={formData.shortName}
                   onChange={(e) => setFormData(prev => ({ ...prev, shortName: e.target.value }))}
-                  placeholder="MEU FW"
+                  placeholder={t('frameworkManagement.form.shortNamePlaceholder')}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description">Descrição</Label>
+              <Label htmlFor="description">{t('frameworkManagement.form.description')}</Label>
               <Textarea
                 id="description"
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                placeholder="Descreva o propósito e escopo do framework..."
+                placeholder={t('frameworkManagement.form.descriptionPlaceholder')}
                 rows={3}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="assessmentScope">Escopo de Avaliação</Label>
+              <Label htmlFor="assessmentScope">{t('frameworkManagement.form.assessmentScope')}</Label>
               <Input
                 id="assessmentScope"
                 value={formData.assessmentScope}
                 onChange={(e) => setFormData(prev => ({ ...prev, assessmentScope: e.target.value }))}
-                placeholder="Ex: Segurança de aplicações de IA"
+                placeholder={t('frameworkManagement.form.assessmentScopePlaceholder')}
               />
             </div>
 
             {/* Security Domain Selector */}
             <div className="space-y-2">
-              <Label>Domínio de Segurança *</Label>
+              <Label>{t('frameworkManagement.form.securityDomain')} *</Label>
               <Select
                 value={formData.securityDomainId}
                 onValueChange={(value) => setFormData(prev => ({ ...prev, securityDomainId: value }))}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione um domínio" />
+                  <SelectValue placeholder={t('frameworkManagement.form.securityDomainPlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {securityDomains.filter(d => d.isEnabled).map(domain => {
@@ -543,13 +549,13 @@ export function FrameworkManagement() {
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                Associe este framework a um domínio de segurança específico
+                {t('frameworkManagement.form.securityDomainHint')}
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Categoria</Label>
+                <Label>{t('frameworkManagement.form.category')}</Label>
                 <Select 
                   value={formData.category} 
                   onValueChange={(value: CategoryType) => setFormData(prev => ({ ...prev, category: value }))}
@@ -558,29 +564,29 @@ export function FrameworkManagement() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="core">Core</SelectItem>
-                    <SelectItem value="high-value">Alto Valor</SelectItem>
-                    <SelectItem value="tech-focused">Técnico</SelectItem>
-                    <SelectItem value="custom">Personalizado</SelectItem>
+                    <SelectItem value="core">{t('frameworkManagement.categories.core')}</SelectItem>
+                    <SelectItem value="high-value">{t('frameworkManagement.categories.highValue')}</SelectItem>
+                    <SelectItem value="tech-focused">{t('frameworkManagement.categories.techFocused')}</SelectItem>
+                    <SelectItem value="custom">{t('frameworkManagement.categories.custom')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Habilitado por Padrão</Label>
+                <Label>{t('frameworkManagement.form.defaultEnabled')}</Label>
                 <div className="flex items-center gap-2 pt-2">
                   <Switch
                     checked={formData.defaultEnabled}
                     onCheckedChange={(checked) => setFormData(prev => ({ ...prev, defaultEnabled: checked }))}
                   />
                   <span className="text-sm text-muted-foreground">
-                    {formData.defaultEnabled ? 'Sim' : 'Não'}
+                    {formData.defaultEnabled ? t('common.yes') : t('common.no')}
                   </span>
                 </div>
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Público-Alvo *</Label>
+              <Label>{t('frameworkManagement.form.targetAudience')} *</Label>
               <div className="flex gap-4">
                 {(['Executive', 'GRC', 'Engineering'] as AudienceType[]).map(audience => (
                   <div key={audience} className="flex items-center gap-2">
@@ -598,12 +604,12 @@ export function FrameworkManagement() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="references">Referências (uma por linha)</Label>
+              <Label htmlFor="references">{t('frameworkManagement.form.references')}</Label>
               <Textarea
                 id="references"
                 value={referencesText}
                 onChange={(e) => setReferencesText(e.target.value)}
-                placeholder="https://exemplo.com/framework-doc&#10;https://outro-link.com"
+                placeholder={t('frameworkManagement.form.referencesPlaceholder')}
                 rows={3}
               />
             </div>
@@ -611,10 +617,14 @@ export function FrameworkManagement() {
 
           <DialogFooter>
             <Button variant="ghost" onClick={() => setIsDialogOpen(false)}>
-              Cancelar
+              {t('frameworkManagement.actions.cancel')}
             </Button>
             <Button onClick={handleConfirmSave}>
-              {editingFramework ? 'Salvar Alterações' : isEditingDefault ? 'Substituir Framework' : 'Criar Framework'}
+              {editingFramework 
+                ? t('frameworkManagement.actions.saveChanges') 
+                : isEditingDefault 
+                  ? t('frameworkManagement.actions.replaceFramework') 
+                  : t('frameworkManagement.actions.createFramework')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -626,23 +636,23 @@ export function FrameworkManagement() {
           <AlertDialogHeader>
             <AlertDialogTitle>
               {editingFramework 
-                ? 'Confirmar alterações?' 
+                ? t('frameworkManagement.confirm.editTitle')
                 : isEditingDefault 
-                  ? 'Substituir framework padrão?' 
-                  : 'Criar novo framework?'}
+                  ? t('frameworkManagement.confirm.replaceTitle')
+                  : t('frameworkManagement.confirm.createTitle')}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {editingFramework 
-                ? `Você deseja salvar as alterações no framework "${formData.shortName}"?`
+                ? t('frameworkManagement.confirm.editDesc', { name: formData.shortName })
                 : isEditingDefault 
-                  ? `Você deseja criar uma versão personalizada do framework "${formData.shortName}"? O framework padrão será substituído.`
-                  : `Você deseja criar o novo framework "${formData.shortName}"?`}
+                  ? t('frameworkManagement.confirm.replaceDesc', { name: formData.shortName })
+                  : t('frameworkManagement.confirm.createDesc', { name: formData.shortName })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleSave}>
-              Sim, Confirmar
+              {t('frameworkManagement.confirm.yesConfirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
