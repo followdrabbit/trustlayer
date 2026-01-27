@@ -54,14 +54,18 @@ export const DEFAULT_SECURITY_DOMAINS: SecurityDomain[] = [
   }
 ];
 
-// Color mappings for UI
+// Color mappings for UI - Using semantic theme tokens for theme compatibility
+// The 'primary' option uses the current theme's primary color
 export const DOMAIN_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  purple: { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-300' },
-  blue: { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300' },
-  green: { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-300' },
-  orange: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
-  red: { bg: 'bg-red-100', text: 'text-red-700', border: 'border-red-300' },
-  yellow: { bg: 'bg-yellow-100', text: 'text-yellow-700', border: 'border-yellow-300' }
+  // Theme-aware primary color (adapts to current theme)
+  primary: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/30' },
+  // Semantic status colors
+  purple: { bg: 'bg-accent/50', text: 'text-accent-foreground', border: 'border-accent' },
+  blue: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/30' },
+  green: { bg: 'bg-success/20', text: 'text-success', border: 'border-success/30' },
+  orange: { bg: 'bg-warning/20', text: 'text-warning', border: 'border-warning/30' },
+  red: { bg: 'bg-destructive/20', text: 'text-destructive', border: 'border-destructive/30' },
+  yellow: { bg: 'bg-warning/20', text: 'text-warning', border: 'border-warning/30' }
 };
 
 // Icon mappings (lucide-react icon names)
