@@ -42,12 +42,12 @@ const categoryIcons = {
   custom: Sparkles,
 };
 
-const categoryLabels = {
-  corporate: 'Corporate',
-  vibrant: 'Vibrant',
-  neutral: 'Neutral',
-  custom: 'Custom',
-};
+const getCategoryLabels = (t: ReturnType<typeof useTranslation>['t']) => ({
+  corporate: t('themePanel.categories.corporate'),
+  vibrant: t('themePanel.categories.vibrant'),
+  neutral: t('themePanel.categories.neutral'),
+  custom: t('themePanel.categories.custom'),
+});
 
 interface ThemeCardProps {
   theme: ThemeDefinition;
@@ -63,6 +63,7 @@ function ThemeCard({ theme, isActive, onSelect, onEdit, onDelete, onClone, previ
   const { t } = useTranslation();
   const CategoryIcon = categoryIcons[theme.category];
   const colors = previewMode === 'dark' ? theme.dark : theme.light;
+  const categoryLabels = getCategoryLabels(t);
 
   return (
     <motion.div
@@ -690,14 +691,14 @@ export function ThemeManagementPanel() {
                     borderStyle: 'solid',
                   }}
                 >
-                  <div className="font-semibold mb-2">Card Preview</div>
-                  <div 
-                    className="text-sm"
-                    style={{ color: `hsl(${currentEditorColors.mutedForeground || baseColors.mutedForeground})` }}
-                  >
-                    This is how cards will look
-                  </div>
+                <div className="font-semibold mb-2">{t('themePanel.preview.cardTitle')}</div>
+                <div 
+                  className="text-sm"
+                  style={{ color: `hsl(${currentEditorColors.mutedForeground || baseColors.mutedForeground})` }}
+                >
+                  {t('themePanel.preview.cardDescription')}
                 </div>
+              </div>
                 <div className="flex gap-2">
                   <button 
                     className="px-4 py-2 rounded-md text-sm font-medium"
@@ -706,18 +707,18 @@ export function ThemeManagementPanel() {
                       color: `hsl(${currentEditorColors.primaryForeground || baseColors.primaryForeground})`,
                     }}
                   >
-                    Primary Button
-                  </button>
-                  <button 
-                    className="px-4 py-2 rounded-md text-sm font-medium"
-                    style={{ 
-                      backgroundColor: `hsl(${currentEditorColors.secondary || baseColors.secondary})`,
-                      color: `hsl(${currentEditorColors.secondaryForeground || baseColors.secondaryForeground})`,
-                    }}
-                  >
-                    Secondary Button
-                  </button>
-                </div>
+                  {t('themePanel.preview.primaryButton')}
+                </button>
+                <button 
+                  className="px-4 py-2 rounded-md text-sm font-medium"
+                  style={{ 
+                    backgroundColor: `hsl(${currentEditorColors.secondary || baseColors.secondary})`,
+                    color: `hsl(${currentEditorColors.secondaryForeground || baseColors.secondaryForeground})`,
+                  }}
+                >
+                  {t('themePanel.preview.secondaryButton')}
+                </button>
+              </div>
               </div>
             </div>
           </div>
