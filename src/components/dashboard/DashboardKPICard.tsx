@@ -91,8 +91,8 @@ export function DashboardKPICard({
       {trend && (
         <div className={cn(
           "text-sm font-medium mt-2",
-          trend.isPositive === true && "text-green-600",
-          trend.isPositive === false && "text-red-600",
+          trend.isPositive === true && "text-success",
+          trend.isPositive === false && "text-destructive",
           trend.isPositive === undefined && "text-muted-foreground"
         )}>
           {trend.value > 0 ? '+' : ''}{trend.value}{trend.label || ''}

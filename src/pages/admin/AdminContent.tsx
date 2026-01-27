@@ -14,7 +14,7 @@ export default function AdminContent() {
           icon={BookMarked}
           title={t('settings.manageContent', 'Gestão de Conteúdo')}
           description={t('admin.contentDescFull', 'Gerencie domínios, frameworks e questões de avaliação')}
-          iconClassName="text-green-600 bg-green-500/10 dark:text-green-400"
+          iconClassName="text-success bg-success/20"
         />
       </StaggerItem>
       <StaggerItem>

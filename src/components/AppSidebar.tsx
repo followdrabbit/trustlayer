@@ -99,18 +99,18 @@ const ICON_COMPONENTS: Record<string, React.ComponentType<{ className?: string }
   key: Key
 };
 
-// Dashboard color mapping
+// Dashboard color mapping - Using semantic theme tokens for theme compatibility
 const DASHBOARD_COLORS: Record<string, { bg: string; text: string }> = {
   primary: { bg: 'bg-primary/10', text: 'text-primary' },
-  blue: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400' },
-  green: { bg: 'bg-green-500/10', text: 'text-green-600 dark:text-green-400' },
-  purple: { bg: 'bg-purple-500/10', text: 'text-purple-600 dark:text-purple-400' },
-  orange: { bg: 'bg-orange-500/10', text: 'text-orange-600 dark:text-orange-400' },
-  red: { bg: 'bg-red-500/10', text: 'text-red-600 dark:text-red-400' },
-  yellow: { bg: 'bg-yellow-500/10', text: 'text-yellow-600 dark:text-yellow-400' },
-  pink: { bg: 'bg-pink-500/10', text: 'text-pink-600 dark:text-pink-400' },
-  cyan: { bg: 'bg-cyan-500/10', text: 'text-cyan-600 dark:text-cyan-400' },
-  indigo: { bg: 'bg-indigo-500/10', text: 'text-indigo-600 dark:text-indigo-400' },
+  blue: { bg: 'bg-primary/10', text: 'text-primary' },
+  green: { bg: 'bg-success/20', text: 'text-success' },
+  purple: { bg: 'bg-accent/50', text: 'text-accent-foreground' },
+  orange: { bg: 'bg-warning/20', text: 'text-warning' },
+  red: { bg: 'bg-destructive/20', text: 'text-destructive' },
+  yellow: { bg: 'bg-warning/20', text: 'text-warning' },
+  pink: { bg: 'bg-accent/50', text: 'text-accent-foreground' },
+  cyan: { bg: 'bg-secondary', text: 'text-secondary-foreground' },
+  indigo: { bg: 'bg-accent/50', text: 'text-accent-foreground' },
 };
 
 // Get Lucide icon component by name

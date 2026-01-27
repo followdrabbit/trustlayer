@@ -14,7 +14,7 @@ export default function AdminUsage() {
           icon={BarChart3}
           title={t('admin.usageTitle', 'Dashboard de Uso')}
           description={t('admin.usageDescFull', 'Estatísticas de uso da plataforma, métricas de engajamento e análise de tendências')}
-          iconClassName="text-blue-600 bg-blue-500/10 dark:text-blue-400"
+          iconClassName="text-primary bg-primary/10"
         />
       </StaggerItem>
       <StaggerItem>

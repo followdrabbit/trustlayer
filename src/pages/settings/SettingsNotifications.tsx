@@ -99,7 +99,7 @@ export default function SettingsNotifications() {
           icon={Bell}
           title={t('profile.notificationPreferences', 'Notificações')}
           description={t('profile.notificationDescription', 'Gerencie alertas e comunicações')}
-          iconClassName="text-amber-600 bg-amber-500/10 dark:text-amber-400"
+          iconClassName="text-warning bg-warning/20"
         />
       </StaggerItem>
 

@@ -94,7 +94,7 @@ export default function SettingsAppearance() {
           icon={Palette}
           title={t('profile.appearance', 'Aparência')}
           description={t('profile.appearanceDescription', 'Personalize tema e idioma da interface')}
-          iconClassName="text-pink-600 bg-pink-500/10 dark:text-pink-400"
+          iconClassName="text-accent-foreground bg-accent/50"
         />
       </StaggerItem>
 

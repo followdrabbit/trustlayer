@@ -14,7 +14,7 @@ export default function AdminAudit() {
           icon={Activity}
           title={t('auditLogs.title', 'Logs de Auditoria')}
           description={t('admin.auditDescFull', 'Logs de auditoria, histórico de ações e rastreabilidade')}
-          iconClassName="text-amber-600 bg-amber-500/10 dark:text-amber-400"
+          iconClassName="text-warning bg-warning/20"
         />
       </StaggerItem>
       <StaggerItem>

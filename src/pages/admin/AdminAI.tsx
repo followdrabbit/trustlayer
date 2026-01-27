@@ -14,7 +14,7 @@ export default function AdminAI() {
           icon={Bot}
           title={t('aiProviders.title', 'Provedores de IA')}
           description={t('admin.aiDescFull', 'Configure provedores de IA, modelos e parâmetros do assistente')}
-          iconClassName="text-purple-600 bg-purple-500/10 dark:text-purple-400"
+          iconClassName="text-accent-foreground bg-accent/50"
         />
       </StaggerItem>
       <StaggerItem>

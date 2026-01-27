@@ -196,7 +196,7 @@ export default function AdminDashboards() {
           icon={LayoutDashboard}
           title={t('admin.dashboards.title', 'Gerenciamento de Dashboards')}
           description={t('admin.dashboardsDescFull', 'Crie, edite e configure dashboards personalizados para diferentes personas')}
-          iconClassName="text-indigo-600 bg-indigo-500/10 dark:text-indigo-400"
+          iconClassName="text-accent-foreground bg-accent/50"
           actions={
             <Button onClick={handleCreate} className="gap-2">
               <Plus className="h-4 w-4" />
