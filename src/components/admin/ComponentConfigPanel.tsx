@@ -58,6 +58,7 @@ import {
   DashboardComponentType,
   COMPONENT_TYPE_METADATA,
 } from '@/lib/dashboardConfig';
+import { getCategoryColors } from '@/lib/colorTokens';
 
 interface ComponentConfigPanelProps {
   component: DashboardComponent | null;
@@ -82,12 +83,7 @@ const componentIcons: Record<DashboardComponentType, React.ElementType> = {
   domain_indicators: Activity,
 };
 
-const categoryColors: Record<string, { bg: string; text: string }> = {
-  kpi: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400' },
-  chart: { bg: 'bg-green-500/10', text: 'text-green-600 dark:text-green-400' },
-  list: { bg: 'bg-orange-500/10', text: 'text-orange-600 dark:text-orange-400' },
-  control: { bg: 'bg-purple-500/10', text: 'text-purple-600 dark:text-purple-400' },
-};
+// Category colors moved to getCategoryColors from colorTokens
 
 // Size presets for quick sizing
 const SIZE_PRESETS = [
@@ -144,7 +140,7 @@ export function ComponentConfigPanel({
 
   const meta = COMPONENT_TYPE_METADATA[component.componentType];
   const Icon = componentIcons[component.componentType];
-  const colors = categoryColors[meta.category];
+  const colors = getCategoryColors(meta.category);
 
   const toggleSection = (section: string) => {
     setExpandedSections(prev =>

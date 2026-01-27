@@ -22,6 +22,7 @@ import {
   DEFAULT_SECURITY_DOMAINS,
   DOMAIN_COLORS
 } from '@/lib/securityDomains';
+import { getFrameworkCategoryColors } from '@/lib/colorTokens';
 
 interface FrameworkSelectorProps {
   onStartAssessment: () => void;
@@ -32,12 +33,6 @@ const categoryLabels: Record<string, string> = {
   core: 'Fundamental',
   'high-value': 'Alto Valor',
   'tech-focused': 'Técnico',
-};
-
-const categoryColors: Record<string, string> = {
-  core: 'bg-primary/10 text-primary',
-  'high-value': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-  'tech-focused': 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
 };
 
 export function FrameworkSelector({ onStartAssessment, onBackToDomainSelector }: FrameworkSelectorProps) {
@@ -326,7 +321,7 @@ export function FrameworkSelector({ onStartAssessment, onBackToDomainSelector }:
           </CollapsibleTrigger>
           
           <CollapsibleContent className="pt-4 space-y-4">
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-warning/10 border border-warning/30 text-warning">
               <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
               <div className="text-sm">
                 <p className="font-medium">Frameworks de domínios desabilitados</p>
@@ -436,7 +431,11 @@ function FrameworkCard({ framework, selected, onToggle }: FrameworkCardProps) {
           </div>
           <Badge 
             variant="secondary" 
-            className={cn("text-[10px] shrink-0", categoryColors[framework.category])}
+            className={cn(
+              "text-[10px] shrink-0", 
+              getFrameworkCategoryColors(framework.category).bg,
+              getFrameworkCategoryColors(framework.category).text
+            )}
           >
             {categoryLabels[framework.category]}
           </Badge>

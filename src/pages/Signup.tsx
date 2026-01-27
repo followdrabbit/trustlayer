@@ -69,11 +69,11 @@ export default function Signup() {
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1 text-center">
             <div className="flex justify-center mb-4">
-              <div className="p-3 rounded-full bg-green-100 dark:bg-green-900/30">
-                <CheckCircle className="h-8 w-8 text-green-600 dark:text-green-400" />
+              <div className="p-3 rounded-full bg-success/10 dark:bg-success/20">
+                <CheckCircle className="h-8 w-8 text-success" />
               </div>
             </div>
-            <CardTitle className="text-2xl font-bold text-green-600 dark:text-green-400">
+            <CardTitle className="text-2xl font-bold text-success">
               {t('auth.signupSuccess')}
             </CardTitle>
             <CardDescription>
@@ -152,7 +152,7 @@ export default function Signup() {
                 <p className="text-xs text-destructive">{t('auth.passwordsNoMatch')}</p>
               )}
               {confirmPassword && password === confirmPassword && confirmPassword.length > 0 && (
-                <p className="text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
+                <p className="text-xs text-success flex items-center gap-1">
                   <CheckCircle className="h-3 w-3" />
                   {t('common.success')}
                 </p>

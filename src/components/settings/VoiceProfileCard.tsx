@@ -244,9 +244,9 @@ export function VoiceProfileCard({ language = 'pt-BR' }: VoiceProfileCardProps) 
           {lastSampleQuality !== null && !isRecording && !isProcessing && (
             <div className={cn(
               "flex items-center gap-2 rounded-lg p-3",
-              lastSampleQuality >= 0.7 ? "bg-green-500/10 text-green-600" : 
-              lastSampleQuality >= 0.4 ? "bg-yellow-500/10 text-yellow-600" : 
-              "bg-red-500/10 text-red-600"
+              lastSampleQuality >= 0.7 ? "bg-success/10 text-success" : 
+              lastSampleQuality >= 0.4 ? "bg-warning/20 text-warning" : 
+              "bg-destructive/10 text-destructive"
             )}>
               {lastSampleQuality >= 0.7 ? (
                 <CheckCircle2 className="h-4 w-4" />
@@ -379,7 +379,7 @@ export function VoiceProfileCard({ language = 'pt-BR' }: VoiceProfileCardProps) 
           <div className="flex items-center justify-between rounded-lg border p-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-green-500" />
+                <Shield className="h-4 w-4 text-success" />
                 <span className="font-medium">Perfil Cadastrado</span>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -502,7 +502,7 @@ export function VoiceProfileCard({ language = 'pt-BR' }: VoiceProfileCardProps) 
               <ul className="space-y-1">
                 {ENROLLMENT_CONFIGS.standard.benefits.slice(0, 3).map((benefit, i) => (
                   <li key={i} className="text-xs text-muted-foreground flex items-start gap-1">
-                    <Check className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
+                    <Check className="h-3 w-3 text-success mt-0.5 flex-shrink-0" />
                     {benefit}
                   </li>
                 ))}
@@ -533,7 +533,7 @@ export function VoiceProfileCard({ language = 'pt-BR' }: VoiceProfileCardProps) 
               <ul className="space-y-1">
                 {ENROLLMENT_CONFIGS.advanced.benefits.slice(0, 4).map((benefit, i) => (
                   <li key={i} className="text-xs text-muted-foreground flex items-start gap-1">
-                    <Check className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
+                    <Check className="h-3 w-3 text-success mt-0.5 flex-shrink-0" />
                     {benefit}
                   </li>
                 ))}
@@ -559,19 +559,19 @@ export function VoiceProfileCard({ language = 'pt-BR' }: VoiceProfileCardProps) 
               <p className="text-sm font-medium">Dicas para melhor resultado:</p>
               <ul className="text-sm text-muted-foreground space-y-1">
                 <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 text-green-500 mt-0.5" />
+                  <Check className="h-4 w-4 text-success mt-0.5" />
                   Escolha um ambiente silencioso
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 text-green-500 mt-0.5" />
+                  <Check className="h-4 w-4 text-success mt-0.5" />
                   Fale em tom de voz natural
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 text-green-500 mt-0.5" />
+                  <Check className="h-4 w-4 text-success mt-0.5" />
                   Mantenha distância consistente do microfone
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 text-green-500 mt-0.5" />
+                  <Check className="h-4 w-4 text-success mt-0.5" />
                   Leia cada frase completamente
                 </li>
               </ul>

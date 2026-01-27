@@ -367,7 +367,7 @@ function TemplateList({
                   <div className="flex items-center gap-2">
                     <h4 className="font-medium text-sm truncate">{template.name}</h4>
                     {template.is_public ? (
-                      <Globe className="h-3 w-3 text-green-500 flex-shrink-0" />
+                      <Globe className="h-3 w-3 text-success flex-shrink-0" />
                     ) : (
                       <Lock className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                     )}

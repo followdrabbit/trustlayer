@@ -274,7 +274,7 @@ export function ExportTemplateDialog({
               >
                 {copied ? (
                   <>
-                    <Check className="h-3 w-3 text-green-500" />
+                    <Check className="h-3 w-3 text-success" />
                     Copiado!
                   </>
                 ) : (
@@ -496,15 +496,15 @@ export function ImportTemplateDialog({
                 className={cn(
                   'border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all',
                   'hover:border-primary/50 hover:bg-primary/5',
-                  parsedTemplate && 'border-green-500 bg-green-500/5'
+                  parsedTemplate && 'border-success bg-success/5'
                 )}
               >
                 {isLoading ? (
                   <Loader2 className="h-10 w-10 mx-auto text-muted-foreground animate-spin" />
                 ) : parsedTemplate ? (
                   <div className="space-y-2">
-                    <FileJson className="h-10 w-10 mx-auto text-green-500" />
-                    <p className="font-medium text-green-600">{parsedTemplate.name}</p>
+                    <FileJson className="h-10 w-10 mx-auto text-success" />
+                    <p className="font-medium text-success">{parsedTemplate.name}</p>
                     <div className="flex items-center justify-center gap-2">
                       <Badge variant="secondary" className="text-xs">
                         {parsedTemplate.metadata.componentCount} componentes
@@ -565,17 +565,17 @@ export function ImportTemplateDialog({
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-4 rounded-lg bg-green-500/10 border border-green-500/20"
+              className="p-4 rounded-lg bg-success/10 border border-success/20"
             >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-green-500/20 flex items-center justify-center">
-                  <Check className="h-5 w-5 text-green-600" />
+                <div className="h-10 w-10 rounded-lg bg-success/20 flex items-center justify-center">
+                  <Check className="h-5 w-5 text-success" />
                 </div>
                 <div className="flex-1">
-                  <p className="font-medium text-green-700 dark:text-green-400">
+                  <p className="font-medium text-success">
                     Template válido: {parsedTemplate.name}
                   </p>
-                  <p className="text-xs text-green-600 dark:text-green-500">
+                  <p className="text-xs text-success/80">
                     {parsedTemplate.description || `${parsedTemplate.metadata.componentCount} componentes • ${parsedTemplate.layoutConfig.columns} colunas`}
                   </p>
                 </div>

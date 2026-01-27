@@ -668,7 +668,7 @@ export function FullscreenEditorShell({
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{title}</p>
               {unsavedChanges && (
-                <p className="text-xs text-amber-600 dark:text-amber-400">
+                <p className="text-xs text-warning">
                   {t('admin.dashboards.unsavedChanges', 'Alterações não salvas')}
                 </p>
               )}
@@ -937,7 +937,7 @@ export function FullscreenEditorShell({
               <div className="flex items-center gap-2">
                 <span className="font-medium truncate">{title}</span>
                 {unsavedChanges && (
-                  <span className="text-amber-600 dark:text-amber-400">•</span>
+                  <span className="text-warning">•</span>
                 )}
                 {badge}
               </div>
@@ -1109,7 +1109,7 @@ export function EditorDock({
             {editor.title}
           </span>
           {editor.unsavedChanges && (
-            <span className="text-amber-600 dark:text-amber-400 text-lg">•</span>
+            <span className="text-warning text-lg">•</span>
           )}
           <Button
             variant="ghost"

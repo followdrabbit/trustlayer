@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { CriticalGap } from '@/lib/scoring';
 import { useState } from 'react';
+import { getCriticalityColors } from '@/lib/colorTokens';
 
 interface DashboardGapsListProps {
   gaps: CriticalGap[];
@@ -15,13 +16,6 @@ interface DashboardGapsListProps {
   className?: string;
   emptyMessage?: string;
 }
-
-const criticalityColors: Record<string, string> = {
-  Critical: 'bg-red-100 text-red-800 border-red-200',
-  High: 'bg-orange-100 text-orange-800 border-orange-200',
-  Medium: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-  Low: 'bg-green-100 text-green-800 border-green-200',
-};
 
 const criticalityLabels: Record<string, string> = {
   Critical: 'Crítico',
@@ -76,7 +70,12 @@ export function DashboardGapsList({
               <div className="flex items-center gap-2 mb-1 flex-wrap">
                 <Badge 
                   variant="outline" 
-                  className={cn("text-xs", criticalityColors[gap.criticality])}
+                  className={cn(
+                    "text-xs",
+                    getCriticalityColors(gap.criticality).bg,
+                    getCriticalityColors(gap.criticality).text,
+                    getCriticalityColors(gap.criticality).border
+                  )}
                 >
                   {criticalityLabels[gap.criticality] || gap.criticality}
                 </Badge>

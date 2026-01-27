@@ -21,6 +21,7 @@ import {
   TEMPLATE_CATEGORIES,
   getTemplatesByCategory,
 } from '@/lib/dashboardTemplates';
+import { getDashboardColors } from '@/lib/colorTokens';
 
 interface DashboardTemplateSelectorProps {
   onSelect: (template: DashboardTemplate) => void;
@@ -35,16 +36,6 @@ const templateIcons: Record<string, React.ElementType> = {
   'wrench': Wrench,
   'gauge': Gauge,
   'chart-bar': BarChart2,
-};
-
-// Color mapping
-const colorClasses: Record<string, string> = {
-  primary: 'bg-primary/10 border-primary/30 text-primary',
-  blue: 'bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400',
-  green: 'bg-green-500/10 border-green-500/30 text-green-600 dark:text-green-400',
-  purple: 'bg-purple-500/10 border-purple-500/30 text-purple-600 dark:text-purple-400',
-  orange: 'bg-orange-500/10 border-orange-500/30 text-orange-600 dark:text-orange-400',
-  cyan: 'bg-cyan-500/10 border-cyan-500/30 text-cyan-600 dark:text-cyan-400',
 };
 
 const categoryLabels: Record<string, string> = {
@@ -88,7 +79,7 @@ export function DashboardTemplateSelector({
         {filteredTemplates.map((template, index) => {
           const Icon = templateIcons[template.icon] || LayoutDashboard;
           const isSelected = selectedId === template.id;
-          const colorClass = colorClasses[template.color] || colorClasses.primary;
+          const colorClasses = getDashboardColors(template.color);
 
           return (
             <motion.div
@@ -111,9 +102,9 @@ export function DashboardTemplateSelector({
                 )}
                 
                 <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <div className={cn('h-10 w-10 rounded-lg flex items-center justify-center border', colorClass)}>
-                      <Icon className="h-5 w-5" />
+                    <div className="flex items-start gap-3">
+                      <div className={cn('h-10 w-10 rounded-lg flex items-center justify-center border', colorClasses.bg, colorClasses.border, colorClasses.text)}>
+                        <Icon className="h-5 w-5" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-sm truncate">
@@ -132,13 +123,13 @@ export function DashboardTemplateSelector({
                     <Badge variant="outline" className="text-[10px]">
                       {template.components.length} comp
                     </Badge>
-                    <Badge 
-                      variant="outline" 
-                      className={cn("text-[10px] ml-auto", colorClass)}
-                    >
-                      {t(`admin.dashboards.templates.categories.${template.category}`, categoryLabels[template.category])}
-                    </Badge>
-                  </div>
+                      <Badge 
+                        variant="outline" 
+                        className={cn("text-[10px] ml-auto", colorClasses.bg, colorClasses.text)}
+                      >
+                        {t(`admin.dashboards.templates.categories.${template.category}`, categoryLabels[template.category])}
+                      </Badge>
+                    </div>
                   
                   {/* Mini Preview */}
                   <div className="mt-3 p-2 rounded bg-muted/50 border">
