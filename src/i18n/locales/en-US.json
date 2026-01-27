@@ -2570,5 +2570,114 @@
     "components": "Components",
     "preview": "Preview",
     "access": "Access"
+  },
+  "usageDashboard": {
+    "periods": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days",
+      "1y": "1 year"
+    },
+    "domains": {
+      "all": "All Domains",
+      "aiSecurity": "AI Security",
+      "cloudSecurity": "Cloud Security",
+      "devsecops": "DevSecOps",
+      "allShort": "All"
+    },
+    "filteringBy": "Filtering by:",
+    "kpi": {
+      "totalUsers": "Total Users",
+      "activeInPeriod": "active in {{period}}",
+      "activeUsers": "Active Users",
+      "assessments": "Assessments",
+      "answers": "Answers",
+      "answersRegistered": "answers registered",
+      "activeDomains": "active domains",
+      "engagement": "engagement"
+    },
+    "trend": {
+      "noChange": "No change",
+      "vsPrevious": "vs previous period"
+    },
+    "comparison": {
+      "title": "Period Comparison",
+      "description": "Current {{current}} vs previous {{previous}}",
+      "current": "Current",
+      "previous": "Previous",
+      "activeUsers": "Active Users",
+      "assessments": "Assessments",
+      "answers": "Answers",
+      "engagementRate": "Engagement Rate"
+    },
+    "charts": {
+      "comparative": "Comparative Chart",
+      "comparativeDesc": "Current period vs previous period metrics",
+      "currentPeriod": "Current Period",
+      "previousPeriod": "Previous Period",
+      "activity": "Activity",
+      "activityByMonth": "Answers registered by month",
+      "activityByDay": "Answers registered by day",
+      "byDomain": "Assessments by Domain",
+      "byDomainDesc": "Distribution of assessments across domains",
+      "noAssessments": "No assessments registered",
+      "frameworksUsed": "Most Used Frameworks",
+      "frameworksUsedDesc": "Top 6 frameworks by number of answers",
+      "noFrameworkUsage": "No framework usage registered",
+      "featuresUsed": "Most Used Features",
+      "featuresUsedDesc": "Most frequent actions registered in the system"
+    },
+    "export": {
+      "csvSuccess": "CSV exported successfully!",
+      "csvError": "Error exporting CSV",
+      "excelSuccess": "Excel exported successfully!",
+      "excelError": "Error exporting Excel",
+      "title": "Usage Dashboard",
+      "exportedAt": "Exported at",
+      "generalMetrics": "GENERAL METRICS",
+      "metric": "Metric",
+      "value": "Value",
+      "period": "Period",
+      "exportDate": "Export Date",
+      "byDomain": "ASSESSMENTS BY DOMAIN",
+      "domain": "Domain",
+      "quantity": "Quantity",
+      "activityPeriod": "ACTIVITY IN PERIOD",
+      "date": "Date",
+      "frameworksUsed": "MOST USED FRAMEWORKS",
+      "framework": "Framework",
+      "resourcesUsed": "MOST USED RESOURCES",
+      "resource": "Resource",
+      "summary": "Summary",
+      "domains": "Domains",
+      "activity": "Activity",
+      "frameworks": "Frameworks",
+      "resources": "Resources"
+    },
+    "features": {
+      "answer": "Answers",
+      "assessment": "Assessments",
+      "framework": "Frameworks",
+      "question": "Questions",
+      "export": "Exports",
+      "domain": "Domains",
+      "create": "Creation",
+      "update": "Update",
+      "delete": "Deletion"
+    }
+  },
+  "themePanel": {
+    "categories": {
+      "corporate": "Corporate",
+      "vibrant": "Vibrant",
+      "neutral": "Neutral",
+      "custom": "Custom"
+    },
+    "preview": {
+      "cardTitle": "Card Preview",
+      "cardDescription": "This is how cards will look",
+      "primaryButton": "Primary Button",
+      "secondaryButton": "Secondary Button"
+    }
   }
 }

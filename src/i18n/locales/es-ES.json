@@ -2570,5 +2570,114 @@
     "components": "Componentes",
     "preview": "Vista Previa",
     "access": "Acceso"
+  },
+  "usageDashboard": {
+    "periods": {
+      "7d": "7 días",
+      "30d": "30 días",
+      "90d": "90 días",
+      "1y": "1 año"
+    },
+    "domains": {
+      "all": "Todos los Dominios",
+      "aiSecurity": "AI Security",
+      "cloudSecurity": "Cloud Security",
+      "devsecops": "DevSecOps",
+      "allShort": "Todos"
+    },
+    "filteringBy": "Filtrando por:",
+    "kpi": {
+      "totalUsers": "Usuarios Totales",
+      "activeInPeriod": "activos en {{period}}",
+      "activeUsers": "Usuarios Activos",
+      "assessments": "Evaluaciones",
+      "answers": "Respuestas",
+      "answersRegistered": "respuestas registradas",
+      "activeDomains": "dominios activos",
+      "engagement": "de engagement"
+    },
+    "trend": {
+      "noChange": "Sin cambio",
+      "vsPrevious": "vs período anterior"
+    },
+    "comparison": {
+      "title": "Comparativo de Períodos",
+      "description": "{{current}} actual vs {{previous}} anterior",
+      "current": "Actual",
+      "previous": "Anterior",
+      "activeUsers": "Usuarios Activos",
+      "assessments": "Evaluaciones",
+      "answers": "Respuestas",
+      "engagementRate": "Tasa de Engagement"
+    },
+    "charts": {
+      "comparative": "Gráfico Comparativo",
+      "comparativeDesc": "Métricas del período actual vs período anterior",
+      "currentPeriod": "Período Actual",
+      "previousPeriod": "Período Anterior",
+      "activity": "Actividad",
+      "activityByMonth": "Respuestas registradas por mes",
+      "activityByDay": "Respuestas registradas por día",
+      "byDomain": "Evaluaciones por Dominio",
+      "byDomainDesc": "Distribución de evaluaciones entre dominios",
+      "noAssessments": "Sin evaluaciones registradas",
+      "frameworksUsed": "Frameworks Más Utilizados",
+      "frameworksUsedDesc": "Top 6 frameworks por número de respuestas",
+      "noFrameworkUsage": "Sin uso de frameworks registrado",
+      "featuresUsed": "Recursos Más Utilizados",
+      "featuresUsedDesc": "Acciones más frecuentes registradas en el sistema"
+    },
+    "export": {
+      "csvSuccess": "¡CSV exportado con éxito!",
+      "csvError": "Error al exportar CSV",
+      "excelSuccess": "¡Excel exportado con éxito!",
+      "excelError": "Error al exportar Excel",
+      "title": "Dashboard de Uso",
+      "exportedAt": "Exportado en",
+      "generalMetrics": "MÉTRICAS GENERALES",
+      "metric": "Métrica",
+      "value": "Valor",
+      "period": "Período",
+      "exportDate": "Fecha de Exportación",
+      "byDomain": "EVALUACIONES POR DOMINIO",
+      "domain": "Dominio",
+      "quantity": "Cantidad",
+      "activityPeriod": "ACTIVIDAD EN EL PERÍODO",
+      "date": "Fecha",
+      "frameworksUsed": "FRAMEWORKS MÁS UTILIZADOS",
+      "framework": "Framework",
+      "resourcesUsed": "RECURSOS MÁS UTILIZADOS",
+      "resource": "Recurso",
+      "summary": "Resumen",
+      "domains": "Dominios",
+      "activity": "Actividad",
+      "frameworks": "Frameworks",
+      "resources": "Recursos"
+    },
+    "features": {
+      "answer": "Respuestas",
+      "assessment": "Evaluaciones",
+      "framework": "Frameworks",
+      "question": "Preguntas",
+      "export": "Exportaciones",
+      "domain": "Dominios",
+      "create": "Creación",
+      "update": "Actualización",
+      "delete": "Eliminación"
+    }
+  },
+  "themePanel": {
+    "categories": {
+      "corporate": "Corporativo",
+      "vibrant": "Vibrante",
+      "neutral": "Neutro",
+      "custom": "Personalizado"
+    },
+    "preview": {
+      "cardTitle": "Vista previa del Card",
+      "cardDescription": "Así es como se verán los cards",
+      "primaryButton": "Botón Primario",
+      "secondaryButton": "Botón Secundario"
+    }
   }
 }

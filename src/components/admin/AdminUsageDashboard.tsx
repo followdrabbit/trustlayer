@@ -60,26 +60,26 @@ const DOMAIN_COLORS: Record<string, string> = {
   'DEVSECOPS': 'hsl(var(--chart-3))',
 };
 
-const DOMAIN_LABELS: Record<string, string> = {
-  'AI_SECURITY': 'AI Security',
-  'CLOUD_SECURITY': 'Cloud Security',
-  'DEVSECOPS': 'DevSecOps',
-};
+const getDomainLabels = (t: ReturnType<typeof useTranslation>['t']) => ({
+  'AI_SECURITY': t('usageDashboard.domains.aiSecurity'),
+  'CLOUD_SECURITY': t('usageDashboard.domains.cloudSecurity'),
+  'DEVSECOPS': t('usageDashboard.domains.devsecops'),
+});
 
-const PERIOD_FILTERS = [
-  { value: '7d', label: '7 dias' },
-  { value: '30d', label: '30 dias' },
-  { value: '90d', label: '90 dias' },
-  { value: '1y', label: '1 ano' },
+const getPeriodFilters = (t: ReturnType<typeof useTranslation>['t']) => [
+  { value: '7d', label: t('usageDashboard.periods.7d') },
+  { value: '30d', label: t('usageDashboard.periods.30d') },
+  { value: '90d', label: t('usageDashboard.periods.90d') },
+  { value: '1y', label: t('usageDashboard.periods.1y') },
 ];
 
 type DomainFilter = 'all' | 'AI_SECURITY' | 'CLOUD_SECURITY' | 'DEVSECOPS';
 
-const DOMAIN_FILTERS: { value: DomainFilter; label: string }[] = [
-  { value: 'all', label: 'Todos os Domínios' },
-  { value: 'AI_SECURITY', label: 'AI Security' },
-  { value: 'CLOUD_SECURITY', label: 'Cloud Security' },
-  { value: 'DEVSECOPS', label: 'DevSecOps' },
+const getDomainFilters = (t: ReturnType<typeof useTranslation>['t']): { value: DomainFilter; label: string }[] => [
+  { value: 'all', label: t('usageDashboard.domains.all') },
+  { value: 'AI_SECURITY', label: t('usageDashboard.domains.aiSecurity') },
+  { value: 'CLOUD_SECURITY', label: t('usageDashboard.domains.cloudSecurity') },
+  { value: 'DEVSECOPS', label: t('usageDashboard.domains.devsecops') },
 ];
 
 const getPeriodStartDate = (period: PeriodFilter): Date => {
@@ -213,8 +213,9 @@ export function AdminUsageDashboard() {
         domainCounts[domain] = (domainCounts[domain] || 0) + 1;
       });
 
+      const tempDomainLabels = getDomainLabels(t);
       const assessmentsByDomain = Object.entries(domainCounts).map(([domain, count]) => ({
-        domain: DOMAIN_LABELS[domain] || domain,
+        domain: tempDomainLabels[domain as keyof typeof tempDomainLabels] || domain,
         count,
         color: DOMAIN_COLORS[domain] || 'hsl(var(--chart-4))',
       }));
@@ -351,7 +352,7 @@ export function AdminUsageDashboard() {
       return (
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <Minus className="h-3 w-3" />
-          Sem alteração
+          {t('usageDashboard.trend.noChange')}
         </span>
       );
     }
@@ -362,31 +363,34 @@ export function AdminUsageDashboard() {
     return (
       <span className={`flex items-center gap-1 text-xs ${isGood ? 'text-success' : 'text-destructive'}`}>
         {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-        {trend.percentage}% vs período anterior
+        {trend.percentage}% {t('usageDashboard.trend.vsPrevious')}
       </span>
     );
   };
 
   const getPeriodLabel = () => {
-    const filter = PERIOD_FILTERS.find(f => f.value === period);
-    return filter?.label || '30 dias';
+    const periodFilters = getPeriodFilters(t);
+    const filter = periodFilters.find(f => f.value === period);
+    return filter?.label || t('usageDashboard.periods.30d');
   };
+
+  const domainLabels = getDomainLabels(t);
 
   const formatFeatureName = (feature: string): string => {
     const [entity, action] = feature.split(':');
     const entityLabels: Record<string, string> = {
-      'answer': 'Respostas',
-      'assessment': 'Avaliações',
-      'framework': 'Frameworks',
-      'question': 'Questões',
-      'export': 'Exportações',
-      'domain': 'Domínios',
+      'answer': t('usageDashboard.features.answer'),
+      'assessment': t('usageDashboard.features.assessment'),
+      'framework': t('usageDashboard.features.framework'),
+      'question': t('usageDashboard.features.question'),
+      'export': t('usageDashboard.features.export'),
+      'domain': t('usageDashboard.features.domain'),
     };
     const actionLabels: Record<string, string> = {
-      'create': 'Criação',
-      'update': 'Atualização',
-      'delete': 'Exclusão',
-      'export': 'Exportação',
+      'create': t('usageDashboard.features.create'),
+      'update': t('usageDashboard.features.update'),
+      'delete': t('usageDashboard.features.delete'),
+      'export': t('usageDashboard.features.export'),
     };
     return `${entityLabels[entity] || entity} - ${actionLabels[action] || action}`;
   };
@@ -409,44 +413,44 @@ export function AdminUsageDashboard() {
       const timestamp = format(new Date(), 'yyyy-MM-dd_HH-mm');
       
       // Build CSV content
-      let csv = `Dashboard de Uso - ${periodLabel}\n`;
-      csv += `Exportado em: ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}\n\n`;
+      let csv = `${t('usageDashboard.export.title')} - ${periodLabel}\n`;
+      csv += `${t('usageDashboard.export.exportedAt')}: ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}\n\n`;
       
       // KPIs
-      csv += `MÉTRICAS GERAIS\n`;
-      csv += `Métrica,Valor\n`;
-      csv += `Usuários Totais,${stats.totalUsers}\n`;
-      csv += `Usuários Ativos (${periodLabel}),${stats.activeUsersInPeriod}\n`;
-      csv += `Avaliações (${periodLabel}),${stats.totalAssessments}\n`;
-      csv += `Taxa de Engajamento,${stats.totalUsers > 0 ? Math.round((stats.activeUsersInPeriod / stats.totalUsers) * 100) : 0}%\n\n`;
+      csv += `${t('usageDashboard.export.generalMetrics')}\n`;
+      csv += `${t('usageDashboard.export.metric')},${t('usageDashboard.export.value')}\n`;
+      csv += `${t('usageDashboard.kpi.totalUsers')},${stats.totalUsers}\n`;
+      csv += `${t('usageDashboard.kpi.activeUsers')} (${periodLabel}),${stats.activeUsersInPeriod}\n`;
+      csv += `${t('usageDashboard.kpi.assessments')} (${periodLabel}),${stats.totalAssessments}\n`;
+      csv += `${t('usageDashboard.comparison.engagementRate')},${stats.totalUsers > 0 ? Math.round((stats.activeUsersInPeriod / stats.totalUsers) * 100) : 0}%\n\n`;
       
       // Assessments by domain
-      csv += `AVALIAÇÕES POR DOMÍNIO\n`;
-      csv += `Domínio,Quantidade\n`;
+      csv += `${t('usageDashboard.export.byDomain')}\n`;
+      csv += `${t('usageDashboard.export.domain')},${t('usageDashboard.export.quantity')}\n`;
       stats.assessmentsByDomain.forEach(d => {
         csv += `${d.domain},${d.count}\n`;
       });
       csv += `\n`;
       
       // Activity timeline
-      csv += `ATIVIDADE NO PERÍODO\n`;
-      csv += `Data,Respostas\n`;
+      csv += `${t('usageDashboard.export.activityPeriod')}\n`;
+      csv += `${t('usageDashboard.export.date')},${t('usageDashboard.kpi.answers')}\n`;
       stats.recentActivity.forEach(a => {
         csv += `${a.date},${a.count}\n`;
       });
       csv += `\n`;
       
       // Framework usage
-      csv += `FRAMEWORKS MAIS UTILIZADOS\n`;
-      csv += `Framework,Quantidade\n`;
+      csv += `${t('usageDashboard.export.frameworksUsed')}\n`;
+      csv += `${t('usageDashboard.export.framework')},${t('usageDashboard.export.quantity')}\n`;
       stats.frameworkUsage.forEach(f => {
         csv += `${f.framework},${f.count}\n`;
       });
       csv += `\n`;
       
       // Features
-      csv += `RECURSOS MAIS UTILIZADOS\n`;
-      csv += `Recurso,Quantidade\n`;
+      csv += `${t('usageDashboard.export.resourcesUsed')}\n`;
+      csv += `${t('usageDashboard.export.resource')},${t('usageDashboard.export.quantity')}\n`;
       stats.mostUsedFeatures.forEach(f => {
         csv += `${f.feature},${f.count}\n`;
       });
@@ -460,10 +464,10 @@ export function AdminUsageDashboard() {
       link.click();
       URL.revokeObjectURL(url);
       
-      toast.success('CSV exportado com sucesso!');
+      toast.success(t('usageDashboard.export.csvSuccess'));
     } catch (error) {
       console.error('Error exporting CSV:', error);
-      toast.error('Erro ao exportar CSV');
+      toast.error(t('usageDashboard.export.csvError'));
     }
   };
 
@@ -477,19 +481,19 @@ export function AdminUsageDashboard() {
       workbook.created = new Date();
       
       // Summary sheet
-      const summarySheet = workbook.addWorksheet('Resumo');
+      const summarySheet = workbook.addWorksheet(t('usageDashboard.export.summary'));
       summarySheet.columns = [
-        { header: 'Métrica', key: 'metric', width: 35 },
-        { header: 'Valor', key: 'value', width: 20 },
+        { header: t('usageDashboard.export.metric'), key: 'metric', width: 35 },
+        { header: t('usageDashboard.export.value'), key: 'value', width: 20 },
       ];
       
-      summarySheet.addRow({ metric: 'Período', value: periodLabel });
-      summarySheet.addRow({ metric: 'Data de Exportação', value: format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) });
+      summarySheet.addRow({ metric: t('usageDashboard.export.period'), value: periodLabel });
+      summarySheet.addRow({ metric: t('usageDashboard.export.exportDate'), value: format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) });
       summarySheet.addRow({ metric: '', value: '' });
-      summarySheet.addRow({ metric: 'Usuários Totais', value: stats.totalUsers });
-      summarySheet.addRow({ metric: `Usuários Ativos (${periodLabel})`, value: stats.activeUsersInPeriod });
-      summarySheet.addRow({ metric: `Avaliações (${periodLabel})`, value: stats.totalAssessments });
-      summarySheet.addRow({ metric: 'Taxa de Engajamento', value: `${stats.totalUsers > 0 ? Math.round((stats.activeUsersInPeriod / stats.totalUsers) * 100) : 0}%` });
+      summarySheet.addRow({ metric: t('usageDashboard.kpi.totalUsers'), value: stats.totalUsers });
+      summarySheet.addRow({ metric: `${t('usageDashboard.kpi.activeUsers')} (${periodLabel})`, value: stats.activeUsersInPeriod });
+      summarySheet.addRow({ metric: `${t('usageDashboard.kpi.assessments')} (${periodLabel})`, value: stats.totalAssessments });
+      summarySheet.addRow({ metric: t('usageDashboard.comparison.engagementRate'), value: `${stats.totalUsers > 0 ? Math.round((stats.activeUsersInPeriod / stats.totalUsers) * 100) : 0}%` });
       
       // Style header
       summarySheet.getRow(1).font = { bold: true };
@@ -497,10 +501,10 @@ export function AdminUsageDashboard() {
       summarySheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
       
       // Domains sheet
-      const domainsSheet = workbook.addWorksheet('Domínios');
+      const domainsSheet = workbook.addWorksheet(t('usageDashboard.export.domains'));
       domainsSheet.columns = [
-        { header: 'Domínio', key: 'domain', width: 25 },
-        { header: 'Quantidade', key: 'count', width: 15 },
+        { header: t('usageDashboard.export.domain'), key: 'domain', width: 25 },
+        { header: t('usageDashboard.export.quantity'), key: 'count', width: 15 },
       ];
       stats.assessmentsByDomain.forEach(d => {
         domainsSheet.addRow({ domain: d.domain, count: d.count });
@@ -510,10 +514,10 @@ export function AdminUsageDashboard() {
       domainsSheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
       
       // Activity sheet
-      const activitySheet = workbook.addWorksheet('Atividade');
+      const activitySheet = workbook.addWorksheet(t('usageDashboard.export.activity'));
       activitySheet.columns = [
-        { header: 'Data', key: 'date', width: 15 },
-        { header: 'Respostas', key: 'count', width: 15 },
+        { header: t('usageDashboard.export.date'), key: 'date', width: 15 },
+        { header: t('usageDashboard.kpi.answers'), key: 'count', width: 15 },
       ];
       stats.recentActivity.forEach(a => {
         activitySheet.addRow({ date: a.date, count: a.count });
@@ -523,10 +527,10 @@ export function AdminUsageDashboard() {
       activitySheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
       
       // Frameworks sheet
-      const frameworksSheet = workbook.addWorksheet('Frameworks');
+      const frameworksSheet = workbook.addWorksheet(t('usageDashboard.export.frameworks'));
       frameworksSheet.columns = [
-        { header: 'Framework', key: 'framework', width: 30 },
-        { header: 'Quantidade', key: 'count', width: 15 },
+        { header: t('usageDashboard.export.framework'), key: 'framework', width: 30 },
+        { header: t('usageDashboard.export.quantity'), key: 'count', width: 15 },
       ];
       stats.frameworkUsage.forEach(f => {
         frameworksSheet.addRow({ framework: f.framework, count: f.count });
@@ -536,10 +540,10 @@ export function AdminUsageDashboard() {
       frameworksSheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
       
       // Features sheet
-      const featuresSheet = workbook.addWorksheet('Recursos');
+      const featuresSheet = workbook.addWorksheet(t('usageDashboard.export.resources'));
       featuresSheet.columns = [
-        { header: 'Recurso', key: 'feature', width: 35 },
-        { header: 'Quantidade', key: 'count', width: 15 },
+        { header: t('usageDashboard.export.resource'), key: 'feature', width: 35 },
+        { header: t('usageDashboard.export.quantity'), key: 'count', width: 15 },
       ];
       stats.mostUsedFeatures.forEach(f => {
         featuresSheet.addRow({ feature: f.feature, count: f.count });
@@ -558,10 +562,10 @@ export function AdminUsageDashboard() {
       link.click();
       URL.revokeObjectURL(url);
       
-      toast.success('Excel exportado com sucesso!');
+      toast.success(t('usageDashboard.export.excelSuccess'));
     } catch (error) {
       console.error('Error exporting Excel:', error);
-      toast.error('Erro ao exportar Excel');
+      toast.error(t('usageDashboard.export.excelError'));
     }
   };
 
@@ -569,7 +573,7 @@ export function AdminUsageDashboard() {
     return (
       <div className="space-y-6">
         <div className="flex gap-2">
-          {PERIOD_FILTERS.map((_, i) => (
+          {getPeriodFilters(t).map((_, i) => (
             <Skeleton key={i} className="h-6 w-16" />
           ))}
         </div>
@@ -618,7 +622,7 @@ export function AdminUsageDashboard() {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <DashboardFilterBar
-            filters={PERIOD_FILTERS.map(f => ({
+            filters={getPeriodFilters(t).map(f => ({
               value: f.value,
               label: f.label,
             }))}
@@ -628,7 +632,7 @@ export function AdminUsageDashboard() {
           
           {/* Domain Filter */}
           <div className="flex items-center gap-1 p-1 bg-muted/50 rounded-lg">
-            {DOMAIN_FILTERS.map((filter) => (
+            {getDomainFilters(t).map((filter) => (
               <Button
                 key={filter.value}
                 variant={domainFilter === filter.value ? "default" : "ghost"}
@@ -645,7 +649,7 @@ export function AdminUsageDashboard() {
                 {filter.value === 'all' && <Shield className="h-3 w-3" />}
                 <span className="hidden sm:inline">{filter.label}</span>
                 <span className="sm:hidden">
-                  {filter.value === 'all' ? 'Todos' : filter.label.split(' ')[0]}
+                  {filter.value === 'all' ? t('usageDashboard.domains.allShort') : filter.label.split(' ')[0]}
                 </span>
               </Button>
             ))}
@@ -682,7 +686,7 @@ export function AdminUsageDashboard() {
               className="w-2 h-2 rounded-full" 
               style={{ backgroundColor: DOMAIN_COLORS[domainFilter] }}
             />
-            Filtrando por: {DOMAIN_LABELS[domainFilter]}
+            {t('usageDashboard.filteringBy')} {domainLabels[domainFilter as keyof typeof domainLabels]}
             <Button
               variant="ghost"
               size="sm"
@@ -699,20 +703,20 @@ export function AdminUsageDashboard() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Usuários Totais</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('usageDashboard.kpi.totalUsers')}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalUsers}</div>
             <p className="text-xs text-muted-foreground">
-              {stats.activeUsersInPeriod} ativos em {getPeriodLabel()}
+              {stats.activeUsersInPeriod} {t('usageDashboard.kpi.activeInPeriod', { period: getPeriodLabel() })}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Usuários Ativos ({getPeriodLabel()})</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('usageDashboard.kpi.activeUsers')} ({getPeriodLabel()})</CardTitle>
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -726,7 +730,7 @@ export function AdminUsageDashboard() {
             <div className="mt-2">
               <Progress value={activeUserPercentage} className="h-1" />
               <p className="text-xs text-muted-foreground mt-1">
-                {activeUserPercentage}% de engajamento
+                {activeUserPercentage}% {t('usageDashboard.kpi.engagement')}
               </p>
             </div>
           </CardContent>
@@ -734,7 +738,7 @@ export function AdminUsageDashboard() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avaliações ({getPeriodLabel()})</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('usageDashboard.kpi.assessments')} ({getPeriodLabel()})</CardTitle>
             <ClipboardCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -744,14 +748,14 @@ export function AdminUsageDashboard() {
               previous={stats.assessmentsPreviousPeriod} 
             />
             <p className="text-xs text-muted-foreground mt-1">
-              {stats.totalAnswers} respostas registradas
+              {stats.totalAnswers} {t('usageDashboard.kpi.answersRegistered')}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Respostas ({getPeriodLabel()})</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('usageDashboard.kpi.answers')} ({getPeriodLabel()})</CardTitle>
             <FileSpreadsheet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -761,7 +765,7 @@ export function AdminUsageDashboard() {
               previous={stats.answersPreviousPeriod} 
             />
             <p className="text-xs text-muted-foreground mt-1">
-              {stats.assessmentsByDomain.length} domínios ativos
+              {stats.assessmentsByDomain.length} {t('usageDashboard.kpi.activeDomains')}
             </p>
           </CardContent>
         </Card>
@@ -772,24 +776,24 @@ export function AdminUsageDashboard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="h-4 w-4" />
-            Comparativo de Períodos
+            {t('usageDashboard.comparison.title')}
           </CardTitle>
           <CardDescription>
-            {getPeriodLabel()} atual vs {getPeriodLabel()} anterior
+            {t('usageDashboard.comparison.description', { current: getPeriodLabel(), previous: getPeriodLabel() })}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {/* Active Users Comparison */}
             <div className="space-y-3">
-              <p className="text-sm font-medium text-muted-foreground">Usuários Ativos</p>
+              <p className="text-sm font-medium text-muted-foreground">{t('usageDashboard.comparison.activeUsers')}</p>
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-lg bg-primary/10 p-3 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">Atual</p>
+                  <p className="text-xs text-muted-foreground mb-1">{t('usageDashboard.comparison.current')}</p>
                   <p className="text-xl font-bold text-primary">{stats.activeUsersInPeriod}</p>
                 </div>
                 <div className="rounded-lg bg-muted p-3 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">Anterior</p>
+                  <p className="text-xs text-muted-foreground mb-1">{t('usageDashboard.comparison.previous')}</p>
                   <p className="text-xl font-bold text-muted-foreground">{stats.activeUsersPreviousPeriod}</p>
                 </div>
               </div>
@@ -803,14 +807,14 @@ export function AdminUsageDashboard() {
 
             {/* Assessments Comparison */}
             <div className="space-y-3">
-              <p className="text-sm font-medium text-muted-foreground">Avaliações</p>
+              <p className="text-sm font-medium text-muted-foreground">{t('usageDashboard.comparison.assessments')}</p>
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-lg bg-primary/10 p-3 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">Atual</p>
+                  <p className="text-xs text-muted-foreground mb-1">{t('usageDashboard.comparison.current')}</p>
                   <p className="text-xl font-bold text-primary">{stats.totalAssessments}</p>
                 </div>
                 <div className="rounded-lg bg-muted p-3 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">Anterior</p>
+                  <p className="text-xs text-muted-foreground mb-1">{t('usageDashboard.comparison.previous')}</p>
                   <p className="text-xl font-bold text-muted-foreground">{stats.assessmentsPreviousPeriod}</p>
                 </div>
               </div>
@@ -824,14 +828,14 @@ export function AdminUsageDashboard() {
 
             {/* Answers Comparison */}
             <div className="space-y-3">
-              <p className="text-sm font-medium text-muted-foreground">Respostas</p>
+              <p className="text-sm font-medium text-muted-foreground">{t('usageDashboard.comparison.answers')}</p>
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-lg bg-primary/10 p-3 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">Atual</p>
+                  <p className="text-xs text-muted-foreground mb-1">{t('usageDashboard.comparison.current')}</p>
                   <p className="text-xl font-bold text-primary">{stats.totalAnswers}</p>
                 </div>
                 <div className="rounded-lg bg-muted p-3 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">Anterior</p>
+                  <p className="text-xs text-muted-foreground mb-1">{t('usageDashboard.comparison.previous')}</p>
                   <p className="text-xl font-bold text-muted-foreground">{stats.answersPreviousPeriod}</p>
                 </div>
               </div>
@@ -845,14 +849,14 @@ export function AdminUsageDashboard() {
 
             {/* Engagement Rate Comparison */}
             <div className="space-y-3">
-              <p className="text-sm font-medium text-muted-foreground">Taxa de Engajamento</p>
+              <p className="text-sm font-medium text-muted-foreground">{t('usageDashboard.comparison.engagementRate')}</p>
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-lg bg-primary/10 p-3 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">Atual</p>
+                  <p className="text-xs text-muted-foreground mb-1">{t('usageDashboard.comparison.current')}</p>
                   <p className="text-xl font-bold text-primary">{activeUserPercentage}%</p>
                 </div>
                 <div className="rounded-lg bg-muted p-3 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">Anterior</p>
+                  <p className="text-xs text-muted-foreground mb-1">{t('usageDashboard.comparison.previous')}</p>
                   <p className="text-xl font-bold text-muted-foreground">
                     {stats.totalUsers > 0 ? Math.round((stats.activeUsersPreviousPeriod / stats.totalUsers) * 100) : 0}%
                   </p>
@@ -874,10 +878,10 @@ export function AdminUsageDashboard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Activity className="h-4 w-4" />
-            Gráfico Comparativo
+            {t('usageDashboard.charts.comparative')}
           </CardTitle>
           <CardDescription>
-            Métricas do período atual vs período anterior
+            {t('usageDashboard.charts.comparativeDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -886,17 +890,17 @@ export function AdminUsageDashboard() {
               <BarChart
                 data={[
                   {
-                    metric: 'Usuários Ativos',
+                    metric: t('usageDashboard.comparison.activeUsers'),
                     atual: stats.activeUsersInPeriod,
                     anterior: stats.activeUsersPreviousPeriod,
                   },
                   {
-                    metric: 'Avaliações',
+                    metric: t('usageDashboard.comparison.assessments'),
                     atual: stats.totalAssessments,
                     anterior: stats.assessmentsPreviousPeriod,
                   },
                   {
-                    metric: 'Respostas',
+                    metric: t('usageDashboard.comparison.answers'),
                     atual: stats.totalAnswers,
                     anterior: stats.answersPreviousPeriod,
                   },
@@ -923,8 +927,8 @@ export function AdminUsageDashboard() {
                   }}
                   labelStyle={{ fontWeight: 600, marginBottom: 4 }}
                   formatter={(value: number, name: string) => [
-                    value.toLocaleString('pt-BR'),
-                    name === 'atual' ? `Período Atual (${getPeriodLabel()})` : `Período Anterior`,
+                    value.toLocaleString(),
+                    name === 'atual' ? `${t('usageDashboard.charts.currentPeriod')} (${getPeriodLabel()})` : t('usageDashboard.charts.previousPeriod'),
                   ]}
                 />
                 <Bar 
@@ -948,11 +952,11 @@ export function AdminUsageDashboard() {
           <div className="flex justify-center gap-6 mt-4">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-sm bg-primary" />
-              <span className="text-sm text-muted-foreground">Período Atual</span>
+              <span className="text-sm text-muted-foreground">{t('usageDashboard.charts.currentPeriod')}</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-sm bg-muted-foreground opacity-50" />
-              <span className="text-sm text-muted-foreground">Período Anterior</span>
+              <span className="text-sm text-muted-foreground">{t('usageDashboard.charts.previousPeriod')}</span>
             </div>
           </div>
         </CardContent>
@@ -965,10 +969,10 @@ export function AdminUsageDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4" />
-              Atividade ({getPeriodLabel()})
+              {t('usageDashboard.charts.activity')} ({getPeriodLabel()})
             </CardTitle>
             <CardDescription>
-              {period === '1y' ? 'Respostas registradas por mês' : 'Respostas registradas por dia'}
+              {period === '1y' ? t('usageDashboard.charts.activityByMonth') : t('usageDashboard.charts.activityByDay')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -1010,10 +1014,10 @@ export function AdminUsageDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Shield className="h-4 w-4" />
-              Avaliações por Domínio ({getPeriodLabel()})
+              {t('usageDashboard.charts.byDomain')} ({getPeriodLabel()})
             </CardTitle>
             <CardDescription>
-              Distribuição das avaliações entre domínios
+              {t('usageDashboard.charts.byDomainDesc')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -1047,7 +1051,7 @@ export function AdminUsageDashboard() {
                 </ResponsiveContainer>
               ) : (
                 <div className="h-full flex items-center justify-center text-muted-foreground">
-                  Nenhuma avaliação registrada
+                  {t('usageDashboard.charts.noAssessments')}
                 </div>
               )}
             </div>
@@ -1060,10 +1064,10 @@ export function AdminUsageDashboard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileSpreadsheet className="h-4 w-4" />
-            Frameworks Mais Utilizados ({getPeriodLabel()})
+            {t('usageDashboard.charts.frameworksUsed')} ({getPeriodLabel()})
           </CardTitle>
           <CardDescription>
-            Top 6 frameworks por número de respostas
+            {t('usageDashboard.charts.frameworksUsedDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -1095,7 +1099,7 @@ export function AdminUsageDashboard() {
               </ResponsiveContainer>
             ) : (
               <div className="h-full flex items-center justify-center text-muted-foreground">
-                Nenhum uso de framework registrado
+                {t('usageDashboard.charts.noFrameworkUsage')}
               </div>
             )}
           </div>
@@ -1108,10 +1112,10 @@ export function AdminUsageDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Activity className="h-4 w-4" />
-              Recursos Mais Utilizados ({getPeriodLabel()})
+              {t('usageDashboard.charts.featuresUsed')} ({getPeriodLabel()})
             </CardTitle>
             <CardDescription>
-              Ações mais frequentes registradas no sistema
+              {t('usageDashboard.charts.featuresUsedDesc')}
             </CardDescription>
           </CardHeader>
           <CardContent>
