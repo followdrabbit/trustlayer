@@ -105,7 +105,7 @@ function MockVisualization({ type }: { type: DashboardComponentType }) {
         <div className="flex flex-col gap-1.5 h-full justify-center px-2 py-2">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-orange-500/60" />
+              <div className="h-2 w-2 rounded-full bg-warning/60" />
               <div className="h-2 flex-1 bg-muted-foreground/20 rounded" />
             </div>
           ))}

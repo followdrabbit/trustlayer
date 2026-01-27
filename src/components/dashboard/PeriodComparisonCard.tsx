@@ -183,9 +183,9 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
     const isPositive = inverted ? value < 0 : value > 0;
     if (value === 0) return <Minus className="h-4 w-4 text-muted-foreground" />;
     return isPositive ? (
-      <ArrowUpRight className="h-4 w-4 text-green-600" />
+      <ArrowUpRight className="h-4 w-4 text-success" />
     ) : (
-      <ArrowDownRight className="h-4 w-4 text-red-600" />
+      <ArrowDownRight className="h-4 w-4 text-destructive" />
     );
   };
 
@@ -420,7 +420,7 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
             </div>
             <div className={cn(
               "text-sm font-medium mt-1",
-              (variation?.score || 0) > 0 ? "text-green-600" : (variation?.score || 0) < 0 ? "text-red-600" : "text-muted-foreground"
+              (variation?.score || 0) > 0 ? "text-success" : (variation?.score || 0) < 0 ? "text-destructive" : "text-muted-foreground"
             )}>
               {(variation?.score || 0) > 0 ? '+' : ''}{variation?.score || 0}pp
             </div>
@@ -438,7 +438,7 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
             </div>
             <div className={cn(
               "text-sm font-medium mt-1",
-              (variation?.coverage || 0) > 0 ? "text-green-600" : (variation?.coverage || 0) < 0 ? "text-red-600" : "text-muted-foreground"
+              (variation?.coverage || 0) > 0 ? "text-success" : (variation?.coverage || 0) < 0 ? "text-destructive" : "text-muted-foreground"
             )}>
               {(variation?.coverage || 0) > 0 ? '+' : ''}{variation?.coverage || 0}pp
             </div>
@@ -456,7 +456,7 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
             </div>
             <div className={cn(
               "text-sm font-medium mt-1",
-              (variation?.evidence || 0) > 0 ? "text-green-600" : (variation?.evidence || 0) < 0 ? "text-red-600" : "text-muted-foreground"
+              (variation?.evidence || 0) > 0 ? "text-success" : (variation?.evidence || 0) < 0 ? "text-destructive" : "text-muted-foreground"
             )}>
               {(variation?.evidence || 0) > 0 ? '+' : ''}{variation?.evidence || 0}pp
             </div>
@@ -474,7 +474,7 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
             </div>
             <div className={cn(
               "text-sm font-medium mt-1",
-              (variation?.gaps || 0) < 0 ? "text-green-600" : (variation?.gaps || 0) > 0 ? "text-red-600" : "text-muted-foreground"
+              (variation?.gaps || 0) < 0 ? "text-success" : (variation?.gaps || 0) > 0 ? "text-destructive" : "text-muted-foreground"
             )}>
               {(variation?.gaps || 0) > 0 ? '+' : ''}{variation?.gaps || 0}
             </div>

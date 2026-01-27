@@ -302,7 +302,7 @@ export function FrameworkManagement() {
 
       {/* Limit warning */}
       {!isCustomFrameworksDisabled && frameworkLimit > 0 && (
-        <Alert className={cn(isLimitReached ? "border-amber-500/50 bg-amber-500/10" : "border-muted")}>
+        <Alert className={cn(isLimitReached ? "border-warning/50 bg-warning/10" : "border-muted")}>
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
             {t('settings.frameworkLimitInfo', { current: currentCustomCount, limit: frameworkLimit })}

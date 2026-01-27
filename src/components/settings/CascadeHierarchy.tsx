@@ -265,7 +265,7 @@ export function CascadeHierarchy({ onDomainToggle }: CascadeHierarchyProps) {
                             </Badge>
                           </div>
                           {domain.isEnabled && activeCount > 0 && (
-                            <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                            <p className="text-xs text-success mt-1 flex items-center gap-1">
                               <CheckCircle2 className="h-3 w-3" />
                               {activeCount} ativos
                             </p>
@@ -314,8 +314,8 @@ export function CascadeHierarchy({ onDomainToggle }: CascadeHierarchyProps) {
                                 )}>
                                   <CollapsibleTrigger className="flex items-center justify-between w-full">
                                     <div className="flex items-center gap-3">
-                                      <div className="h-8 w-8 rounded-md bg-amber-500/10 flex items-center justify-center">
-                                        <Shield className="h-4 w-4 text-amber-600" />
+                                      <div className="h-8 w-8 rounded-md bg-warning/10 flex items-center justify-center">
+                                        <Shield className="h-4 w-4 text-warning" />
                                       </div>
                                       <div className="text-left">
                                         <div className="flex items-center gap-2">
@@ -416,13 +416,13 @@ export function CascadeHierarchy({ onDomainToggle }: CascadeHierarchyProps) {
               <p className="text-xs text-muted-foreground">Domínios Ativos</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-amber-600">
+              <p className="text-2xl font-bold text-warning">
                 {Object.values(activeFrameworksPerDomain).reduce((a, b) => a + b, 0)}
               </p>
               <p className="text-xs text-muted-foreground">Frameworks Disponíveis</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-2xl font-bold text-success">
                 {defaultQuestions.filter(q => {
                   const enabledDomainIds = domains.filter(d => d.isEnabled).map(d => d.domainId);
                   return enabledDomainIds.includes(q.securityDomainId || '');

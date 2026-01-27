@@ -289,7 +289,7 @@ export function AIAssistantChat() {
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {getAllCommands().filter(c => c.category === 'ui').map(cmd => (
-                        <Badge key={cmd.id} variant="secondary" className="text-xs cursor-pointer bg-green-500/10 text-green-700 dark:text-green-400 hover:bg-green-500/20" onClick={() => setInputValue(cmd.description)}>
+                        <Badge key={cmd.id} variant="secondary" className="text-xs cursor-pointer bg-success/10 text-success hover:bg-success/20" onClick={() => setInputValue(cmd.description)}>
                           {cmd.description}
                         </Badge>
                       ))}
@@ -541,8 +541,8 @@ export function AIAssistantChat() {
             <div className="flex items-center gap-2 mt-2">
               <div className={cn(
                 "flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] sm:text-xs font-medium transition-colors",
-                isVoiceVerified === true && "bg-green-500/10 text-green-600 dark:text-green-400",
-                isVoiceVerified === false && "bg-red-500/10 text-red-600 dark:text-red-400",
+                isVoiceVerified === true && "bg-success/10 text-success",
+                isVoiceVerified === false && "bg-destructive/10 text-destructive",
                 isVoiceVerified === null && "bg-muted text-muted-foreground"
               )}>
                 <Fingerprint className="h-3 w-3" />
@@ -574,7 +574,7 @@ export function AIAssistantChat() {
                       variant="outline" 
                       className={cn(
                         "text-[9px] px-1.5 py-0 h-4 cursor-default",
-                        isVoiceVerified ? "border-green-500/50" : "border-red-500/50"
+                        isVoiceVerified ? "border-success/50" : "border-destructive/50"
                       )}
                     >
                       {Math.round(verificationResult.confidence * 100)}% confiança

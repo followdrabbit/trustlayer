@@ -60,7 +60,7 @@ const ENTITY_COLORS = {
   answer: 'hsl(142, 76%, 36%)',
 };
 
-const SEVERITY_COLORS = {
+const SEVERITY_COLORS: Record<string, string> = {
   high: 'text-destructive bg-destructive/10 border-destructive/30',
   medium: 'text-warning bg-warning/10 border-warning/30',
   low: 'text-primary bg-primary/10 border-primary/30',
@@ -272,15 +272,15 @@ export function AuditLogsPanel() {
                       <X className="h-4 w-4" />
                     </Button>
                     <AlertTitle className="flex items-center gap-2 pr-8">
-                      <Badge 
-                        variant="outline" 
-                        className={cn(
-                          "text-xs",
-                          alert.severity === 'high' && "border-red-500 text-red-600",
-                          alert.severity === 'medium' && "border-amber-500 text-amber-600",
-                          alert.severity === 'low' && "border-blue-500 text-blue-600"
-                        )}
-                      >
+                    <Badge 
+                      variant="outline" 
+                      className={cn(
+                        "text-xs",
+                        alert.severity === 'high' && "border-destructive/50 text-destructive",
+                        alert.severity === 'medium' && "border-warning/50 text-warning",
+                        alert.severity === 'low' && "border-primary/50 text-primary"
+                      )}
+                    >
                         {t(`auditLogs.suspiciousAccess.severity.${alert.severity}`)}
                       </Badge>
                       <span className="text-sm font-medium">
@@ -349,8 +349,8 @@ export function AuditLogsPanel() {
         <Card>
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                <Activity className="h-5 w-5 text-blue-600" />
+              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Activity className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">{t('auditLogs.totalEvents')}</p>
@@ -363,8 +363,8 @@ export function AuditLogsPanel() {
         <Card>
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                <User className="h-5 w-5 text-purple-600" />
+              <div className="h-10 w-10 rounded-lg bg-accent/50 flex items-center justify-center">
+                <User className="h-5 w-5 text-accent-foreground" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">{t('auditLogs.uniqueUsers')}</p>
@@ -377,8 +377,8 @@ export function AuditLogsPanel() {
         <Card>
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                <Globe className="h-5 w-5 text-green-600" />
+              <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center">
+                <Globe className="h-5 w-5 text-success" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">{t('auditLogs.uniqueIPs')}</p>
@@ -391,8 +391,8 @@ export function AuditLogsPanel() {
         <Card>
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                <Clock className="h-5 w-5 text-amber-600" />
+              <div className="h-10 w-10 rounded-lg bg-warning/10 flex items-center justify-center">
+                <Clock className="h-5 w-5 text-warning" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">{t('auditLogs.period')}</p>

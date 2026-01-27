@@ -97,12 +97,12 @@ const SIZE_PRESETS = [
 // Color options for component accent
 const ACCENT_COLORS = [
   { value: 'default', label: 'Padrão', class: 'bg-primary' },
-  { value: 'blue', label: 'Azul', class: 'bg-blue-500' },
-  { value: 'green', label: 'Verde', class: 'bg-green-500' },
-  { value: 'orange', label: 'Laranja', class: 'bg-orange-500' },
-  { value: 'purple', label: 'Roxo', class: 'bg-purple-500' },
+  { value: 'blue', label: 'Azul', class: 'bg-primary' },
+  { value: 'green', label: 'Verde', class: 'bg-success' },
+  { value: 'orange', label: 'Laranja', class: 'bg-warning' },
+  { value: 'purple', label: 'Roxo', class: 'bg-accent' },
   { value: 'red', label: 'Vermelho', class: 'bg-destructive' },
-  { value: 'cyan', label: 'Ciano', class: 'bg-cyan-500' },
+  { value: 'cyan', label: 'Ciano', class: 'bg-secondary' },
 ];
 
 export function ComponentConfigPanel({
