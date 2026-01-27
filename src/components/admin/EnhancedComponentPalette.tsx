@@ -79,26 +79,26 @@ const categoryConfig: Record<string, {
   kpi: {
     icon: Hash,
     labelKey: 'admin.dashboards.categories.kpi',
-    color: 'text-blue-600 dark:text-blue-400',
-    bgColor: 'bg-blue-500/10 border-blue-500/20',
+    color: 'text-primary',
+    bgColor: 'bg-primary/10 border-primary/20',
   },
   chart: {
     icon: BarChart2,
     labelKey: 'admin.dashboards.categories.chart',
-    color: 'text-green-600 dark:text-green-400',
-    bgColor: 'bg-green-500/10 border-green-500/20',
+    color: 'text-success',
+    bgColor: 'bg-success/10 border-success/20',
   },
   list: {
     icon: AlertTriangle,
     labelKey: 'admin.dashboards.categories.list',
-    color: 'text-orange-600 dark:text-orange-400',
-    bgColor: 'bg-orange-500/10 border-orange-500/20',
+    color: 'text-warning',
+    bgColor: 'bg-warning/20 border-warning/20',
   },
   control: {
     icon: Layers,
     labelKey: 'admin.dashboards.categories.control',
-    color: 'text-purple-600 dark:text-purple-400',
-    bgColor: 'bg-purple-500/10 border-purple-500/20',
+    color: 'text-accent-foreground',
+    bgColor: 'bg-accent border-accent',
   },
 };
 
@@ -221,7 +221,7 @@ export function EnhancedComponentPalette({
                           className={cn(
                             'h-5 w-5 rounded flex items-center justify-center transition-colors',
                             isFavorite 
-                              ? 'text-yellow-500 hover:text-yellow-600' 
+                              ? 'text-warning hover:text-warning/80' 
                               : 'text-muted-foreground/30 hover:text-muted-foreground opacity-0 group-hover:opacity-100'
                           )}
                           onClick={(e) => {
@@ -361,11 +361,11 @@ export function EnhancedComponentPalette({
                       variant="ghost"
                       className={cn(
                         'w-full justify-between h-auto py-2 px-3',
-                        expandedCategories.includes('favorites') && 'bg-yellow-500/10'
+                        expandedCategories.includes('favorites') && 'bg-warning/10'
                       )}
                     >
                       <div className="flex items-center gap-2">
-                        <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                        <Star className="h-4 w-4 text-warning fill-warning" />
                         <span className="font-medium text-sm">Favoritos</span>
                         <Badge variant="secondary" className="text-[10px]">
                           {favorites.length}

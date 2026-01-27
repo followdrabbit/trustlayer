@@ -72,22 +72,22 @@ const editorModes: {
 
 const colorClasses: Record<string, { bg: string; border: string; text: string; accent: string }> = {
   purple: {
-    bg: 'bg-purple-500/10',
-    border: 'border-purple-500/30',
-    text: 'text-purple-600 dark:text-purple-400',
-    accent: 'bg-purple-500',
+    bg: 'bg-accent',
+    border: 'border-accent',
+    text: 'text-accent-foreground',
+    accent: 'bg-accent-foreground',
   },
   blue: {
-    bg: 'bg-blue-500/10',
-    border: 'border-blue-500/30',
-    text: 'text-blue-600 dark:text-blue-400',
-    accent: 'bg-blue-500',
+    bg: 'bg-primary/10',
+    border: 'border-primary/30',
+    text: 'text-primary',
+    accent: 'bg-primary',
   },
   green: {
-    bg: 'bg-green-500/10',
-    border: 'border-green-500/30',
-    text: 'text-green-600 dark:text-green-400',
-    accent: 'bg-green-500',
+    bg: 'bg-success/10',
+    border: 'border-success/30',
+    text: 'text-success',
+    accent: 'bg-success',
   },
 };
 

@@ -69,26 +69,26 @@ const categoryConfig: Record<string, {
   kpi: {
     icon: Hash,
     labelKey: 'admin.dashboards.categories.kpi',
-    color: 'text-blue-600 dark:text-blue-400',
-    bgColor: 'bg-blue-500/10 border-blue-500/20',
+    color: 'text-primary',
+    bgColor: 'bg-primary/10 border-primary/20',
   },
   chart: {
     icon: BarChart2,
     labelKey: 'admin.dashboards.categories.chart',
-    color: 'text-green-600 dark:text-green-400',
-    bgColor: 'bg-green-500/10 border-green-500/20',
+    color: 'text-success',
+    bgColor: 'bg-success/10 border-success/20',
   },
   list: {
     icon: AlertTriangle,
     labelKey: 'admin.dashboards.categories.list',
-    color: 'text-orange-600 dark:text-orange-400',
-    bgColor: 'bg-orange-500/10 border-orange-500/20',
+    color: 'text-warning',
+    bgColor: 'bg-warning/20 border-warning/20',
   },
   control: {
     icon: Layers,
     labelKey: 'admin.dashboards.categories.control',
-    color: 'text-purple-600 dark:text-purple-400',
-    bgColor: 'bg-purple-500/10 border-purple-500/20',
+    color: 'text-accent-foreground',
+    bgColor: 'bg-accent border-accent',
   },
 };
 

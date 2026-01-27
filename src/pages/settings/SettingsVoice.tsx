@@ -196,7 +196,7 @@ export default function SettingsVoice() {
           icon={Volume2}
           title={t('profile.voiceSettings', 'Configurações de Voz')}
           description={t('profile.voiceSettingsDescription', 'Configure síntese e reconhecimento de voz')}
-          iconClassName="text-blue-600 bg-blue-500/10 dark:text-blue-400"
+          iconClassName="text-primary bg-primary/10"
         />
       </StaggerItem>
 
