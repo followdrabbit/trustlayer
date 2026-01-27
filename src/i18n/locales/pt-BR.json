@@ -3097,5 +3097,142 @@
       "guides": "Guias",
       "grid": "Grid"
     }
+  },
+  "adminUsersPanel": {
+    "title": "Gerenciamento de Usuários",
+    "description": "Gerencie usuários e suas permissões no sistema",
+    "inviteUser": "Convidar Usuário",
+    "searchPlaceholder": "Buscar usuários...",
+    "columns": {
+      "user": "Usuário",
+      "email": "Email",
+      "roles": "Roles",
+      "createdAt": "Criado em"
+    },
+    "noUsers": "Nenhum usuário encontrado",
+    "noName": "Sem nome",
+    "loadError": "Erro ao carregar usuários",
+    "roles": {
+      "admin": "Admin",
+      "moderator": "Moderador",
+      "user": "Usuário"
+    },
+    "actions": {
+      "label": "Ações",
+      "manageRoles": "Gerenciar Roles",
+      "removeAdmin": "Remover Admin"
+    },
+    "dialog": {
+      "title": "Gerenciar Roles",
+      "description": "Gerenciar as roles de {{name}}",
+      "currentRoles": "Roles Atuais",
+      "noRoles": "Nenhuma role atribuída",
+      "addRole": "Adicionar Role",
+      "selectRole": "Selecione uma role"
+    },
+    "toast": {
+      "roleAdded": "Role adicionada com sucesso",
+      "roleRemoved": "Role removida com sucesso",
+      "roleExists": "O usuário já possui esta role",
+      "addError": "Erro ao adicionar role",
+      "removeError": "Erro ao remover role"
+    }
+  },
+  "aiProvidersPanel": {
+    "requiresApiKey": "Requer API Key",
+    "local": "Local",
+    "default": "Padrão",
+    "disabled": "Desativado",
+    "modelNotSet": "Modelo não definido",
+    "setAsDefault": "Definir como padrão",
+    "deleteProvider": "Excluir Provedor",
+    "deleteConfirm": "Tem certeza que deseja excluir \"{{name}}\"? Esta ação não pode ser desfeita.",
+    "temp": "Temp",
+    "maxTokens": "Max Tokens",
+    "tabs": {
+      "basic": "Básico",
+      "advanced": "Avançado"
+    },
+    "form": {
+      "name": "Nome",
+      "namePlaceholder": "Meu provedor",
+      "model": "Modelo",
+      "selectModel": "Selecione um modelo",
+      "modelId": "ID do Modelo",
+      "modelIdPlaceholder": "gpt-4, claude-3, etc.",
+      "apiKey": "API Key",
+      "apiKeyPlaceholder": "sk-...",
+      "keepCurrentKey": "Deixe em branco para manter a chave atual",
+      "endpointUrl": "URL do Endpoint",
+      "ollamaHint": "Certifique-se de que o Ollama está rodando localmente",
+      "enabled": "Ativado",
+      "setDefault": "Definir como padrão",
+      "temperature": "Temperatura",
+      "temperatureHint": "Valores mais baixos = respostas mais focadas. Mais altos = mais criativas.",
+      "systemPrompt": "System Prompt",
+      "systemPromptPlaceholder": "Instruções personalizadas para o modelo..."
+    },
+    "toast": {
+      "nameRequired": "Nome é obrigatório",
+      "updated": "Provedor atualizado",
+      "added": "Provedor adicionado",
+      "deleted": "Provedor removido"
+    }
+  },
+  "siemPanel": {
+    "formatDescriptions": {
+      "json": "Formato JSON padrão, amplamente suportado",
+      "cef": "Common Event Format (ArcSight, Splunk)",
+      "leef": "Log Event Extended Format (IBM QRadar)",
+      "syslog": "Formato Syslog RFC 5424"
+    },
+    "authTypes": {
+      "none": "Sem Autenticação",
+      "bearer": "Bearer Token",
+      "basic": "Basic Auth",
+      "api_key": "API Key"
+    },
+    "entityTypes": {
+      "framework": "Framework",
+      "question": "Questão",
+      "setting": "Configuração",
+      "answer": "Resposta"
+    },
+    "actionTypes": {
+      "create": "Criar",
+      "update": "Atualizar",
+      "delete": "Excluir",
+      "enable": "Ativar",
+      "disable": "Desativar"
+    },
+    "form": {
+      "namePlaceholder": "Splunk Produção",
+      "endpointPlaceholder": "https://seu-siem.exemplo.com/api/events"
+    }
+  },
+  "templateDialog": {
+    "loadTitle": "Carregar Template",
+    "loadDescription": "Selecione um template salvo para carregar",
+    "searchPlaceholder": "Buscar templates...",
+    "myTemplates": "Meus Templates",
+    "publicTemplates": "Templates Públicos",
+    "noTemplatesYet": "Você ainda não salvou nenhum template",
+    "noPublicTemplates": "Nenhum template público disponível",
+    "loadTemplate": "Carregar Template",
+    "loadError": "Erro ao carregar templates",
+    "templateDeleted": "Template excluído",
+    "deleteError": "Erro ao excluir template",
+    "templateLoaded": "Template carregado",
+    "templateLoadedDesc": "Layout do template \"{{name}}\" foi aplicado",
+    "categories": {
+      "executive": "Executivo",
+      "operational": "Operacional",
+      "technical": "Técnico",
+      "compliance": "Compliance",
+      "custom": "Personalizado"
+    },
+    "usedCount": "Usado {{count}}x",
+    "createdAt": "Criado em {{date}}",
+    "cols": "cols"
   }
 }
