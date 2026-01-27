@@ -59,23 +59,23 @@ interface ChartDataPoint {
 const HEALTH_STATUS_CONFIG = {
   healthy: {
     icon: CheckCircle,
-    color: 'text-green-600',
-    bgColor: 'bg-green-500/10',
-    borderColor: 'border-green-500/30',
+    color: 'text-success',
+    bgColor: 'bg-success/10',
+    borderColor: 'border-success/30',
     label: 'healthy',
   },
   degraded: {
     icon: AlertTriangle,
-    color: 'text-amber-600',
-    bgColor: 'bg-amber-500/10',
-    borderColor: 'border-amber-500/30',
+    color: 'text-warning',
+    bgColor: 'bg-warning/20',
+    borderColor: 'border-warning/30',
     label: 'degraded',
   },
   unhealthy: {
     icon: XCircle,
-    color: 'text-red-600',
-    bgColor: 'bg-red-500/10',
-    borderColor: 'border-red-500/30',
+    color: 'text-destructive',
+    bgColor: 'bg-destructive/10',
+    borderColor: 'border-destructive/30',
     label: 'unhealthy',
   },
   unknown: {

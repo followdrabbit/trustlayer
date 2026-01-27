@@ -156,9 +156,9 @@ export function VersionComparisonView({ versions, onRevert, reverting }: Version
                     variant="secondary" 
                     className={cn(
                       "text-xs shrink-0",
-                      version.changeType === 'create' && "bg-green-500/10 text-green-600",
-                      version.changeType === 'update' && "bg-blue-500/10 text-blue-600",
-                      version.changeType === 'revert' && "bg-orange-500/10 text-orange-600"
+                      version.changeType === 'create' && "bg-success/10 text-success",
+                      version.changeType === 'update' && "bg-primary/10 text-primary",
+                      version.changeType === 'revert' && "bg-warning/20 text-warning"
                     )}
                   >
                     {CHANGE_TYPE_LABELS[version.changeType]}

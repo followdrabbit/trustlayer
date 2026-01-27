@@ -136,17 +136,17 @@ export function STTConfigurationCard({ settings, onSave, isSaving, disabled }: S
                   </p>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {provider.features.realtime && (
-                      <Badge variant="outline" className="text-xs bg-green-500/10 text-green-600 border-green-500/30">
+                      <Badge variant="outline" className="text-xs bg-success/10 text-success border-success/30">
                         Tempo Real
                       </Badge>
                     )}
                     {provider.features.fileUpload && (
-                      <Badge variant="outline" className="text-xs bg-blue-500/10 text-blue-600 border-blue-500/30">
+                      <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/30">
                         Upload de Áudio
                       </Badge>
                     )}
                     {provider.features.streaming && (
-                      <Badge variant="outline" className="text-xs bg-purple-500/10 text-purple-600 border-purple-500/30">
+                      <Badge variant="outline" className="text-xs bg-accent text-accent-foreground border-accent">
                         Streaming
                       </Badge>
                     )}
@@ -278,9 +278,9 @@ export function STTConfigurationCard({ settings, onSave, isSaving, disabled }: S
             </Button>
             
             {testStatus === 'success' && (
-              <Alert className="flex-1 py-2 border-green-500/30 bg-green-500/10">
-                <CheckCircle className="h-4 w-4 text-green-600" />
-                <AlertDescription className="text-green-600 text-sm">
+              <Alert className="flex-1 py-2 border-success/30 bg-success/10">
+                <CheckCircle className="h-4 w-4 text-success" />
+                <AlertDescription className="text-success text-sm">
                   {t('profile.connectionSuccess', 'Conexão estabelecida com sucesso!')}
                 </AlertDescription>
               </Alert>
@@ -299,9 +299,9 @@ export function STTConfigurationCard({ settings, onSave, isSaving, disabled }: S
 
         {/* Web Speech API Info */}
         {settings.stt_provider === 'web-speech-api' && (
-          <Alert className="bg-blue-500/10 border-blue-500/30">
-            <Globe className="h-4 w-4 text-blue-600" />
-            <AlertDescription className="text-sm text-blue-700 dark:text-blue-400">
+          <Alert className="bg-primary/10 border-primary/30">
+            <Globe className="h-4 w-4 text-primary" />
+            <AlertDescription className="text-sm text-primary">
               {t('profile.webSpeechInfo', 'A Web Speech API é processada pelo navegador. No Chrome, a transcrição é enviada aos servidores do Google. O Firefox usa processamento local.')}
             </AlertDescription>
           </Alert>

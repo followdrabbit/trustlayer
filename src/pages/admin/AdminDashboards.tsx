@@ -167,15 +167,15 @@ export default function AdminDashboards() {
   const getColorClass = (color: string) => {
     const colorMap: Record<string, string> = {
       primary: 'bg-primary/10 text-primary border-primary/20',
-      blue: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
-      green: 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20',
-      purple: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
-      orange: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20',
+      blue: 'bg-primary/10 text-primary border-primary/20',
+      green: 'bg-success/10 text-success border-success/20',
+      purple: 'bg-accent text-accent-foreground border-accent',
+      orange: 'bg-warning/20 text-warning border-warning/20',
       red: 'bg-destructive/10 text-destructive border-destructive/20',
-      yellow: 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/20',
-      pink: 'bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20',
-      cyan: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20',
-      indigo: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
+      yellow: 'bg-warning/20 text-warning border-warning/20',
+      pink: 'bg-destructive/10 text-destructive border-destructive/20',
+      cyan: 'bg-primary/10 text-primary border-primary/20',
+      indigo: 'bg-primary/10 text-primary border-primary/20',
     };
     return colorMap[color] || colorMap.primary;
   };
