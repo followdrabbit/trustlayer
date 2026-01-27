@@ -411,3 +411,123 @@ export function getFilterVariantColors(variant: string) {
 export function getCalloutColors(type: 'info' | 'warning' | 'error' | 'success') {
   return CALLOUT_COLORS[type] || CALLOUT_COLORS.info;
 }
+
+// Criticality colors - use for gap/risk criticality badges
+export const CRITICALITY_COLORS = {
+  critical: {
+    bg: 'bg-destructive/10',
+    text: 'text-destructive',
+    border: 'border-destructive/30',
+    dark: 'dark:bg-destructive/20',
+  },
+  high: {
+    bg: 'bg-warning/20',
+    text: 'text-warning',
+    border: 'border-warning/30',
+    dark: 'dark:bg-warning/30',
+  },
+  medium: {
+    bg: 'bg-primary/10',
+    text: 'text-primary',
+    border: 'border-primary/30',
+    dark: 'dark:bg-primary/20',
+  },
+  low: {
+    bg: 'bg-success/10',
+    text: 'text-success',
+    border: 'border-success/30',
+    dark: 'dark:bg-success/20',
+  },
+} as const;
+
+// Framework category colors - use for framework type badges
+export const FRAMEWORK_CATEGORY_COLORS = {
+  core: {
+    bg: 'bg-primary/10',
+    text: 'text-primary',
+    dark: 'dark:bg-primary/20',
+  },
+  'high-value': {
+    bg: 'bg-warning/10',
+    text: 'text-warning',
+    dark: 'dark:bg-warning/20',
+  },
+  'tech-focused': {
+    bg: 'bg-primary/10',
+    text: 'text-primary',
+    dark: 'dark:bg-primary/20',
+  },
+} as const;
+
+// Voice quality colors - use for voice profile quality feedback
+export const VOICE_QUALITY_COLORS = {
+  excellent: {
+    bg: 'bg-success/10',
+    text: 'text-success',
+    border: 'border-success/30',
+  },
+  good: {
+    bg: 'bg-warning/20',
+    text: 'text-warning',
+    border: 'border-warning/30',
+  },
+  poor: {
+    bg: 'bg-destructive/10',
+    text: 'text-destructive',
+    border: 'border-destructive/30',
+  },
+} as const;
+
+// Unsaved state colors - use for unsaved changes indicators
+export const UNSAVED_INDICATOR_COLORS = {
+  text: 'text-warning',
+  dark: 'dark:text-warning',
+} as const;
+
+// Coverage bar colors - use for progress/coverage indicators
+export const COVERAGE_BAR_COLORS = {
+  fill: 'bg-primary',
+  track: 'bg-muted',
+} as const;
+
+// Status badge colors - use for domain/framework status badges
+export const DOMAIN_STATUS_COLORS = {
+  incomplete: {
+    bg: 'bg-muted',
+    text: 'text-muted-foreground',
+    dark: 'dark:bg-muted dark:text-muted-foreground',
+  },
+  'at-risk': {
+    bg: 'bg-destructive/10',
+    text: 'text-destructive',
+    dark: 'dark:bg-destructive/20 dark:text-destructive',
+  },
+  'on-track': {
+    bg: 'bg-success/10',
+    text: 'text-success',
+    dark: 'dark:bg-success/20 dark:text-success',
+  },
+} as const;
+
+// Helper function to get criticality colors
+export function getCriticalityColors(criticality: string) {
+  const normalized = criticality.toLowerCase();
+  return CRITICALITY_COLORS[normalized as keyof typeof CRITICALITY_COLORS] || CRITICALITY_COLORS.medium;
+}
+
+// Helper function to get framework category colors
+export function getFrameworkCategoryColors(category: string) {
+  return FRAMEWORK_CATEGORY_COLORS[category as keyof typeof FRAMEWORK_CATEGORY_COLORS] || FRAMEWORK_CATEGORY_COLORS.core;
+}
+
+// Helper function to get voice quality colors
+export function getVoiceQualityColors(quality: number) {
+  if (quality >= 0.7) return VOICE_QUALITY_COLORS.excellent;
+  if (quality >= 0.4) return VOICE_QUALITY_COLORS.good;
+  return VOICE_QUALITY_COLORS.poor;
+}
+
+// Helper function to get domain status colors
+export function getDomainStatusColors(status: string) {
+  return DOMAIN_STATUS_COLORS[status as keyof typeof DOMAIN_STATUS_COLORS] || DOMAIN_STATUS_COLORS.incomplete;
+}

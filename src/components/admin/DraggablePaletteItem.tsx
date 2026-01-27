@@ -22,6 +22,7 @@ import {
   DashboardComponentType,
   COMPONENT_TYPE_METADATA,
 } from '@/lib/dashboardConfig';
+import { getCategoryColors } from '@/lib/colorTokens';
 
 interface DraggablePaletteItemProps {
   type: DashboardComponentType;
@@ -44,18 +45,11 @@ const componentIcons: Record<DashboardComponentType, React.ElementType> = {
   domain_indicators: Activity,
 };
 
-const categoryColors: Record<string, { bg: string; border: string; text: string }> = {
-  kpi: { bg: 'bg-blue-500/10', border: 'border-blue-500/40', text: 'text-blue-600 dark:text-blue-400' },
-  chart: { bg: 'bg-green-500/10', border: 'border-green-500/40', text: 'text-green-600 dark:text-green-400' },
-  list: { bg: 'bg-orange-500/10', border: 'border-orange-500/40', text: 'text-orange-600 dark:text-orange-400' },
-  control: { bg: 'bg-purple-500/10', border: 'border-purple-500/40', text: 'text-purple-600 dark:text-purple-400' },
-};
-
 export function DraggablePaletteItem({ type, onAdd }: DraggablePaletteItemProps) {
   const { t } = useTranslation();
   const meta = COMPONENT_TYPE_METADATA[type];
   const Icon = componentIcons[type];
-  const colors = categoryColors[meta.category];
+  const colors = getCategoryColors(meta.category);
 
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `palette-${type}`,
@@ -109,7 +103,7 @@ export function PaletteItemDragOverlay({ type }: { type: DashboardComponentType 
   const { t } = useTranslation();
   const meta = COMPONENT_TYPE_METADATA[type];
   const Icon = componentIcons[type];
-  const colors = categoryColors[meta.category];
+  const colors = getCategoryColors(meta.category);
 
   return (
     <div className={cn(

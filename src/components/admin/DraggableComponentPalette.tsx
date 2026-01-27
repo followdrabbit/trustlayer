@@ -34,6 +34,7 @@ import {
   COMPONENT_TYPE_METADATA,
 } from '@/lib/dashboardConfig';
 import { DraggablePaletteItem } from './DraggablePaletteItem';
+import { getCategoryColors, CATEGORY_COLORS } from '@/lib/colorTokens';
 
 interface DraggableComponentPaletteProps {
   onAddComponent: (type: DashboardComponentType) => void;
@@ -58,32 +59,22 @@ const componentIcons: Record<DashboardComponentType, React.ElementType> = {
 const categoryConfig: Record<string, {
   icon: React.ElementType;
   labelKey: string;
-  color: string;
-  bgColor: string;
 }> = {
   kpi: {
     icon: Hash,
     labelKey: 'admin.dashboards.categories.kpi',
-    color: 'text-blue-600 dark:text-blue-400',
-    bgColor: 'bg-blue-500/10 border-blue-500/20',
   },
   chart: {
     icon: BarChart2,
     labelKey: 'admin.dashboards.categories.chart',
-    color: 'text-green-600 dark:text-green-400',
-    bgColor: 'bg-green-500/10 border-green-500/20',
   },
   list: {
     icon: AlertTriangle,
     labelKey: 'admin.dashboards.categories.list',
-    color: 'text-orange-600 dark:text-orange-400',
-    bgColor: 'bg-orange-500/10 border-orange-500/20',
   },
   control: {
     icon: Layers,
     labelKey: 'admin.dashboards.categories.control',
-    color: 'text-purple-600 dark:text-purple-400',
-    bgColor: 'bg-purple-500/10 border-purple-500/20',
   },
 };
 
@@ -174,6 +165,7 @@ export function DraggableComponentPalette({ onAddComponent }: DraggableComponent
             const catConfig = categoryConfig[category];
             const CategoryIcon = catConfig.icon;
             const isExpanded = expandedCategories.includes(category);
+            const categoryColors = getCategoryColors(category);
 
             return (
               <Collapsible
@@ -185,11 +177,11 @@ export function DraggableComponentPalette({ onAddComponent }: DraggableComponent
                   <div
                     className={cn(
                       'flex items-center justify-between w-full px-3 py-2 rounded-lg transition-colors hover:bg-muted/50',
-                      isExpanded && catConfig.bgColor
+                      isExpanded && cn(categoryColors.bg, categoryColors.border, 'border')
                     )}
                   >
                     <div className="flex items-center gap-2">
-                      <CategoryIcon className={cn('h-4 w-4', catConfig.color)} />
+                      <CategoryIcon className={cn('h-4 w-4', categoryColors.text)} />
                       <span className="font-medium text-xs">
                         {t(catConfig.labelKey, category)}
                       </span>

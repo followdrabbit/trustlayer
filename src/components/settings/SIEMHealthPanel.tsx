@@ -511,7 +511,7 @@ export function SIEMHealthPanel() {
                             <p className="text-muted-foreground">{t('siemHealth.failures')}</p>
                             <p className={cn(
                               "font-medium",
-                              (integration.consecutiveFailures || 0) > 0 && "text-red-600"
+                              (integration.consecutiveFailures || 0) > 0 && "text-destructive"
                             )}>
                               {integration.consecutiveFailures || 0}
                             </p>
@@ -521,14 +521,14 @@ export function SIEMHealthPanel() {
                         {/* Last Activity */}
                         {integration.lastSuccessAt && (
                           <p className="text-xs text-muted-foreground flex items-center gap-1">
-                            <CheckCircle className="h-3 w-3 text-green-600" />
+                            <CheckCircle className="h-3 w-3 text-success" />
                             {t('siemHealth.lastSuccess')}: {format(new Date(integration.lastSuccessAt), 'dd/MM HH:mm', { locale })}
                           </p>
                         )}
 
                         {/* Error Message */}
                         {integration.lastErrorMessage && integration.consecutiveFailures && integration.consecutiveFailures > 0 && (
-                          <div className="p-2 rounded bg-red-500/10 text-xs text-red-600">
+                          <div className="p-2 rounded bg-destructive/10 text-xs text-destructive">
                             {integration.lastErrorMessage}
                           </div>
                         )}

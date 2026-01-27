@@ -378,7 +378,7 @@ export default function Dashboard() {
                           <div className="flex items-center gap-2">
                             <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
                               <div 
-                                className="h-full bg-blue-500" 
+                                className="h-full bg-primary" 
                                 style={{ width: `${dm.coverage * 100}%` }}
                               />
                             </div>
@@ -403,9 +403,9 @@ export default function Dashboard() {
                         <td>
                           <span className={cn(
                             "text-xs px-2 py-1 rounded",
-                            status === 'incomplete' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' :
-                            status === 'at-risk' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' :
-                            'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
+                            status === 'incomplete' ? 'bg-muted text-muted-foreground' :
+                            status === 'at-risk' ? 'bg-destructive/10 text-destructive dark:bg-destructive/20' :
+                            'bg-success/10 text-success dark:bg-success/20'
                           )}>
                             {getStatusLabel(status)}
                           </span>
@@ -493,7 +493,7 @@ export default function Dashboard() {
                           <div className="flex items-center gap-2">
                             <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
                               <div 
-                                className="h-full bg-blue-500" 
+                                className="h-full bg-primary" 
                                 style={{ width: `${fc.coverage}%` }}
                               />
                             </div>
@@ -517,9 +517,9 @@ export default function Dashboard() {
                         <td>
                           <span className={cn(
                             "text-xs px-2 py-1 rounded",
-                            status === 'incomplete' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' :
-                            status === 'at-risk' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' :
-                            'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
+                            status === 'incomplete' ? 'bg-muted text-muted-foreground' :
+                            status === 'at-risk' ? 'bg-destructive/10 text-destructive dark:bg-destructive/20' :
+                            'bg-success/10 text-success dark:bg-success/20'
                           )}>
                             {getStatusLabel(status)}
                           </span>
@@ -692,9 +692,9 @@ export default function Dashboard() {
                         <td>
                           <span className={cn(
                             "text-xs px-2 py-1 rounded",
-                            gap.response === 'Não respondido' ? 'bg-gray-100 text-gray-700' :
-                            gap.response === 'Não' ? 'bg-red-100 text-red-700' :
-                            'bg-amber-100 text-amber-700'
+                            gap.response === 'Não respondido' ? 'bg-muted text-muted-foreground' :
+                            gap.response === 'Não' ? 'bg-destructive/10 text-destructive' :
+                            'bg-warning/20 text-warning'
                           )}>
                             {gap.response}
                           </span>

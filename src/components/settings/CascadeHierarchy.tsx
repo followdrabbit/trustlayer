@@ -191,15 +191,15 @@ export function CascadeHierarchy({ onDomainToggle }: CascadeHierarchyProps) {
             </div>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
             <div className="flex items-center gap-2">
-              <div className="h-4 w-4 rounded bg-amber-500/20 flex items-center justify-center">
-                <Shield className="h-3 w-3 text-amber-600" />
+              <div className="h-4 w-4 rounded bg-warning/20 flex items-center justify-center">
+                <Shield className="h-3 w-3 text-warning" />
               </div>
               <span className="text-muted-foreground">Frameworks</span>
             </div>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
             <div className="flex items-center gap-2">
-              <div className="h-4 w-4 rounded bg-green-500/20 flex items-center justify-center">
-                <BookOpen className="h-3 w-3 text-green-600" />
+              <div className="h-4 w-4 rounded bg-success/20 flex items-center justify-center">
+                <BookOpen className="h-3 w-3 text-success" />
               </div>
               <span className="text-muted-foreground">Perguntas</span>
             </div>
@@ -338,7 +338,7 @@ export function CascadeHierarchy({ onDomainToggle }: CascadeHierarchyProps) {
                                         {fwQuestionCount} perguntas
                                       </Badge>
                                       {isAvailable ? (
-                                        <Badge variant="outline" className="text-xs text-green-600 border-green-200 bg-green-50">
+                                        <Badge variant="outline" className="text-xs text-success border-success/30 bg-success/10">
                                           <CheckCircle2 className="h-3 w-3 mr-1" />
                                           Ativo
                                         </Badge>
@@ -368,8 +368,8 @@ export function CascadeHierarchy({ onDomainToggle }: CascadeHierarchyProps) {
                                       </div>
                                       
                                       {isAvailable && fwQuestionCount > 0 && (
-                                        <div className="mt-3 p-2 rounded bg-green-50 border border-green-200">
-                                          <div className="flex items-center gap-2 text-xs text-green-700">
+                                        <div className="mt-3 p-2 rounded bg-success/10 border border-success/20">
+                                          <div className="flex items-center gap-2 text-xs text-success">
                                             <BookOpen className="h-3 w-3" />
                                             <span>
                                               {fwQuestionCount} perguntas disponíveis na avaliação
@@ -379,8 +379,8 @@ export function CascadeHierarchy({ onDomainToggle }: CascadeHierarchyProps) {
                                       )}
                                       
                                       {!domain.isEnabled && (
-                                        <div className="mt-3 p-2 rounded bg-amber-50 border border-amber-200">
-                                          <div className="flex items-center gap-2 text-xs text-amber-700">
+                                        <div className="mt-3 p-2 rounded bg-warning/10 border border-warning/20">
+                                          <div className="flex items-center gap-2 text-xs text-warning">
                                             <AlertTriangle className="h-3 w-3" />
                                             <span>
                                               Habilite o domínio "{domain.shortName}" para ativar este framework

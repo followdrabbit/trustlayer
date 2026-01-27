@@ -16,7 +16,7 @@ export default function SettingsAssessment() {
           icon={ClipboardList}
           title={t('settings.myAssessment', 'Avaliação')}
           description={t('settings.myAssessmentDesc', 'Preferências de avaliação')}
-          iconClassName="text-orange-600 bg-orange-500/10 dark:text-orange-400"
+          iconClassName="text-warning bg-warning/10"
         />
       </StaggerItem>
 

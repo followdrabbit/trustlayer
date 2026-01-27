@@ -575,7 +575,7 @@ export default function Assessment() {
                                     <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                                       {t('assessment.risks')}
                                     </label>
-                                    <p className="text-sm leading-relaxed bg-red-50 text-red-900 rounded-lg p-3 border border-red-100">
+                                    <p className="text-sm leading-relaxed bg-destructive/10 text-destructive rounded-lg p-3 border border-destructive/20">
                                       {q.riskSummary}
                                     </p>
                                   </div>
