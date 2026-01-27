@@ -66,7 +66,7 @@ export function UnsavedChangesDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="h-5 w-5 text-warning" />
             {t('admin.dashboards.unsaved.title', 'Alterações não salvas')}
           </AlertDialogTitle>
           <AlertDialogDescription>

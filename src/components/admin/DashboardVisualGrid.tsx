@@ -90,10 +90,10 @@ const componentIcons: Record<DashboardComponentType, React.ElementType> = {
 };
 
 const categoryColors: Record<string, string> = {
-  kpi: 'bg-blue-500/20 border-blue-500/40 text-blue-600 dark:text-blue-400',
-  chart: 'bg-green-500/20 border-green-500/40 text-green-600 dark:text-green-400',
-  list: 'bg-orange-500/20 border-orange-500/40 text-orange-600 dark:text-orange-400',
-  control: 'bg-purple-500/20 border-purple-500/40 text-purple-600 dark:text-purple-400',
+  kpi: 'bg-primary/20 border-primary/40 text-primary',
+  chart: 'bg-success/20 border-success/40 text-success',
+  list: 'bg-warning/20 border-warning/40 text-warning',
+  control: 'bg-accent border-accent text-accent-foreground',
 };
 
 interface GridCellProps {

@@ -325,7 +325,7 @@ export default function Assessment() {
                     isActive 
                       ? "bg-primary text-primary-foreground" 
                       : "bg-muted hover:bg-accent text-muted-foreground hover:text-foreground",
-                    isComplete && !isActive && "bg-green-100 text-green-700 hover:bg-green-200"
+                    isComplete && !isActive && "bg-success/20 text-success hover:bg-success/30"
                   )}
                 >
                   <span className="truncate max-w-[120px]">{domain.domainName}</span>
@@ -376,7 +376,7 @@ export default function Assessment() {
                   <div className={cn(
                     "px-3 py-1 rounded-full font-medium",
                     answeredCount === totalCount 
-                      ? "bg-green-100 text-green-700" 
+                      ? "bg-success/20 text-success" 
                       : "bg-muted text-muted-foreground"
                   )}>
                     {answeredCount}/{totalCount}
@@ -527,9 +527,9 @@ export default function Assessment() {
                                           "flex-1 py-2 px-3 text-sm font-medium rounded-lg border-2 transition-all",
                                           "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50",
                                           answer?.evidenceOk === opt.value 
-                                            ? opt.value === 'Sim' ? "border-green-500 bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300" :
-                                              opt.value === 'Parcial' ? "border-yellow-500 bg-yellow-50 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-300" :
-                                              "border-red-500 bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"
+                                            ? opt.value === 'Sim' ? "border-success bg-success/10 text-success" :
+                                              opt.value === 'Parcial' ? "border-warning bg-warning/10 text-warning" :
+                                              "border-destructive bg-destructive/10 text-destructive"
                                             : "border-transparent bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
                                         )}
                                       >

@@ -360,7 +360,7 @@ export function AdminUsageDashboard() {
     const isGood = positiveIsGood ? isPositive : !isPositive;
     
     return (
-      <span className={`flex items-center gap-1 text-xs ${isGood ? 'text-green-600' : 'text-red-500'}`}>
+      <span className={`flex items-center gap-1 text-xs ${isGood ? 'text-success' : 'text-destructive'}`}>
         {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
         {trend.percentage}% vs período anterior
       </span>

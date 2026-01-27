@@ -300,3 +300,114 @@ export function getCategoryColors(category: string) {
 export function getChangeTypeColors(changeType: string) {
   return CHANGE_TYPE_COLORS[changeType as keyof typeof CHANGE_TYPE_COLORS] || CHANGE_TYPE_COLORS.update;
 }
+
+// Response status colors - use for assessment responses (Sim, Não, Parcial, NA)
+export const RESPONSE_STATUS_COLORS = {
+  sim: {
+    bg: 'bg-success/10',
+    text: 'text-success',
+    border: 'border-success/30',
+    dark: 'dark:bg-success/20 dark:text-success',
+  },
+  yes: {
+    bg: 'bg-success/10',
+    text: 'text-success',
+    border: 'border-success/30',
+    dark: 'dark:bg-success/20 dark:text-success',
+  },
+  parcial: {
+    bg: 'bg-warning/20',
+    text: 'text-warning',
+    border: 'border-warning/30',
+    dark: 'dark:bg-warning/30 dark:text-warning',
+  },
+  partial: {
+    bg: 'bg-warning/20',
+    text: 'text-warning',
+    border: 'border-warning/30',
+    dark: 'dark:bg-warning/30 dark:text-warning',
+  },
+  não: {
+    bg: 'bg-destructive/10',
+    text: 'text-destructive',
+    border: 'border-destructive/30',
+    dark: 'dark:bg-destructive/20 dark:text-destructive',
+  },
+  no: {
+    bg: 'bg-destructive/10',
+    text: 'text-destructive',
+    border: 'border-destructive/30',
+    dark: 'dark:bg-destructive/20 dark:text-destructive',
+  },
+  na: {
+    bg: 'bg-muted',
+    text: 'text-muted-foreground',
+    border: 'border-border',
+    dark: 'dark:bg-muted dark:text-muted-foreground',
+  },
+  'não respondido': {
+    bg: 'bg-muted',
+    text: 'text-muted-foreground',
+    border: 'border-border',
+    dark: 'dark:bg-muted dark:text-muted-foreground',
+  },
+  pending: {
+    bg: 'bg-muted',
+    text: 'text-muted-foreground',
+    border: 'border-border',
+    dark: 'dark:bg-muted dark:text-muted-foreground',
+  },
+} as const;
+
+// Filter variant colors - use for dashboard filters
+export const FILTER_VARIANT_COLORS = {
+  default: '',
+  success: 'bg-success/10 text-success hover:bg-success/20 border-success/30',
+  warning: 'bg-warning/20 text-warning hover:bg-warning/30 border-warning/30',
+  danger: 'bg-destructive/10 text-destructive hover:bg-destructive/20 border-destructive/30',
+  neutral: 'bg-muted text-muted-foreground hover:bg-muted/80 border-border',
+} as const;
+
+// Callout/Alert box colors - use for informational boxes in tooltips, dialogs
+export const CALLOUT_COLORS = {
+  info: {
+    bg: 'bg-primary/10 dark:bg-primary/20',
+    border: 'border-primary/30 dark:border-primary/40',
+    text: 'text-primary dark:text-primary',
+    heading: 'text-primary dark:text-primary font-medium',
+  },
+  warning: {
+    bg: 'bg-warning/10 dark:bg-warning/20',
+    border: 'border-warning/30 dark:border-warning/40',
+    text: 'text-warning dark:text-warning',
+    heading: 'text-warning dark:text-warning font-medium',
+  },
+  error: {
+    bg: 'bg-destructive/10 dark:bg-destructive/20',
+    border: 'border-destructive/30 dark:border-destructive/40',
+    text: 'text-destructive dark:text-destructive',
+    heading: 'text-destructive dark:text-destructive font-medium',
+  },
+  success: {
+    bg: 'bg-success/10 dark:bg-success/20',
+    border: 'border-success/30 dark:border-success/40',
+    text: 'text-success dark:text-success',
+    heading: 'text-success dark:text-success font-medium',
+  },
+} as const;
+
+// Helper function to get response status color classes
+export function getResponseStatusColors(response: string) {
+  const normalizedResponse = response.toLowerCase();
+  return RESPONSE_STATUS_COLORS[normalizedResponse as keyof typeof RESPONSE_STATUS_COLORS] || RESPONSE_STATUS_COLORS.pending;
+}
+
+// Helper function to get filter variant color classes
+export function getFilterVariantColors(variant: string) {
+  return FILTER_VARIANT_COLORS[variant as keyof typeof FILTER_VARIANT_COLORS] || FILTER_VARIANT_COLORS.default;
+}
+
+// Helper function to get callout color classes
+export function getCalloutColors(type: 'info' | 'warning' | 'error' | 'success') {
+  return CALLOUT_COLORS[type] || CALLOUT_COLORS.info;
+}

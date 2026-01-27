@@ -461,9 +461,9 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
     }
     
     return isPositive ? (
-      <ArrowUpRight className="h-4 w-4 text-green-600" />
+      <ArrowUpRight className="h-4 w-4 text-success" />
     ) : (
-      <ArrowDownRight className="h-4 w-4 text-red-600" />
+      <ArrowDownRight className="h-4 w-4 text-destructive" />
     );
   };
 
@@ -825,8 +825,8 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
                   <div className="text-lg font-bold">{projectionData.score.projected}%</div>
                   <div className={cn(
                     "text-xs font-medium",
-                    projectionData.score.change > 0 ? "text-green-600" : 
-                    projectionData.score.change < 0 ? "text-red-600" : "text-muted-foreground"
+                    projectionData.score.change > 0 ? "text-success" : 
+                    projectionData.score.change < 0 ? "text-destructive" : "text-muted-foreground"
                   )}>
                     {projectionData.score.change > 0 ? '+' : ''}{projectionData.score.change}pp
                   </div>
@@ -836,8 +836,8 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
                   <div className="text-lg font-bold">{projectionData.coverage.projected}%</div>
                   <div className={cn(
                     "text-xs font-medium",
-                    projectionData.coverage.change > 0 ? "text-green-600" : 
-                    projectionData.coverage.change < 0 ? "text-red-600" : "text-muted-foreground"
+                    projectionData.coverage.change > 0 ? "text-success" : 
+                    projectionData.coverage.change < 0 ? "text-destructive" : "text-muted-foreground"
                   )}>
                     {projectionData.coverage.change > 0 ? '+' : ''}{projectionData.coverage.change}pp
                   </div>
@@ -847,8 +847,8 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
                   <div className="text-lg font-bold">{projectionData.evidence.projected}%</div>
                   <div className={cn(
                     "text-xs font-medium",
-                    projectionData.evidence.change > 0 ? "text-green-600" : 
-                    projectionData.evidence.change < 0 ? "text-red-600" : "text-muted-foreground"
+                    projectionData.evidence.change > 0 ? "text-success" : 
+                    projectionData.evidence.change < 0 ? "text-destructive" : "text-muted-foreground"
                   )}>
                     {projectionData.evidence.change > 0 ? '+' : ''}{projectionData.evidence.change}pp
                   </div>
@@ -865,8 +865,8 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
                 <div className={cn(
                   "text-lg font-bold",
                   overallChartData[overallChartData.length - 1].score - overallChartData[0].score >= 0 
-                    ? "text-green-600" 
-                    : "text-red-600"
+                    ? "text-success" 
+                    : "text-destructive"
                 )}>
                   {overallChartData[overallChartData.length - 1].score - overallChartData[0].score >= 0 ? '+' : ''}
                   {overallChartData[overallChartData.length - 1].score - overallChartData[0].score}%
@@ -877,8 +877,8 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
                 <div className={cn(
                   "text-lg font-bold",
                   overallChartData[overallChartData.length - 1].coverage - overallChartData[0].coverage >= 0 
-                    ? "text-green-600" 
-                    : "text-red-600"
+                    ? "text-success" 
+                    : "text-destructive"
                 )}>
                   {overallChartData[overallChartData.length - 1].coverage - overallChartData[0].coverage >= 0 ? '+' : ''}
                   {overallChartData[overallChartData.length - 1].coverage - overallChartData[0].coverage}%
@@ -889,8 +889,8 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
                 <div className={cn(
                   "text-lg font-bold",
                   overallChartData[overallChartData.length - 1].gaps - overallChartData[0].gaps <= 0 
-                    ? "text-green-600" 
-                    : "text-red-600"
+                    ? "text-success" 
+                    : "text-destructive"
                 )}>
                   {overallChartData[overallChartData.length - 1].gaps - overallChartData[0].gaps <= 0 ? '' : '+'}
                   {overallChartData[overallChartData.length - 1].gaps - overallChartData[0].gaps}
@@ -1108,8 +1108,8 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
                   </div>
                   <div className={cn(
                     "text-sm font-medium mt-1",
-                    periodComparison.variation.score > 0 ? "text-green-600" : 
-                    periodComparison.variation.score < 0 ? "text-red-600" : "text-muted-foreground"
+                    periodComparison.variation.score > 0 ? "text-success" : 
+                    periodComparison.variation.score < 0 ? "text-destructive" : "text-muted-foreground"
                   )}>
                     {periodComparison.variation.score > 0 ? '+' : ''}{periodComparison.variation.score}pp
                   </div>
@@ -1127,8 +1127,8 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
                   </div>
                   <div className={cn(
                     "text-sm font-medium mt-1",
-                    periodComparison.variation.coverage > 0 ? "text-green-600" : 
-                    periodComparison.variation.coverage < 0 ? "text-red-600" : "text-muted-foreground"
+                    periodComparison.variation.coverage > 0 ? "text-success" : 
+                    periodComparison.variation.coverage < 0 ? "text-destructive" : "text-muted-foreground"
                   )}>
                     {periodComparison.variation.coverage > 0 ? '+' : ''}{periodComparison.variation.coverage}pp
                   </div>
@@ -1146,8 +1146,8 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
                   </div>
                   <div className={cn(
                     "text-sm font-medium mt-1",
-                    periodComparison.variation.evidence > 0 ? "text-green-600" : 
-                    periodComparison.variation.evidence < 0 ? "text-red-600" : "text-muted-foreground"
+                    periodComparison.variation.evidence > 0 ? "text-success" : 
+                    periodComparison.variation.evidence < 0 ? "text-destructive" : "text-muted-foreground"
                   )}>
                     {periodComparison.variation.evidence > 0 ? '+' : ''}{periodComparison.variation.evidence}pp
                   </div>
@@ -1165,8 +1165,8 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
                   </div>
                   <div className={cn(
                     "text-sm font-medium mt-1",
-                    periodComparison.variation.gaps < 0 ? "text-green-600" : 
-                    periodComparison.variation.gaps > 0 ? "text-red-600" : "text-muted-foreground"
+                    periodComparison.variation.gaps < 0 ? "text-success" : 
+                    periodComparison.variation.gaps > 0 ? "text-destructive" : "text-muted-foreground"
                   )}>
                     {periodComparison.variation.gaps > 0 ? '+' : ''}{periodComparison.variation.gaps}
                   </div>
