@@ -234,6 +234,7 @@ app.post('/', async (c) => {
         const transformed = transformRecord(record, schema);
         validRecords.push({
           collection_id: collectionId,
+          user_id: collection.user_id, // Use the collection owner's user_id
           data: transformed,
           status: 'active',
           import_log_id: importLog.id,
