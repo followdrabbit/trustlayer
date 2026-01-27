@@ -29,6 +29,13 @@ export interface ThemeColors {
   sidebarAccentForeground: string;
   sidebarBorder: string;
   sidebarRing: string;
+  // Semantic status colors (optional - defaults applied if missing)
+  success?: string;
+  successForeground?: string;
+  warning?: string;
+  warningForeground?: string;
+  destructive?: string;
+  destructiveForeground?: string;
 }
 
 export interface ThemeDefinition {
@@ -44,6 +51,26 @@ export interface ThemeDefinition {
   light: ThemeColors;
   dark: ThemeColors;
 }
+
+// Default semantic colors (consistent across all themes)
+const DEFAULT_SEMANTIC_COLORS = {
+  light: {
+    success: '142 71% 45%',
+    successForeground: '0 0% 100%',
+    warning: '45 93% 47%',
+    warningForeground: '220 25% 10%',
+    destructive: '0 72% 51%',
+    destructiveForeground: '0 0% 100%',
+  },
+  dark: {
+    success: '142 71% 45%',
+    successForeground: '0 0% 100%',
+    warning: '45 93% 47%',
+    warningForeground: '220 25% 10%',
+    destructive: '0 72% 51%',
+    destructiveForeground: '0 0% 100%',
+  },
+};
 
 // Helper to create HSL string
 const hsl = (h: number, s: number, l: number) => `${h} ${s}% ${l}%`;
@@ -714,6 +741,7 @@ export const predefinedThemes: ThemeDefinition[] = [
 // Apply theme colors to CSS variables
 export function applyTheme(theme: ThemeDefinition, mode: 'light' | 'dark') {
   const colors = mode === 'dark' ? theme.dark : theme.light;
+  const semanticDefaults = mode === 'dark' ? DEFAULT_SEMANTIC_COLORS.dark : DEFAULT_SEMANTIC_COLORS.light;
   const root = document.documentElement;
 
   root.style.setProperty('--background', colors.background);
@@ -741,6 +769,14 @@ export function applyTheme(theme: ThemeDefinition, mode: 'light' | 'dark') {
   root.style.setProperty('--sidebar-accent-foreground', colors.sidebarAccentForeground);
   root.style.setProperty('--sidebar-border', colors.sidebarBorder);
   root.style.setProperty('--sidebar-ring', colors.sidebarRing);
+  
+  // Apply semantic status colors (use defaults if not defined in theme)
+  root.style.setProperty('--success', colors.success ?? semanticDefaults.success);
+  root.style.setProperty('--success-foreground', colors.successForeground ?? semanticDefaults.successForeground);
+  root.style.setProperty('--warning', colors.warning ?? semanticDefaults.warning);
+  root.style.setProperty('--warning-foreground', colors.warningForeground ?? semanticDefaults.warningForeground);
+  root.style.setProperty('--destructive', colors.destructive ?? semanticDefaults.destructive);
+  root.style.setProperty('--destructive-foreground', colors.destructiveForeground ?? semanticDefaults.destructiveForeground);
 }
 
 // Reset to default CSS theme (removes inline styles)
@@ -754,6 +790,9 @@ export function resetTheme() {
     '--sidebar-background', '--sidebar-foreground', '--sidebar-primary',
     '--sidebar-primary-foreground', '--sidebar-accent', '--sidebar-accent-foreground',
     '--sidebar-border', '--sidebar-ring',
+    // Semantic status colors
+    '--success', '--success-foreground', '--warning', '--warning-foreground',
+    '--destructive', '--destructive-foreground',
   ];
   
   properties.forEach(prop => root.style.removeProperty(prop));
