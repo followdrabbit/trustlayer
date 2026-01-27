@@ -262,10 +262,10 @@ export function SaveTemplateDialog({
                         ? 'ring-2 ring-primary ring-offset-2'
                         : 'hover:scale-105',
                       color === 'primary' && 'bg-primary',
-                      color === 'blue' && 'bg-blue-500',
-                      color === 'green' && 'bg-green-500',
-                      color === 'orange' && 'bg-orange-500',
-                      color === 'purple' && 'bg-purple-500'
+                      color === 'blue' && 'bg-[hsl(var(--chart-1))]',
+                      color === 'green' && 'bg-success',
+                      color === 'orange' && 'bg-warning',
+                      color === 'purple' && 'bg-[hsl(var(--chart-5))]'
                     )}
                   />
                 ))}
@@ -277,7 +277,7 @@ export function SaveTemplateDialog({
           <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
             <div className="flex items-center gap-3">
               {formData.isPublic ? (
-                <Globe className="h-5 w-5 text-green-500" />
+                <Globe className="h-5 w-5 text-success" />
               ) : (
                 <Lock className="h-5 w-5 text-muted-foreground" />
               )}
