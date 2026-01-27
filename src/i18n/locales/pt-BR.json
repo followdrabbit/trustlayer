@@ -371,6 +371,8 @@
 "settings": {
     "title": "Configurações",
     "subtitle": "Gerencie a estrutura, biblioteca e configurações da plataforma",
+    "overview": "Visão Geral",
+    "overviewDesc": "Painel de preferências",
     "myPreferences": "Minhas Preferências",
     "myPreferencesDesc": "Personalize sua experiência na plataforma",
     "myAssessment": "Minha Avaliação",

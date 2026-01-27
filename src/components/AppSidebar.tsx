@@ -30,6 +30,11 @@ import {
   Activity,
   Settings2,
   Loader2,
+  Palette,
+  Volume2,
+  Bell,
+  Folder,
+  Calculator,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -176,6 +181,17 @@ export function AppSidebar() {
     { path: '/admin/system', label: t('admin.system', 'Sistema'), icon: Settings2, description: t('admin.systemDesc', 'Configurações gerais') },
   ];
 
+  // Settings submenu items
+  const settingsSubItems = [
+    { path: '/settings', label: t('settings.overview', 'Visão Geral'), icon: Settings, description: t('settings.overviewDesc', 'Painel de preferências') },
+    { path: '/settings/appearance', label: t('profile.appearance', 'Aparência'), icon: Palette, description: t('profile.appearanceDescription', 'Tema e idioma') },
+    { path: '/settings/voice', label: t('profile.voiceSettings', 'Voz'), icon: Volume2, description: t('profile.voiceSettingsDescription', 'Síntese e reconhecimento') },
+    { path: '/settings/notifications', label: t('profile.notificationPreferences', 'Notificações'), icon: Bell, description: t('profile.notificationDescription', 'Alertas e comunicações') },
+    { path: '/settings/assessment', label: t('settings.myAssessment', 'Avaliação'), icon: ClipboardCheck, description: t('settings.myAssessmentDesc', 'Preferências de avaliação') },
+    { path: '/settings/domains', label: t('settings.customDomains.tabLabel', 'Domínios'), icon: Folder, description: t('settings.customDomains.tabDescription', 'Domínios customizados') },
+    { path: '/settings/metrics', label: t('customMetrics.title', 'Métricas'), icon: Calculator, description: t('customMetrics.description', 'Indicadores personalizados') },
+  ];
+
   useEffect(() => {
     const loadDomains = async () => {
       const data = await getAllSecurityDomains();
@@ -210,6 +226,7 @@ export function AppSidebar() {
   const isActive = (path: string) => location.pathname === path;
   const isDashboardActive = location.pathname.startsWith('/dashboard');
   const isAdminActive = location.pathname.startsWith('/admin');
+  const isSettingsActive = location.pathname.startsWith('/settings');
 
   const DomainIcon = currentDomain ? (ICON_COMPONENTS[currentDomain.icon] || Shield) : Shield;
   const domainColors = currentDomain ? (DOMAIN_COLORS[currentDomain.color] || DOMAIN_COLORS.blue) : DOMAIN_COLORS.blue;
@@ -485,17 +502,82 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
-              {/* Settings */}
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => handleNavigate('/settings')}
-                  isActive={isActive('/settings')}
-                  tooltip="Configurações"
+              {/* Settings with submenu */}
+              {isCollapsed ? (
+                <SidebarMenuItem>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <SidebarMenuButton
+                        tooltip="Configurações"
+                        className={cn(isSettingsActive && 'bg-accent text-accent-foreground')}
+                      >
+                        <Settings className="h-4 w-4" />
+                        <span>Configurações</span>
+                      </SidebarMenuButton>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent side="right" align="start" className="min-w-[260px]">
+                      {settingsSubItems.map((item) => (
+                        <DropdownMenuItem
+                          key={item.path}
+                          onClick={() => handleNavigate(item.path)}
+                          className={cn(
+                            "cursor-pointer gap-3 min-h-[48px]",
+                            isActive(item.path) && "bg-accent text-accent-foreground"
+                          )}
+                        >
+                          <item.icon className="h-4 w-4 shrink-0" />
+                          <div className="flex flex-col">
+                            <span className="text-sm font-medium">{item.label}</span>
+                            <span className="text-xs text-muted-foreground">{item.description}</span>
+                          </div>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </SidebarMenuItem>
+              ) : (
+                <Collapsible
+                  asChild
+                  defaultOpen={isSettingsActive}
+                  className="group/collapsible"
                 >
-                  <Settings className="h-4 w-4" />
-                  <span>Configurações</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                      <SidebarMenuButton
+                        tooltip="Configurações"
+                        className={cn(isSettingsActive && 'bg-accent text-accent-foreground')}
+                      >
+                        <Settings className="h-4 w-4" />
+                        <span>Configurações</span>
+                        <ChevronDown className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
+                      </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <SidebarMenuSub>
+                        {settingsSubItems.map((item) => (
+                          <SidebarMenuSubItem key={item.path}>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <SidebarMenuSubButton
+                                  onClick={() => handleNavigate(item.path)}
+                                  isActive={isActive(item.path)}
+                                  className="cursor-pointer min-h-[44px] md:min-h-0"
+                                >
+                                  <item.icon className="h-3.5 w-3.5" />
+                                  <span>{item.label}</span>
+                                </SidebarMenuSubButton>
+                              </TooltipTrigger>
+                              <TooltipContent side="right" className="max-w-[200px]">
+                                <p className="text-xs">{item.description}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </SidebarMenuSubItem>
+                        ))}
+                      </SidebarMenuSub>
+                    </CollapsibleContent>
+                  </SidebarMenuItem>
+                </Collapsible>
+              )}
 
               {/* Profile */}
               <SidebarMenuItem>

@@ -371,6 +371,8 @@
   "settings": {
     "title": "Settings",
     "subtitle": "Manage the platform's structure, library, and settings",
+    "overview": "Overview",
+    "overviewDesc": "Preferences panel",
     "myPreferences": "My Preferences",
     "myPreferencesDesc": "Personalize your experience on the platform",
     "myAssessment": "My Assessment",
