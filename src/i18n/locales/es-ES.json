@@ -3392,5 +3392,24 @@
   "gaps": {
     "noCriticalGaps": "No se identificaron gaps críticos",
     "noGapsWithFilters": "No se encontraron gaps con los filtros aplicados"
+  },
+  "templateGallery": {
+    "categories": {
+      "executive": "Ejecutivo",
+      "operational": "Operativo",
+      "technical": "Técnico",
+      "minimal": "Mínimo"
+    },
+    "moreComponents": "+{{count}} más",
+    "useTemplate": "Usar esta plantilla",
+    "selected": "Plantilla seleccionada: {{id}}"
+  },
+  "livePreview": {
+    "overallScore": "Puntuación General",
+    "domain": "Dominio",
+    "frameworks": "Frameworks",
+    "badge": "Vista previa en vivo",
+    "addComponentsHint": "Añade componentes para ver la vista previa",
+    "componentsCount": "{{count}} componentes"
   }
 }

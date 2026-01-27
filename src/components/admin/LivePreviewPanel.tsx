@@ -75,6 +75,7 @@ const categoryColors: Record<string, string> = {
 
 // Mock visualization for each category
 function MockVisualization({ type }: { type: DashboardComponentType }) {
+  const { t } = useTranslation();
   const meta = COMPONENT_TYPE_METADATA[type];
   const Icon = componentIcons[type];
 
@@ -83,7 +84,7 @@ function MockVisualization({ type }: { type: DashboardComponentType }) {
       return (
         <div className="flex flex-col items-center justify-center h-full gap-1 py-2">
           <div className="text-2xl font-bold">87%</div>
-          <div className="text-xs text-muted-foreground">Score Geral</div>
+          <div className="text-xs text-muted-foreground">{t('livePreview.overallScore')}</div>
         </div>
       );
     case 'chart':
@@ -176,6 +177,7 @@ function ComponentPreview({
 
 // Filter bar mock
 function FilterBarMock({ filtersConfig }: { filtersConfig: DashboardFiltersConfig }) {
+  const { t } = useTranslation();
   const hasFilters = filtersConfig.showDomainSwitcher || 
                      filtersConfig.showFrameworkSelector || 
                      filtersConfig.showExport;
@@ -187,13 +189,13 @@ function FilterBarMock({ filtersConfig }: { filtersConfig: DashboardFiltersConfi
       {filtersConfig.showDomainSwitcher && (
         <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-card border text-xs">
           <Layers className="h-3 w-3 text-muted-foreground" />
-          <span className="text-muted-foreground text-[10px]">Domínio</span>
+          <span className="text-muted-foreground text-[10px]">{t('livePreview.domain')}</span>
         </div>
       )}
       {filtersConfig.showFrameworkSelector && (
         <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-card border text-xs">
           <Filter className="h-3 w-3 text-muted-foreground" />
-          <span className="text-muted-foreground text-[10px]">Frameworks</span>
+          <span className="text-muted-foreground text-[10px]">{t('livePreview.frameworks')}</span>
         </div>
       )}
       {filtersConfig.showExport && (
@@ -235,10 +237,10 @@ export function LivePreviewPanel({
       <CardHeader className={cn("py-2 px-3 border-b flex-row items-center gap-2", colorClass)}>
         <Activity className="h-4 w-4" />
         <CardTitle className="text-sm flex-1">
-          {name || t('admin.dashboards.preview.untitled', 'Dashboard sem nome')}
+          {name || t('admin.dashboardsPanel.preview.untitled')}
         </CardTitle>
         <Badge variant="outline" className="text-[10px]">
-          Preview ao vivo
+          {t('livePreview.badge')}
         </Badge>
       </CardHeader>
       
@@ -250,10 +252,10 @@ export function LivePreviewPanel({
           <div className="flex flex-col items-center justify-center h-full min-h-[150px] text-center border-2 border-dashed rounded-lg">
             <Activity className="h-10 w-10 text-muted-foreground/20 mb-3" />
             <p className="text-sm text-muted-foreground font-medium">
-              {t('admin.dashboards.preview.noComponents', 'Nenhum componente')}
+              {t('admin.dashboardsPanel.preview.noComponents')}
             </p>
             <p className="text-xs text-muted-foreground/70 mt-1">
-              Adicione componentes para ver o preview
+              {t('livePreview.addComponentsHint')}
             </p>
           </div>
         ) : (
@@ -275,8 +277,8 @@ export function LivePreviewPanel({
       
       {/* Footer */}
       <div className="px-3 py-2 border-t bg-muted/30 flex items-center justify-between text-[10px] text-muted-foreground">
-        <span>{layoutConfig.columns} colunas • gap {layoutConfig.gap}px</span>
-        <span>{visibleComponents.length} componentes</span>
+        <span>{t('admin.dashboardsPanel.preview.layoutInfo', { columns: layoutConfig.columns, gap: layoutConfig.gap })}</span>
+        <span>{t('livePreview.componentsCount', { count: visibleComponents.length })}</span>
       </div>
     </Card>
   );

@@ -111,12 +111,13 @@ const colorClasses: Record<string, { bg: string; border: string; text: string; a
   },
 };
 
-const categoryLabels: Record<string, { label: string; description: string }> = {
-  executive: { label: 'Executivo', description: 'Visão estratégica de alto nível' },
-  operational: { label: 'Operacional', description: 'Gestão e conformidade' },
-  technical: { label: 'Técnico', description: 'Análise detalhada' },
-  minimal: { label: 'Mínimo', description: 'Começar do zero' },
-};
+// Category label keys for i18n
+const CATEGORY_LABEL_KEYS = {
+  executive: 'templateGallery.categories.executive',
+  operational: 'templateGallery.categories.operational',
+  technical: 'templateGallery.categories.technical',
+  minimal: 'templateGallery.categories.minimal',
+} as const;
 
 const categoryColors: Record<string, string> = {
   kpi: 'bg-primary',
@@ -141,7 +142,7 @@ function TemplateCard({
   const [isHovered, setIsHovered] = useState(false);
   const Icon = templateIcons[template.icon] || LayoutDashboard;
   const colors = colorClasses[template.color] || colorClasses.primary;
-  const catInfo = categoryLabels[template.category];
+  const catLabelKey = CATEGORY_LABEL_KEYS[template.category as keyof typeof CATEGORY_LABEL_KEYS];
 
   return (
     <motion.div
@@ -249,7 +250,7 @@ function TemplateCard({
 
             {template.components.length > 8 && (
               <p className="text-xs text-muted-foreground text-center mt-2">
-                +{template.components.length - 8} mais
+                {t('templateGallery.moreComponents', { count: template.components.length - 8 })}
               </p>
             )}
           </div>
@@ -269,7 +270,7 @@ function TemplateCard({
               variant="secondary" 
               className={cn('text-xs', colors.text, colors.bg)}
             >
-              {catInfo.label}
+              {catLabelKey ? t(catLabelKey) : template.category}
             </Badge>
           </div>
 
@@ -284,7 +285,7 @@ function TemplateCard({
               >
                 <Button size="sm" className="gap-2 shadow-lg">
                   <Play className="h-4 w-4" />
-                  Usar este template
+                  {t('templateGallery.useTemplate')}
                 </Button>
               </motion.div>
             )}
@@ -322,7 +323,9 @@ export function TemplateGallery({
       {/* Category Pills */}
       <div className="flex flex-wrap justify-center gap-2">
         {TEMPLATE_CATEGORIES.map((cat) => {
-          const catInfo = categoryLabels[cat.id] || { label: cat.id, description: '' };
+          const catLabelKey = cat.id === 'all' 
+            ? 'common.all' 
+            : CATEGORY_LABEL_KEYS[cat.id as keyof typeof CATEGORY_LABEL_KEYS];
           const isActive = activeCategory === cat.id;
           
           return (
@@ -336,7 +339,7 @@ export function TemplateGallery({
                 isActive && 'shadow-md scale-105'
               )}
             >
-              {cat.id === 'all' ? 'Todos' : catInfo.label}
+              {catLabelKey ? t(catLabelKey) : cat.id}
             </Button>
           );
         })}
@@ -371,7 +374,7 @@ export function TemplateGallery({
           >
             <Check className="h-5 w-5 text-primary" />
             <span className="font-medium">
-              Template selecionado: <strong>{selectedId}</strong>
+              {t('templateGallery.selected', { id: selectedId })}
             </span>
           </motion.div>
         )}
