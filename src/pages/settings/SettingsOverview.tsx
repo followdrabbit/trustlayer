@@ -7,8 +7,6 @@ import {
   Volume2, 
   Bell, 
   ClipboardList, 
-  Folder, 
-  Calculator,
   ChevronRight,
   Loader2,
   Settings2
@@ -30,6 +28,7 @@ export default function SettingsOverview() {
   const navigate = useNavigate();
   const [loadingPath, setLoadingPath] = useState<string | null>(null);
 
+  // User preferences only - admin features (Domains, Metrics) are managed in Admin section
   const settingsSections: SettingsSection[] = [
     {
       path: '/settings/appearance',
@@ -58,20 +57,6 @@ export default function SettingsOverview() {
       description: t('settings.myAssessmentDesc', 'Preferências de avaliação'),
       icon: ClipboardList,
       color: 'text-warning bg-warning/20',
-    },
-    {
-      path: '/settings/domains',
-      label: t('settings.customDomains.tabLabel', 'Domínios'),
-      description: t('settings.customDomains.tabDescription', 'Gerencie domínios e fontes de dados customizados'),
-      icon: Folder,
-      color: 'text-secondary-foreground bg-secondary',
-    },
-    {
-      path: '/settings/metrics',
-      label: t('customMetrics.title', 'Métricas'),
-      description: t('customMetrics.description', 'Defina indicadores com fórmulas de agregação'),
-      icon: Calculator,
-      color: 'text-accent-foreground bg-accent/50',
     },
   ];
 
