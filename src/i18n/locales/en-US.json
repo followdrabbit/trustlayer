@@ -2679,5 +2679,130 @@
       "primaryButton": "Primary Button",
       "secondaryButton": "Secondary Button"
     }
+  },
+  "domainManagement": {
+    "stats": {
+      "totalDomains": "Total domains",
+      "activeDomains": "Active domains",
+      "totalQuestions": "Total questions"
+    },
+    "searchPlaceholder": "Search domains by name or description...",
+    "noDomainsFound": "No domains found for \"{{searchTerm}}\"",
+    "aboutDomains": "About Security Domains",
+    "aboutDomainsList": {
+      "item1": "Each domain represents a main area of security governance",
+      "item2": "Frameworks and questions are associated with specific domains",
+      "item3": "Disabling a domain hides its data from dashboards",
+      "item4": "At least one domain must always be enabled",
+      "item5": "Custom domains can be created with their own taxonomy"
+    },
+    "deleteDialog": {
+      "title": "Delete Security Domain",
+      "description": "Are you sure you want to delete the domain \"{{domainName}}\"? This action will remove the domain, but associated assessment data will be kept for audit."
+    },
+    "createDialog": {
+      "title": "Create New Security Domain",
+      "description": "Configure a new domain with its own taxonomy of areas and subcategories",
+      "tabs": {
+        "basics": "Basics",
+        "taxonomy": "Taxonomy",
+        "review": "Review"
+      },
+      "labels": {
+        "domainName": "Domain Name",
+        "shortName": "Short Name",
+        "description": "Description",
+        "color": "Color",
+        "icon": "Icon",
+        "preview": "Preview",
+        "idGenerated": "Generated ID:",
+        "nextTaxonomy": "Next: Taxonomy",
+        "nextReview": "Next: Review"
+      },
+      "placeholders": {
+        "domainName": "E.g.: Data Privacy Security",
+        "shortName": "E.g.: Data Privacy",
+        "description": "Description of governance areas covered by this domain..."
+      }
+    },
+    "taxonomySection": {
+      "helpText": "Define the structure of areas (domains) and subcategories for this security domain. You can add questions and frameworks later in content management.",
+      "addAreaTitle": "Add Taxonomy Area",
+      "areaName": "Area Name",
+      "areaNamePlaceholder": "E.g.: Data Classification",
+      "areaDescription": "Description",
+      "areaDescriptionPlaceholder": "Area description...",
+      "addArea": "Add Area",
+      "areasAdded": "Areas Added",
+      "addSubcategory": "Add Subcategory",
+      "subcategoryName": "Subcategory name",
+      "subcategoryDefinition": "Definition (optional)",
+      "criticality": "Criticality",
+      "criticalityOptions": {
+        "critical": "Critical",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      }
+    },
+    "reviewSection": {
+      "taxonomyStructure": "Taxonomy Structure",
+      "noTaxonomyDefined": "No taxonomy areas defined. You can add them later.",
+      "createHelpText": "After creating the domain, you can add frameworks and questions in the framework and question management sections.",
+      "creating": "Creating...",
+      "createDomain": "Create Domain"
+    },
+    "editDialog": {
+      "title": "Edit Domain",
+      "description": "Customize domain display information",
+      "shortNameHint": "Used in badges and compact spaces",
+      "descriptionPlaceholder": "Security domain description..."
+    },
+    "importDialog": {
+      "title": "Import Domain Configuration",
+      "description": "Configure import options for the selected domain",
+      "sourceFile": "Source File",
+      "domain": "Domain",
+      "exported": "Exported",
+      "areas": "Areas",
+      "subcategories": "Subcategories",
+      "frameworks": "Frameworks",
+      "questions": "Questions",
+      "warnings": "Warnings",
+      "newDomainName": "New Domain Name",
+      "newDomainNamePlaceholder": "Imported domain name",
+      "newDomainId": "Domain ID (optional)",
+      "newDomainIdPlaceholder": "Leave blank to auto-generate",
+      "idHint": "Only uppercase letters, numbers and underscores",
+      "importFrameworks": "Import Frameworks",
+      "importQuestions": "Import Questions",
+      "importing": "Importing...",
+      "importDomain": "Import Domain"
+    },
+    "preview": {
+      "domainName": "Domain Name",
+      "shortName": "Short Name"
+    }
+  },
+  "questionManagement": {
+    "dialog": {
+      "saveChanges": "Save Changes",
+      "replaceQuestion": "Replace Question",
+      "createQuestion": "Create Question",
+      "confirmChangesTitle": "Confirm changes?",
+      "confirmReplaceTitle": "Replace default question?",
+      "confirmCreateTitle": "Create new question?",
+      "confirmChangesDesc": "Do you want to save changes to question \"{{questionId}}\"?",
+      "confirmReplaceDesc": "Do you want to create a custom version of question \"{{questionId}}\"? The default question will be disabled.",
+      "confirmCreateDesc": "Do you want to create the new question \"{{questionId}}\"?",
+      "yesConfirm": "Yes, Confirm"
+    }
+  },
+  "loadingStates": {
+    "processing": "Processing...",
+    "loading": "Loading...",
+    "loadingComparison": "Loading comparison...",
+    "loadingHistoricalData": "Loading historical data...",
+    "verifyingPermissions": "Verifying permissions..."
   }
 }

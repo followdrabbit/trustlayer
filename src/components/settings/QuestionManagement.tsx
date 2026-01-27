@@ -1113,10 +1113,14 @@ export function QuestionManagement() {
 
           <DialogFooter>
             <Button variant="ghost" onClick={() => setIsDialogOpen(false)}>
-              Cancelar
+              {t('common.cancel')}
             </Button>
             <Button onClick={handleConfirmSave}>
-              {editingQuestion ? 'Salvar Alterações' : isEditingDefault ? 'Substituir Pergunta' : 'Criar Pergunta'}
+              {editingQuestion 
+                ? t('questionManagement.dialog.saveChanges') 
+                : isEditingDefault 
+                  ? t('questionManagement.dialog.replaceQuestion') 
+                  : t('questionManagement.dialog.createQuestion')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1128,23 +1132,23 @@ export function QuestionManagement() {
           <AlertDialogHeader>
             <AlertDialogTitle>
               {editingQuestion 
-                ? 'Confirmar alterações?' 
+                ? t('questionManagement.dialog.confirmChangesTitle') 
                 : isEditingDefault 
-                  ? 'Substituir pergunta padrão?' 
-                  : 'Criar nova pergunta?'}
+                  ? t('questionManagement.dialog.confirmReplaceTitle') 
+                  : t('questionManagement.dialog.confirmCreateTitle')}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {editingQuestion 
-                ? `Você deseja salvar as alterações na pergunta "${formData.questionId}"?`
+                ? t('questionManagement.dialog.confirmChangesDesc', { questionId: formData.questionId })
                 : isEditingDefault 
-                  ? `Você deseja criar uma versão personalizada da pergunta "${formData.questionId}"? A pergunta padrão será desabilitada.`
-                  : `Você deseja criar a nova pergunta "${formData.questionId}"?`}
+                  ? t('questionManagement.dialog.confirmReplaceDesc', { questionId: formData.questionId })
+                  : t('questionManagement.dialog.confirmCreateDesc', { questionId: formData.questionId })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleSave}>
-              Sim, Confirmar
+              {t('questionManagement.dialog.yesConfirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

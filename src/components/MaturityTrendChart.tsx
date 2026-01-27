@@ -471,7 +471,7 @@ export default function MaturityTrendChart({ className, securityDomainId: propDo
     return (
       <Card className={cn("p-6", className)}>
         <div className="flex items-center justify-center h-64">
-          <p className="text-muted-foreground">Carregando dados históricos...</p>
+          <p className="text-muted-foreground">{t('loadingStates.loadingHistoricalData')}</p>
         </div>
       </Card>
     );

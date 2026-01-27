@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface CardLoadingOverlayProps {
   isLoading: boolean;
@@ -10,10 +11,13 @@ interface CardLoadingOverlayProps {
 
 export function CardLoadingOverlay({ 
   isLoading, 
-  loadingText = 'Processando...', 
+  loadingText, 
   variant = 'overlay',
   className 
 }: CardLoadingOverlayProps) {
+  const { t } = useTranslation();
+  const displayText = loadingText ?? t('loadingStates.processing');
+  
   if (!isLoading) return null;
 
   if (variant === 'skeleton') {
@@ -28,8 +32,8 @@ export function CardLoadingOverlay({
             <div className="h-2 w-2 bg-primary/60 rounded-full animate-bounce [animation-delay:-0.15s]" />
             <div className="h-2 w-2 bg-primary/60 rounded-full animate-bounce" />
           </div>
-          {loadingText && (
-            <span className="text-xs text-muted-foreground">{loadingText}</span>
+          {displayText && (
+            <span className="text-xs text-muted-foreground">{displayText}</span>
           )}
         </div>
       </div>
@@ -43,7 +47,7 @@ export function CardLoadingOverlay({
     )}>
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin text-primary" />
-        <span>{loadingText}</span>
+        <span>{displayText}</span>
       </div>
     </div>
   );
@@ -80,19 +84,21 @@ export function CardSkeleton({ className }: { className?: string }) {
 
 // Inline loading indicator for buttons/actions
 export function InlineLoader({ 
-  text = 'Carregando...', 
+  text, 
   size = 'sm' 
 }: { 
   text?: string; 
   size?: 'sm' | 'md'; 
 }) {
+  const { t } = useTranslation();
+  const displayText = text ?? t('loadingStates.loading');
   const iconSize = size === 'sm' ? 'h-3 w-3' : 'h-4 w-4';
   const textSize = size === 'sm' ? 'text-xs' : 'text-sm';
   
   return (
     <span className={cn("flex items-center gap-1.5", textSize)}>
       <Loader2 className={cn(iconSize, "animate-spin")} />
-      {text}
+      {displayText}
     </span>
   );
 }
