@@ -2915,5 +2915,123 @@
       "processingError": "Error processing CSV file",
       "missingFields": "Missing fields in file: {{fields}}"
     }
+  },
+  "canvasEditor": {
+    "hide": "Hide",
+    "show": "Show",
+    "remove": "Remove",
+    "hidden": "Hidden",
+    "undone": "Undone",
+    "redone": "Redone",
+    "changeReverted": "Change reverted",
+    "changeReapplied": "Change reapplied",
+    "toolbar": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "snapToGrid": "Snap to Grid",
+      "showGrid": "Show Grid",
+      "showSnapLines": "Snap Lines",
+      "minimap": "Minimap",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "resetZoom": "Reset Zoom",
+      "palette": "Palette",
+      "alignLeft": "Align Left",
+      "alignCenter": "Center Horizontally",
+      "alignRight": "Align Right",
+      "alignTop": "Align Top",
+      "alignMiddle": "Center Vertically",
+      "alignBottom": "Align Bottom",
+      "distributeHorizontally": "Distribute Horizontally",
+      "distributeVertically": "Distribute Vertically"
+    },
+    "canvas": {
+      "dropHere": "Drop here to add",
+      "empty": "Empty canvas",
+      "emptyHint": "Drag components from the side palette to get started"
+    },
+    "componentCount": "{{count}} component(s)"
+  },
+  "componentPalette": {
+    "title": "Component Palette",
+    "search": "Search components...",
+    "searchResults": "{{count}} result(s)",
+    "noResults": "No components found",
+    "favorites": "Favorites",
+    "recentlyUsed": "Recently Used",
+    "addToFavorites": "Add to favorites",
+    "removeFromFavorites": "Remove from favorites",
+    "selectTag": "Select a tag",
+    "allTagsApplied": "All tags already applied",
+    "descriptions": {
+      "kpi_card": "Displays numeric metrics prominently",
+      "chart_bar": "Bar chart for comparisons",
+      "chart_line": "Line chart for trends",
+      "chart_pie": "Pie chart for proportions",
+      "chart_radar": "Radar chart for multiple dimensions",
+      "chart_area": "Area chart for volumes",
+      "gaps_list": "List of gaps and vulnerabilities",
+      "roadmap_grid": "Improvement roadmap",
+      "framework_selector": "Framework selector",
+      "domain_switcher": "Domain switcher",
+      "period_comparison": "Period comparison",
+      "maturity_trend": "Maturity trend",
+      "domain_indicators": "Domain indicators"
+    }
+  },
+  "integrations": {
+    "title": "Integrations",
+    "aiProviders": {
+      "title": "AI Providers",
+      "description": "Configure AI providers for the intelligent assistant"
+    },
+    "securityIntegrations": {
+      "title": "Security Integrations",
+      "description": "Connect to SIEM systems and other security tools"
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Configure webhooks to receive system event notifications",
+      "addNew": "Add New Webhook"
+    },
+    "status": {
+      "connected": "Connected",
+      "disconnected": "Disconnected",
+      "error": "Error"
+    },
+    "actions": {
+      "configure": "Configure",
+      "toggleEnabled": "Integration {{status}}",
+      "enabled": "enabled",
+      "disabled": "disabled"
+    },
+    "dialog": {
+      "title": "Configure {{name}}",
+      "description": "Configure credentials and options for this integration",
+      "apiKey": "API Key",
+      "endpoint": "Endpoint URL (optional)",
+      "model": "Model",
+      "selectModel": "Select a model",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saveSuccess": "Configuration saved successfully"
+    },
+    "descriptions": {
+      "openai": "Integration with GPT-4 and other OpenAI models for the AI assistant",
+      "anthropic": "Integration with Claude for advanced security analysis",
+      "siem": "Send audit logs to external SIEM systems",
+      "webhook": "Webhook notifications for system events"
+    }
+  },
+  "versionTags": {
+    "title": "Tags",
+    "add": "Add",
+    "selectTag": "Select a tag",
+    "allTagsApplied": "All tags already applied",
+    "noTagsApplied": "No tags applied",
+    "tagAdded": "Tag added",
+    "tagRemoved": "Tag removed",
+    "addError": "Error adding tag",
+    "removeError": "Error removing tag"
   }
 }

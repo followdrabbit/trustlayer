@@ -2915,5 +2915,123 @@
       "processingError": "Erro ao processar arquivo CSV",
       "missingFields": "Campos ausentes no arquivo: {{fields}}"
     }
+  },
+  "canvasEditor": {
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "remove": "Remover",
+    "hidden": "Oculto",
+    "undone": "Desfeito",
+    "redone": "Refeito",
+    "changeReverted": "Alteração revertida",
+    "changeReapplied": "Alteração reaplicada",
+    "toolbar": {
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "snapToGrid": "Snap ao Grid",
+      "showGrid": "Mostrar Grid",
+      "showSnapLines": "Linhas de Alinhamento",
+      "minimap": "Minimap",
+      "zoomIn": "Aumentar Zoom",
+      "zoomOut": "Diminuir Zoom",
+      "resetZoom": "Resetar Zoom",
+      "palette": "Paleta",
+      "alignLeft": "Alinhar à Esquerda",
+      "alignCenter": "Centralizar Horizontalmente",
+      "alignRight": "Alinhar à Direita",
+      "alignTop": "Alinhar ao Topo",
+      "alignMiddle": "Centralizar Verticalmente",
+      "alignBottom": "Alinhar à Base",
+      "distributeHorizontally": "Distribuir Horizontalmente",
+      "distributeVertically": "Distribuir Verticalmente"
+    },
+    "canvas": {
+      "dropHere": "Solte aqui para adicionar",
+      "empty": "Canvas vazio",
+      "emptyHint": "Arraste componentes da paleta lateral para começar"
+    },
+    "componentCount": "{{count}} componente(s)"
+  },
+  "componentPalette": {
+    "title": "Paleta de Componentes",
+    "search": "Buscar componentes...",
+    "searchResults": "{{count}} resultado(s)",
+    "noResults": "Nenhum componente encontrado",
+    "favorites": "Favoritos",
+    "recentlyUsed": "Usados Recentemente",
+    "addToFavorites": "Adicionar aos favoritos",
+    "removeFromFavorites": "Remover dos favoritos",
+    "selectTag": "Selecione uma tag",
+    "allTagsApplied": "Todas as tags já foram aplicadas",
+    "descriptions": {
+      "kpi_card": "Exibe métricas numéricas em destaque",
+      "chart_bar": "Gráfico de barras para comparações",
+      "chart_line": "Gráfico de linhas para tendências",
+      "chart_pie": "Gráfico de pizza para proporções",
+      "chart_radar": "Gráfico radar para múltiplas dimensões",
+      "chart_area": "Gráfico de área para volumes",
+      "gaps_list": "Lista de gaps e vulnerabilidades",
+      "roadmap_grid": "Roadmap de melhorias",
+      "framework_selector": "Seletor de frameworks",
+      "domain_switcher": "Alternador de domínios",
+      "period_comparison": "Comparação entre períodos",
+      "maturity_trend": "Tendência de maturidade",
+      "domain_indicators": "Indicadores por domínio"
+    }
+  },
+  "integrations": {
+    "title": "Integrações",
+    "aiProviders": {
+      "title": "Provedores de IA",
+      "description": "Configure os provedores de IA para o assistente inteligente"
+    },
+    "securityIntegrations": {
+      "title": "Integrações de Segurança",
+      "description": "Conecte-se a sistemas SIEM e outras ferramentas de segurança"
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Configure webhooks para receber notificações de eventos do sistema",
+      "addNew": "Adicionar Novo Webhook"
+    },
+    "status": {
+      "connected": "Conectado",
+      "disconnected": "Desconectado",
+      "error": "Erro"
+    },
+    "actions": {
+      "configure": "Configurar",
+      "toggleEnabled": "Integração {{status}}",
+      "enabled": "ativada",
+      "disabled": "desativada"
+    },
+    "dialog": {
+      "title": "Configurar {{name}}",
+      "description": "Configure as credenciais e opções para esta integração",
+      "apiKey": "API Key",
+      "endpoint": "Endpoint URL (opcional)",
+      "model": "Modelo",
+      "selectModel": "Selecione um modelo",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "saveSuccess": "Configuração salva com sucesso"
+    },
+    "descriptions": {
+      "openai": "Integração com GPT-4 e outros modelos OpenAI para o assistente de IA",
+      "anthropic": "Integração com Claude para análises avançadas de segurança",
+      "siem": "Envio de logs de auditoria para sistemas SIEM externos",
+      "webhook": "Notificações via webhook para eventos do sistema"
+    }
+  },
+  "versionTags": {
+    "title": "Tags",
+    "add": "Adicionar",
+    "selectTag": "Selecione uma tag",
+    "allTagsApplied": "Todas as tags já foram aplicadas",
+    "noTagsApplied": "Nenhuma tag aplicada",
+    "tagAdded": "Tag adicionada",
+    "tagRemoved": "Tag removida",
+    "addError": "Erro ao adicionar tag",
+    "removeError": "Erro ao remover tag"
   }
 }

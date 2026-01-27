@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -10,7 +11,7 @@ import {
   addVersionTag,
   removeVersionTag
 } from '@/lib/questionVersioning';
-import { Tag, Plus, X, Check } from 'lucide-react';
+import { Tag, Plus, X } from 'lucide-react';
 
 interface VersionTagsProps {
   version: QuestionVersion;
@@ -19,6 +20,7 @@ interface VersionTagsProps {
 }
 
 export function VersionTags({ version, onTagsChange, compact = false }: VersionTagsProps) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -34,12 +36,12 @@ export function VersionTags({ version, onTagsChange, compact = false }: VersionT
       const success = await addVersionTag(version.id, tagId);
       if (success) {
         onTagsChange(version.id, [...version.tags, tagId]);
-        toast.success('Tag adicionada');
+        toast.success(t('versionTags.tagAdded'));
       } else {
-        toast.error('Erro ao adicionar tag');
+        toast.error(t('versionTags.addError'));
       }
     } catch (error) {
-      toast.error('Erro ao adicionar tag');
+      toast.error(t('versionTags.addError'));
     } finally {
       setSaving(false);
     }
@@ -53,12 +55,12 @@ export function VersionTags({ version, onTagsChange, compact = false }: VersionT
       const success = await removeVersionTag(version.id, tagId);
       if (success) {
         onTagsChange(version.id, version.tags.filter(t => t !== tagId));
-        toast.success('Tag removida');
+        toast.success(t('versionTags.tagRemoved'));
       } else {
-        toast.error('Erro ao remover tag');
+        toast.error(t('versionTags.removeError'));
       }
     } catch (error) {
-      toast.error('Erro ao remover tag');
+      toast.error(t('versionTags.removeError'));
     } finally {
       setSaving(false);
     }
@@ -91,7 +93,7 @@ export function VersionTags({ version, onTagsChange, compact = false }: VersionT
       <div className="flex items-center justify-between">
         <h4 className="text-sm font-medium flex items-center gap-2">
           <Tag className="h-4 w-4" />
-          Tags
+          {t('versionTags.title')}
           {version.tags.length > 0 && (
             <Badge variant="secondary" className="text-xs">
               {version.tags.length}
@@ -103,17 +105,17 @@ export function VersionTags({ version, onTagsChange, compact = false }: VersionT
           <PopoverTrigger asChild>
             <Button variant="ghost" size="sm" className="h-7" disabled={saving}>
               <Plus className="h-3 w-3 mr-1" />
-              Adicionar
+              {t('versionTags.add')}
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-56 p-2" align="end">
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground px-2 py-1">
-                Selecione uma tag
+                {t('versionTags.selectTag')}
               </p>
               {availableTags.length === 0 ? (
                 <p className="text-xs text-muted-foreground text-center py-2">
-                  Todas as tags já foram aplicadas
+                  {t('versionTags.allTagsApplied')}
                 </p>
               ) : (
                 availableTags.map(option => (
@@ -144,7 +146,7 @@ export function VersionTags({ version, onTagsChange, compact = false }: VersionT
 
       {version.tags.length === 0 ? (
         <p className="text-xs text-muted-foreground text-center py-2">
-          Nenhuma tag aplicada
+          {t('versionTags.noTagsApplied')}
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">
