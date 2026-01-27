@@ -221,10 +221,10 @@ export function AdminSystemPanel() {
 
       await Promise.all(upsertPromises);
       setSettings(settingsToSave);
-      toast.success(t('admin.system.saveSuccess'));
+      toast.success(t('admin.systemPanel.saveSuccess'));
     } catch (error) {
       console.error('Error saving settings:', error);
-      toast.error(t('admin.system.saveError'));
+      toast.error(t('admin.systemPanel.saveError'));
     } finally {
       setSaving(false);
     }
@@ -329,10 +329,10 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Globe className="h-5 w-5" />
-            {t('admin.system.generalSettings')}
+            {t('admin.systemPanel.generalSettings')}
           </CardTitle>
           <CardDescription>
-            {t('admin.system.generalSettingsDesc')}
+            {t('admin.systemPanel.generalSettingsDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -499,7 +499,7 @@ export function AdminSystemPanel() {
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="default_language">{t('admin.system.defaultLanguage')}</Label>
+              <Label htmlFor="default_language">{t('admin.systemPanel.defaultLanguage')}</Label>
               <Select 
                 value={settings.default_language} 
                 onValueChange={(value) => updateSetting('default_language', value)}
@@ -516,7 +516,7 @@ export function AdminSystemPanel() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="app_description">{t('admin.system.description')}</Label>
+              <Label htmlFor="app_description">{t('admin.systemPanel.description')}</Label>
               <Textarea
                 id="app_description"
                 value={settings.app_description}
@@ -530,9 +530,9 @@ export function AdminSystemPanel() {
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>{t('admin.system.maintenanceMode')}</Label>
+              <Label>{t('admin.systemPanel.maintenanceMode')}</Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.maintenanceModeDesc')}
+                {t('admin.systemPanel.maintenanceModeDesc')}
               </p>
             </div>
             <Switch
@@ -548,18 +548,18 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5" />
-            {t('admin.system.securityAuth')}
+            {t('admin.systemPanel.securityAuth')}
           </CardTitle>
           <CardDescription>
-            {t('admin.system.securityAuthDesc')}
+            {t('admin.systemPanel.securityAuthDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>{t('admin.system.allowSignup')}</Label>
+              <Label>{t('admin.systemPanel.allowSignup')}</Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.allowSignupDesc')}
+                {t('admin.systemPanel.allowSignupDesc')}
               </p>
             </div>
             <Switch
@@ -572,9 +572,9 @@ export function AdminSystemPanel() {
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>{t('admin.system.emailVerification')}</Label>
+              <Label>{t('admin.systemPanel.emailVerification')}</Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.emailVerificationDesc')}
+                {t('admin.systemPanel.emailVerificationDesc')}
               </p>
             </div>
             <Switch
@@ -587,7 +587,7 @@ export function AdminSystemPanel() {
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="max_login_attempts">{t('admin.system.maxLoginAttempts')}</Label>
+              <Label htmlFor="max_login_attempts">{t('admin.systemPanel.maxLoginAttempts')}</Label>
               <Input
                 id="max_login_attempts"
                 type="number"
@@ -599,7 +599,7 @@ export function AdminSystemPanel() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="session_timeout">{t('admin.system.sessionTimeout')}</Label>
+              <Label htmlFor="session_timeout">{t('admin.systemPanel.sessionTimeout')}</Label>
               <Input
                 id="session_timeout"
                 type="number"
@@ -618,10 +618,10 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ToggleLeft className="h-5 w-5" />
-            {t('admin.system.systemFeatures')}
+            {t('admin.systemPanel.systemFeatures')}
           </CardTitle>
           <CardDescription>
-            {t('admin.system.systemFeaturesDesc')}
+            {t('admin.systemPanel.systemFeaturesDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -629,10 +629,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Bot className="h-4 w-4" />
-                {t('admin.system.aiAssistant')}
+                {t('admin.systemPanel.aiAssistant')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.aiAssistantDesc')}
+                {t('admin.systemPanel.aiAssistantDesc')}
               </p>
             </div>
             <Switch
@@ -647,10 +647,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Volume2 className="h-4 w-4" />
-                {t('admin.system.voiceTTS')}
+                {t('admin.systemPanel.voiceTTS')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.voiceTTSDesc')}
+                {t('admin.systemPanel.voiceTTSDesc')}
               </p>
             </div>
             <Switch
@@ -665,10 +665,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Mic className="h-4 w-4" />
-                {t('admin.system.voiceSTT')}
+                {t('admin.systemPanel.voiceSTT')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.voiceSTTDesc')}
+                {t('admin.systemPanel.voiceSTTDesc')}
               </p>
             </div>
             <Switch
@@ -683,10 +683,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Server className="h-4 w-4" />
-                {t('admin.system.siemIntegration')}
+                {t('admin.systemPanel.siemIntegration')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.siemIntegrationDesc')}
+                {t('admin.systemPanel.siemIntegrationDesc')}
               </p>
             </div>
             <Switch
@@ -702,10 +702,10 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Download className="h-5 w-5" />
-            {t('admin.system.exportControls')}
+            {t('admin.systemPanel.exportControls')}
           </CardTitle>
           <CardDescription>
-            {t('admin.system.exportControlsDesc')}
+            {t('admin.systemPanel.exportControlsDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -713,10 +713,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <FileSpreadsheet className="h-4 w-4" />
-                {t('admin.system.exportXLSX')}
+                {t('admin.systemPanel.exportXLSX')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.exportXLSXDesc')}
+                {t('admin.systemPanel.exportXLSXDesc')}
               </p>
             </div>
             <Switch
@@ -731,10 +731,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <FileText className="h-4 w-4" />
-                {t('admin.system.exportHTML')}
+                {t('admin.systemPanel.exportHTML')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.exportHTMLDesc')}
+                {t('admin.systemPanel.exportHTMLDesc')}
               </p>
             </div>
             <Switch
@@ -749,10 +749,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <FilePlus className="h-4 w-4" />
-                {t('admin.system.exportPDF')}
+                {t('admin.systemPanel.exportPDF')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.exportPDFDesc')}
+                {t('admin.systemPanel.exportPDFDesc')}
               </p>
             </div>
             <Switch
@@ -768,10 +768,10 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <LayoutDashboard className="h-5 w-5" />
-            {t('admin.system.dashboardAccess')}
+            {t('admin.systemPanel.dashboardAccess')}
           </CardTitle>
           <CardDescription>
-            {t('admin.system.dashboardAccessDesc')}
+            {t('admin.systemPanel.dashboardAccessDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -779,10 +779,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Users className="h-4 w-4" />
-                {t('admin.system.dashboardExecutive')}
+                {t('admin.systemPanel.dashboardExecutive')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.dashboardExecutiveDesc')}
+                {t('admin.systemPanel.dashboardExecutiveDesc')}
               </p>
             </div>
             <Switch
@@ -797,10 +797,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Shield className="h-4 w-4" />
-                {t('admin.system.dashboardGRC')}
+                {t('admin.systemPanel.dashboardGRC')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.dashboardGRCDesc')}
+                {t('admin.systemPanel.dashboardGRCDesc')}
               </p>
             </div>
             <Switch
@@ -815,10 +815,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Gauge className="h-4 w-4" />
-                {t('admin.system.dashboardSpecialist')}
+                {t('admin.systemPanel.dashboardSpecialist')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.dashboardSpecialistDesc')}
+                {t('admin.systemPanel.dashboardSpecialistDesc')}
               </p>
             </div>
             <Switch
@@ -834,10 +834,10 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5" />
-            {t('admin.system.securityDomains')}
+            {t('admin.systemPanel.securityDomains')}
           </CardTitle>
           <CardDescription>
-            {t('admin.system.securityDomainsDesc')}
+            {t('admin.systemPanel.securityDomainsDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -845,10 +845,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Bot className="h-4 w-4 text-[hsl(var(--chart-5))]" />
-                {t('admin.system.domainAISecurity')}
+                {t('admin.systemPanel.domainAISecurity')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.domainAISecurityDesc')}
+                {t('admin.systemPanel.domainAISecurityDesc')}
               </p>
             </div>
             <Switch
@@ -863,10 +863,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Server className="h-4 w-4 text-[hsl(var(--chart-1))]" />
-                {t('admin.system.domainCloudSecurity')}
+                {t('admin.systemPanel.domainCloudSecurity')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.domainCloudSecurityDesc')}
+                {t('admin.systemPanel.domainCloudSecurityDesc')}
               </p>
             </div>
             <Switch
@@ -881,10 +881,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Layers className="h-4 w-4 text-success" />
-                {t('admin.system.domainDevSecOps')}
+                {t('admin.systemPanel.domainDevSecOps')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                {t('admin.system.domainDevSecOpsDesc')}
+                {t('admin.systemPanel.domainDevSecOpsDesc')}
               </p>
             </div>
             <Switch
