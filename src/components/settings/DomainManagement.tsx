@@ -703,9 +703,9 @@ export function DomainManagement() {
         <CardContent>
           <StatsGrid
             stats={[
-              createTotalStat(domains.length, 'Domínios totais'),
-              createActiveStat(domains.filter(d => d.isEnabled).length, 'Domínios ativos'),
-              createTotalStat(questions.length, 'Perguntas totais'),
+              createTotalStat(domains.length, t('domainManagement.stats.totalDomains')),
+              createActiveStat(domains.filter(d => d.isEnabled).length, t('domainManagement.stats.activeDomains')),
+              createTotalStat(questions.length, t('domainManagement.stats.totalQuestions')),
             ]}
             variant="inline"
             className="mb-6"
@@ -716,7 +716,7 @@ export function DomainManagement() {
             <FilterBar
               searchValue={searchTerm}
               onSearchChange={setSearchTerm}
-              searchPlaceholder="Buscar domínios por nome ou descrição..."
+              searchPlaceholder={t('domainManagement.searchPlaceholder')}
               showClearButton={false}
               className="mb-4"
             />
@@ -745,7 +745,7 @@ export function DomainManagement() {
           ).length === 0 && (
             <div className="text-center py-8 text-muted-foreground">
               <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
-              <p>Nenhum domínio encontrado para "{searchTerm}"</p>
+              <p>{t('domainManagement.noDomainsFound', { searchTerm })}</p>
             </div>
           )}
         </CardContent>
@@ -754,13 +754,13 @@ export function DomainManagement() {
       {/* Info Card */}
       <Card className="bg-muted/50">
         <CardContent className="pt-6">
-          <h4 className="font-medium mb-2">Sobre os Domínios de Segurança</h4>
+          <h4 className="font-medium mb-2">{t('domainManagement.aboutDomains')}</h4>
           <ul className="text-sm text-muted-foreground space-y-1">
-            <li>• Cada domínio representa uma área principal de governança de segurança</li>
-            <li>• Frameworks e perguntas são associados a domínios específicos</li>
-            <li>• Desabilitar um domínio oculta seus dados dos dashboards</li>
-            <li>• Pelo menos um domínio deve estar sempre habilitado</li>
-            <li>• Domínios personalizados podem ser criados com taxonomia própria</li>
+            <li>• {t('domainManagement.aboutDomainsList.item1')}</li>
+            <li>• {t('domainManagement.aboutDomainsList.item2')}</li>
+            <li>• {t('domainManagement.aboutDomainsList.item3')}</li>
+            <li>• {t('domainManagement.aboutDomainsList.item4')}</li>
+            <li>• {t('domainManagement.aboutDomainsList.item5')}</li>
           </ul>
         </CardContent>
       </Card>
@@ -771,20 +771,19 @@ export function DomainManagement() {
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-destructive" />
-              Excluir Domínio de Segurança
+              {t('domainManagement.deleteDialog.title')}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir o domínio "{deletingDomain?.domainName}"? 
-              Esta ação irá remover o domínio, mas os dados de avaliação associados serão mantidos para auditoria.
+              {t('domainManagement.deleteDialog.description', { domainName: deletingDomain?.domainName })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => deletingDomain && deleteDomain(deletingDomain)}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Excluir
+              {t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -796,10 +795,10 @@ export function DomainManagement() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Plus className="h-5 w-5" />
-              Criar Novo Domínio de Segurança
+              {t('domainManagement.createDialog.title')}
             </DialogTitle>
             <DialogDescription>
-              Configure um novo domínio com sua própria taxonomia de áreas e subcategorias
+              {t('domainManagement.createDialog.description')}
             </DialogDescription>
           </DialogHeader>
 
@@ -807,58 +806,58 @@ export function DomainManagement() {
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="basics" className="flex items-center gap-1.5">
                 <Shield className="h-4 w-4" />
-                Básico
+                {t('domainManagement.createDialog.tabs.basics')}
               </TabsTrigger>
               <TabsTrigger value="taxonomy" className="flex items-center gap-1.5" disabled={!newDomainData.domainName}>
                 <FolderTree className="h-4 w-4" />
-                Taxonomia
+                {t('domainManagement.createDialog.tabs.taxonomy')}
               </TabsTrigger>
               <TabsTrigger value="review" className="flex items-center gap-1.5" disabled={!newDomainData.domainName}>
                 <BookOpen className="h-4 w-4" />
-                Revisar
+                {t('domainManagement.createDialog.tabs.review')}
               </TabsTrigger>
             </TabsList>
 
             {/* Step 1: Basic Info */}
             <TabsContent value="basics" className="space-y-4 pt-4">
               <div className="space-y-2">
-                <Label htmlFor="newDomainName">Nome do Domínio *</Label>
+                <Label htmlFor="newDomainName">{t('domainManagement.createDialog.labels.domainName')} *</Label>
                 <Input
                   id="newDomainName"
                   value={newDomainData.domainName}
                   onChange={(e) => setNewDomainData(prev => ({ ...prev, domainName: e.target.value }))}
-                  placeholder="Ex: Data Privacy Security"
+                  placeholder={t('domainManagement.createDialog.placeholders.domainName')}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="newShortName">Nome Curto *</Label>
+                <Label htmlFor="newShortName">{t('domainManagement.createDialog.labels.shortName')} *</Label>
                 <Input
                   id="newShortName"
                   value={newDomainData.shortName}
                   onChange={(e) => setNewDomainData(prev => ({ ...prev, shortName: e.target.value }))}
-                  placeholder="Ex: Data Privacy"
+                  placeholder={t('domainManagement.createDialog.placeholders.shortName')}
                   maxLength={15}
                 />
                 <p className="text-xs text-muted-foreground">
-                  ID gerado: {newDomainData.shortName ? newDomainData.shortName.toUpperCase().replace(/\s+/g, '_') : '...'}
+                  {t('domainManagement.createDialog.labels.idGenerated')} {newDomainData.shortName ? newDomainData.shortName.toUpperCase().replace(/\s+/g, '_') : '...'}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="newDescription">Descrição</Label>
+                <Label htmlFor="newDescription">{t('domainManagement.createDialog.labels.description')}</Label>
                 <Textarea
                   id="newDescription"
                   value={newDomainData.description}
                   onChange={(e) => setNewDomainData(prev => ({ ...prev, description: e.target.value }))}
-                  placeholder="Descrição das áreas de governança cobertas por este domínio..."
+                  placeholder={t('domainManagement.createDialog.placeholders.description')}
                   rows={3}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Cor</Label>
+                  <Label>{t('domainManagement.createDialog.labels.color')}</Label>
                   <Select
                     value={newDomainData.color}
                     onValueChange={(value) => setNewDomainData(prev => ({ ...prev, color: value }))}
@@ -883,7 +882,7 @@ export function DomainManagement() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Ícone</Label>
+                  <Label>{t('domainManagement.createDialog.labels.icon')}</Label>
                   <Select
                     value={newDomainData.icon}
                     onValueChange={(value) => setNewDomainData(prev => ({ ...prev, icon: value }))}
@@ -910,7 +909,7 @@ export function DomainManagement() {
 
               {/* Preview */}
               <div className="space-y-2 pt-2">
-                <Label>Visualização</Label>
+                <Label>{t('domainManagement.createDialog.labels.preview')}</Label>
                 <div className={cn(
                   "p-3 rounded-lg border flex items-center gap-3",
                   DOMAIN_COLORS[newDomainData.color]?.bg || 'bg-muted'
@@ -922,10 +921,10 @@ export function DomainManagement() {
                   })()}
                   <div>
                     <div className={cn("font-medium text-sm", DOMAIN_COLORS[newDomainData.color]?.text)}>
-                      {newDomainData.domainName || 'Nome do Domínio'}
+                      {newDomainData.domainName || t('domainManagement.preview.domainName')}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {newDomainData.shortName || 'Nome Curto'}
+                      {newDomainData.shortName || t('domainManagement.preview.shortName')}
                     </div>
                   </div>
                 </div>
@@ -933,7 +932,7 @@ export function DomainManagement() {
 
               <div className="flex justify-end pt-4">
                 <Button onClick={() => validateBasics() && setCreateStep('taxonomy')}>
-                  Próximo: Taxonomia
+                  {t('domainManagement.createDialog.labels.nextTaxonomy')}
                 </Button>
               </div>
             </TabsContent>
@@ -942,8 +941,7 @@ export function DomainManagement() {
             <TabsContent value="taxonomy" className="space-y-4 pt-4">
               <div className="bg-muted/50 p-3 rounded-lg">
                 <p className="text-sm text-muted-foreground">
-                  Defina a estrutura de áreas (domínios) e subcategorias para este domínio de segurança. 
-                  Você pode adicionar perguntas e frameworks depois na gestão de conteúdo.
+                  {t('domainManagement.taxonomySection.helpText')}
                 </p>
               </div>
 
@@ -952,31 +950,31 @@ export function DomainManagement() {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
                     <FolderTree className="h-4 w-4" />
-                    Adicionar Área de Taxonomia
+                    {t('domainManagement.taxonomySection.addAreaTitle')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="grid gap-3">
                     <div className="space-y-2">
-                      <Label>Nome da Área *</Label>
+                      <Label>{t('domainManagement.taxonomySection.areaName')} *</Label>
                       <Input
                         value={currentTaxonomyDomain.name}
                         onChange={(e) => setCurrentTaxonomyDomain(prev => ({ ...prev, name: e.target.value }))}
-                        placeholder="Ex: Data Classification"
+                        placeholder={t('domainManagement.taxonomySection.areaNamePlaceholder')}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Descrição</Label>
+                      <Label>{t('domainManagement.taxonomySection.areaDescription')}</Label>
                       <Input
                         value={currentTaxonomyDomain.description}
                         onChange={(e) => setCurrentTaxonomyDomain(prev => ({ ...prev, description: e.target.value }))}
-                        placeholder="Descrição da área..."
+                        placeholder={t('domainManagement.taxonomySection.areaDescriptionPlaceholder')}
                       />
                     </div>
                   </div>
                   <Button variant="outline" onClick={addTaxonomyDomain} className="w-full">
                     <Plus className="h-4 w-4 mr-2" />
-                    Adicionar Área
+                    {t('domainManagement.taxonomySection.addArea')}
                   </Button>
                 </CardContent>
               </Card>
@@ -984,7 +982,7 @@ export function DomainManagement() {
               {/* List of Taxonomy Domains */}
               {newDomainData.taxonomyDomains.length > 0 && (
                 <div className="space-y-3">
-                  <Label>Áreas Adicionadas ({newDomainData.taxonomyDomains.length})</Label>
+                  <Label>{t('domainManagement.taxonomySection.areasAdded')} ({newDomainData.taxonomyDomains.length})</Label>
                   {newDomainData.taxonomyDomains.map((taxDomain) => (
                     <Card key={taxDomain.id} className="border-primary/30">
                       <CardHeader className="py-3">
@@ -1033,12 +1031,12 @@ export function DomainManagement() {
                         {/* Add subcategory form */}
                         <Separator />
                         <div className="space-y-2">
-                          <Label className="text-xs">Adicionar Subcategoria</Label>
+                          <Label className="text-xs">{t('domainManagement.taxonomySection.addSubcategory')}</Label>
                           <div className="grid grid-cols-2 gap-2">
                             <Input
                               value={currentSubcategory.name}
                               onChange={(e) => setCurrentSubcategory(prev => ({ ...prev, name: e.target.value }))}
-                              placeholder="Nome da subcategoria"
+                              placeholder={t('domainManagement.taxonomySection.subcategoryName')}
                               className="text-sm"
                             />
                             <Select
@@ -1046,20 +1044,20 @@ export function DomainManagement() {
                               onValueChange={(value) => setCurrentSubcategory(prev => ({ ...prev, criticality: value }))}
                             >
                               <SelectTrigger className="text-sm">
-                                <SelectValue placeholder="Criticidade" />
+                                <SelectValue placeholder={t('domainManagement.taxonomySection.criticality')} />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="critical">Crítico</SelectItem>
-                                <SelectItem value="high">Alto</SelectItem>
-                                <SelectItem value="medium">Médio</SelectItem>
-                                <SelectItem value="low">Baixo</SelectItem>
+                                <SelectItem value="critical">{t('domainManagement.taxonomySection.criticalityOptions.critical')}</SelectItem>
+                                <SelectItem value="high">{t('domainManagement.taxonomySection.criticalityOptions.high')}</SelectItem>
+                                <SelectItem value="medium">{t('domainManagement.taxonomySection.criticalityOptions.medium')}</SelectItem>
+                                <SelectItem value="low">{t('domainManagement.taxonomySection.criticalityOptions.low')}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
                           <Input
                             value={currentSubcategory.definition}
                             onChange={(e) => setCurrentSubcategory(prev => ({ ...prev, definition: e.target.value }))}
-                            placeholder="Definição (opcional)"
+                            placeholder={t('domainManagement.taxonomySection.subcategoryDefinition')}
                             className="text-sm"
                           />
                           <Button 
@@ -1069,7 +1067,7 @@ export function DomainManagement() {
                             className="w-full"
                           >
                             <Plus className="h-3 w-3 mr-1" />
-                            Adicionar Subcategoria
+                            {t('domainManagement.taxonomySection.addSubcategory')}
                           </Button>
                         </div>
                       </CardContent>
@@ -1080,10 +1078,10 @@ export function DomainManagement() {
 
               <div className="flex justify-between pt-4">
                 <Button variant="outline" onClick={() => setCreateStep('basics')}>
-                  Voltar
+                  {t('common.back')}
                 </Button>
                 <Button onClick={() => setCreateStep('review')}>
-                  Próximo: Revisar
+                  {t('domainManagement.createDialog.labels.nextReview')}
                 </Button>
               </div>
             </TabsContent>
@@ -1114,10 +1112,10 @@ export function DomainManagement() {
                   )}
                   
                   <div className="space-y-2">
-                    <Label>Estrutura de Taxonomia</Label>
+                    <Label>{t('domainManagement.reviewSection.taxonomyStructure')}</Label>
                     {newDomainData.taxonomyDomains.length === 0 ? (
                       <p className="text-sm text-muted-foreground italic">
-                        Nenhuma área de taxonomia definida. Você pode adicionar depois.
+                        {t('domainManagement.reviewSection.noTaxonomyDefined')}
                       </p>
                     ) : (
                       <div className="space-y-2">
@@ -1144,8 +1142,7 @@ export function DomainManagement() {
                     <div className="flex items-start gap-2">
                       <HelpCircle className="h-4 w-4 text-muted-foreground mt-0.5" />
                       <p className="text-xs text-muted-foreground">
-                        Após criar o domínio, você poderá adicionar frameworks e perguntas 
-                        nas seções de gerenciamento de frameworks e perguntas.
+                        {t('domainManagement.reviewSection.createHelpText')}
                       </p>
                     </div>
                   </div>
@@ -1154,11 +1151,11 @@ export function DomainManagement() {
 
               <div className="flex justify-between pt-4">
                 <Button variant="outline" onClick={() => setCreateStep('taxonomy')}>
-                  Voltar
+                  {t('common.back')}
                 </Button>
                 <Button onClick={createNewDomain} disabled={saving}>
                   <Save className="h-4 w-4 mr-2" />
-                  {saving ? 'Criando...' : 'Criar Domínio'}
+                  {saving ? t('domainManagement.reviewSection.creating') : t('domainManagement.reviewSection.createDomain')}
                 </Button>
               </div>
             </TabsContent>
@@ -1170,49 +1167,49 @@ export function DomainManagement() {
       <Dialog open={!!editingDomain} onOpenChange={(open) => !open && setEditingDomain(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Editar Domínio</DialogTitle>
+            <DialogTitle>{t('domainManagement.editDialog.title')}</DialogTitle>
             <DialogDescription>
-              Personalize as informações de exibição do domínio
+              {t('domainManagement.editDialog.description')}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="domainName">Nome do Domínio</Label>
+              <Label htmlFor="domainName">{t('domainManagement.createDialog.labels.domainName')}</Label>
               <Input
                 id="domainName"
                 value={editFormData.domainName}
                 onChange={(e) => setEditFormData(prev => ({ ...prev, domainName: e.target.value }))}
-                placeholder="Ex: AI Security"
+                placeholder={t('domainManagement.createDialog.placeholders.domainName')}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="shortName">Nome Curto</Label>
+              <Label htmlFor="shortName">{t('domainManagement.createDialog.labels.shortName')}</Label>
               <Input
                 id="shortName"
                 value={editFormData.shortName}
                 onChange={(e) => setEditFormData(prev => ({ ...prev, shortName: e.target.value }))}
-                placeholder="Ex: AI Sec"
+                placeholder={t('domainManagement.createDialog.placeholders.shortName')}
                 maxLength={15}
               />
-              <p className="text-xs text-muted-foreground">Usado em badges e espaços compactos</p>
+              <p className="text-xs text-muted-foreground">{t('domainManagement.editDialog.shortNameHint')}</p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description">Descrição</Label>
+              <Label htmlFor="description">{t('domainManagement.createDialog.labels.description')}</Label>
               <Textarea
                 id="description"
                 value={editFormData.description}
                 onChange={(e) => setEditFormData(prev => ({ ...prev, description: e.target.value }))}
-                placeholder="Descrição do domínio de segurança..."
+                placeholder={t('domainManagement.editDialog.descriptionPlaceholder')}
                 rows={3}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Cor</Label>
+                <Label>{t('domainManagement.createDialog.labels.color')}</Label>
                 <Select
                   value={editFormData.color}
                   onValueChange={(value) => setEditFormData(prev => ({ ...prev, color: value }))}
@@ -1237,7 +1234,7 @@ export function DomainManagement() {
               </div>
 
               <div className="space-y-2">
-                <Label>Ícone</Label>
+                <Label>{t('domainManagement.createDialog.labels.icon')}</Label>
                 <Select
                   value={editFormData.icon}
                   onValueChange={(value) => setEditFormData(prev => ({ ...prev, icon: value }))}
@@ -1264,7 +1261,7 @@ export function DomainManagement() {
 
             {/* Preview */}
             <div className="space-y-2 pt-2">
-              <Label>Visualização</Label>
+              <Label>{t('domainManagement.createDialog.labels.preview')}</Label>
               <div className={cn(
                 "p-3 rounded-lg border flex items-center gap-3",
                 DOMAIN_COLORS[editFormData.color]?.bg || 'bg-muted'
@@ -1276,10 +1273,10 @@ export function DomainManagement() {
                 })()}
                 <div>
                   <div className={cn("font-medium text-sm", DOMAIN_COLORS[editFormData.color]?.text)}>
-                    {editFormData.domainName || 'Nome do Domínio'}
+                    {editFormData.domainName || t('domainManagement.preview.domainName')}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {editFormData.shortName || 'Nome Curto'}
+                    {editFormData.shortName || t('domainManagement.preview.shortName')}
                   </div>
                 </div>
               </div>
@@ -1288,11 +1285,11 @@ export function DomainManagement() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditingDomain(null)}>
-              Cancelar
+              {t('common.cancel')}
             </Button>
             <Button onClick={saveEditedDomain} disabled={saving}>
               <Save className="h-4 w-4 mr-2" />
-              Salvar
+              {t('common.save')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1304,10 +1301,10 @@ export function DomainManagement() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <FileJson className="h-5 w-5" />
-              Importar Configuração de Domínio
+              {t('domainManagement.importDialog.title')}
             </DialogTitle>
             <DialogDescription>
-              Configure as opções de importação para o domínio selecionado
+              {t('domainManagement.importDialog.description')}
             </DialogDescription>
           </DialogHeader>
 
@@ -1317,15 +1314,15 @@ export function DomainManagement() {
               <div className="p-3 rounded-lg bg-muted/50 border">
                 <div className="flex items-center gap-2 mb-2">
                   <FileJson className="h-4 w-4 text-muted-foreground" />
-                  <span className="font-medium text-sm">Arquivo de Origem</span>
+                  <span className="font-medium text-sm">{t('domainManagement.importDialog.sourceFile')}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
-                    <span className="text-muted-foreground">Domínio:</span>{' '}
+                    <span className="text-muted-foreground">{t('domainManagement.importDialog.domain')}:</span>{' '}
                     {importConfig.metadata.sourceDomainName}
                   </div>
                   <div>
-                    <span className="text-muted-foreground">Exportado:</span>{' '}
+                    <span className="text-muted-foreground">{t('domainManagement.importDialog.exported')}:</span>{' '}
                     {new Date(importConfig.metadata.exportedAt).toLocaleDateString('pt-BR')}
                   </div>
                 </div>
@@ -1335,19 +1332,19 @@ export function DomainManagement() {
               <div className="grid grid-cols-4 gap-2 text-center">
                 <div className="p-2 rounded bg-muted/30">
                   <div className="text-lg font-bold">{importConfig.taxonomy?.domains?.length || 0}</div>
-                  <div className="text-xs text-muted-foreground">Áreas</div>
+                  <div className="text-xs text-muted-foreground">{t('domainManagement.importDialog.areas')}</div>
                 </div>
                 <div className="p-2 rounded bg-muted/30">
                   <div className="text-lg font-bold">{importConfig.taxonomy?.subcategories?.length || 0}</div>
-                  <div className="text-xs text-muted-foreground">Subcategorias</div>
+                  <div className="text-xs text-muted-foreground">{t('domainManagement.importDialog.subcategories')}</div>
                 </div>
                 <div className="p-2 rounded bg-muted/30">
                   <div className="text-lg font-bold">{importConfig.frameworks?.length || 0}</div>
-                  <div className="text-xs text-muted-foreground">Frameworks</div>
+                  <div className="text-xs text-muted-foreground">{t('domainManagement.importDialog.frameworks')}</div>
                 </div>
                 <div className="p-2 rounded bg-muted/30">
                   <div className="text-lg font-bold">{importConfig.questions?.length || 0}</div>
-                  <div className="text-xs text-muted-foreground">Perguntas</div>
+                  <div className="text-xs text-muted-foreground">{t('domainManagement.importDialog.questions')}</div>
                 </div>
               </div>
 
@@ -1356,7 +1353,7 @@ export function DomainManagement() {
                 <div className="p-3 rounded-lg bg-warning/10 border border-warning/30">
                   <div className="flex items-center gap-2 text-warning text-sm font-medium mb-1">
                     <AlertTriangle className="h-4 w-4" />
-                    Avisos
+                    {t('domainManagement.importDialog.warnings')}
                   </div>
                   <ul className="text-xs text-muted-foreground space-y-1">
                     {importValidation.warnings.map((w, i) => (
@@ -1371,17 +1368,17 @@ export function DomainManagement() {
               {/* Import Options */}
               <div className="space-y-3">
                 <div className="space-y-2">
-                  <Label htmlFor="newDomainName">Nome do Novo Domínio</Label>
+                  <Label htmlFor="newDomainName">{t('domainManagement.importDialog.newDomainName')}</Label>
                   <Input
                     id="newDomainName"
                     value={importOptions.newDomainName}
                     onChange={(e) => setImportOptions(prev => ({ ...prev, newDomainName: e.target.value }))}
-                    placeholder="Nome do domínio importado"
+                    placeholder={t('domainManagement.importDialog.newDomainNamePlaceholder')}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="newDomainId">ID do Domínio (opcional)</Label>
+                  <Label htmlFor="newDomainId">{t('domainManagement.importDialog.newDomainId')}</Label>
                   <Input
                     id="newDomainId"
                     value={importOptions.newDomainId}
@@ -1389,10 +1386,10 @@ export function DomainManagement() {
                       ...prev, 
                       newDomainId: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '') 
                     }))}
-                    placeholder="Deixe em branco para gerar automaticamente"
+                    placeholder={t('domainManagement.importDialog.newDomainIdPlaceholder')}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Apenas letras maiúsculas, números e underscores
+                    {t('domainManagement.importDialog.idHint')}
                   </p>
                 </div>
 
@@ -1407,7 +1404,7 @@ export function DomainManagement() {
                       }))}
                     />
                     <Label htmlFor="importFrameworks" className="text-sm font-normal cursor-pointer">
-                      Importar Frameworks ({importConfig.frameworks?.length || 0})
+                      {t('domainManagement.importDialog.importFrameworks')} ({importConfig.frameworks?.length || 0})
                     </Label>
                   </div>
 
@@ -1421,7 +1418,7 @@ export function DomainManagement() {
                       }))}
                     />
                     <Label htmlFor="importQuestions" className="text-sm font-normal cursor-pointer">
-                      Importar Perguntas ({importConfig.questions?.length || 0})
+                      {t('domainManagement.importDialog.importQuestions')} ({importConfig.questions?.length || 0})
                     </Label>
                   </div>
                 </div>
@@ -1431,18 +1428,18 @@ export function DomainManagement() {
 
           <DialogFooter>
             <Button variant="outline" onClick={resetImportDialog}>
-              Cancelar
+              {t('common.cancel')}
             </Button>
             <Button onClick={handleImport} disabled={importing || !importOptions.newDomainName.trim()}>
               {importing ? (
                 <>
                   <span className="animate-spin mr-2">⏳</span>
-                  Importando...
+                  {t('domainManagement.importDialog.importing')}
                 </>
               ) : (
                 <>
                   <CheckCircle2 className="h-4 w-4 mr-2" />
-                  Importar Domínio
+                  {t('domainManagement.importDialog.importDomain')}
                 </>
               )}
             </Button>

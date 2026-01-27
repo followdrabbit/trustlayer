@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   BarChart,
   Bar,
@@ -59,6 +60,7 @@ interface PeriodMetrics {
 }
 
 export function PeriodComparisonCard({ className, securityDomainId: propDomainId }: PeriodComparisonCardProps) {
+  const { t } = useTranslation();
   const { selectedSecurityDomain } = useAnswersStore();
   const effectiveDomainId = propDomainId || selectedSecurityDomain || undefined;
   
@@ -193,7 +195,7 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
     return (
       <Card className={cn("p-6", className)}>
         <div className="flex items-center justify-center h-[300px]">
-          <p className="text-muted-foreground">Carregando comparação...</p>
+          <p className="text-muted-foreground">{t('loadingStates.loadingComparison')}</p>
         </div>
       </Card>
     );

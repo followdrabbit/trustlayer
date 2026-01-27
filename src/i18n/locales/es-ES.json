@@ -2679,5 +2679,130 @@
       "primaryButton": "Botón Primario",
       "secondaryButton": "Botón Secundario"
     }
+  },
+  "domainManagement": {
+    "stats": {
+      "totalDomains": "Dominios totales",
+      "activeDomains": "Dominios activos",
+      "totalQuestions": "Preguntas totales"
+    },
+    "searchPlaceholder": "Buscar dominios por nombre o descripción...",
+    "noDomainsFound": "No se encontraron dominios para \"{{searchTerm}}\"",
+    "aboutDomains": "Sobre los Dominios de Seguridad",
+    "aboutDomainsList": {
+      "item1": "Cada dominio representa un área principal de gobernanza de seguridad",
+      "item2": "Los frameworks y preguntas están asociados a dominios específicos",
+      "item3": "Deshabilitar un dominio oculta sus datos de los dashboards",
+      "item4": "Al menos un dominio debe estar siempre habilitado",
+      "item5": "Se pueden crear dominios personalizados con taxonomía propia"
+    },
+    "deleteDialog": {
+      "title": "Eliminar Dominio de Seguridad",
+      "description": "¿Está seguro de que desea eliminar el dominio \"{{domainName}}\"? Esta acción eliminará el dominio, pero los datos de evaluación asociados se mantendrán para auditoría."
+    },
+    "createDialog": {
+      "title": "Crear Nuevo Dominio de Seguridad",
+      "description": "Configure un nuevo dominio con su propia taxonomía de áreas y subcategorías",
+      "tabs": {
+        "basics": "Básico",
+        "taxonomy": "Taxonomía",
+        "review": "Revisar"
+      },
+      "labels": {
+        "domainName": "Nombre del Dominio",
+        "shortName": "Nombre Corto",
+        "description": "Descripción",
+        "color": "Color",
+        "icon": "Icono",
+        "preview": "Vista Previa",
+        "idGenerated": "ID generado:",
+        "nextTaxonomy": "Siguiente: Taxonomía",
+        "nextReview": "Siguiente: Revisar"
+      },
+      "placeholders": {
+        "domainName": "Ej.: Data Privacy Security",
+        "shortName": "Ej.: Data Privacy",
+        "description": "Descripción de las áreas de gobernanza cubiertas por este dominio..."
+      }
+    },
+    "taxonomySection": {
+      "helpText": "Defina la estructura de áreas (dominios) y subcategorías para este dominio de seguridad. Puede agregar preguntas y frameworks después en la gestión de contenido.",
+      "addAreaTitle": "Agregar Área de Taxonomía",
+      "areaName": "Nombre del Área",
+      "areaNamePlaceholder": "Ej.: Data Classification",
+      "areaDescription": "Descripción",
+      "areaDescriptionPlaceholder": "Descripción del área...",
+      "addArea": "Agregar Área",
+      "areasAdded": "Áreas Agregadas",
+      "addSubcategory": "Agregar Subcategoría",
+      "subcategoryName": "Nombre de subcategoría",
+      "subcategoryDefinition": "Definición (opcional)",
+      "criticality": "Criticidad",
+      "criticalityOptions": {
+        "critical": "Crítico",
+        "high": "Alto",
+        "medium": "Medio",
+        "low": "Bajo"
+      }
+    },
+    "reviewSection": {
+      "taxonomyStructure": "Estructura de Taxonomía",
+      "noTaxonomyDefined": "No hay áreas de taxonomía definidas. Puede agregarlas después.",
+      "createHelpText": "Después de crear el dominio, podrá agregar frameworks y preguntas en las secciones de gestión de frameworks y preguntas.",
+      "creating": "Creando...",
+      "createDomain": "Crear Dominio"
+    },
+    "editDialog": {
+      "title": "Editar Dominio",
+      "description": "Personalice la información de visualización del dominio",
+      "shortNameHint": "Usado en badges y espacios compactos",
+      "descriptionPlaceholder": "Descripción del dominio de seguridad..."
+    },
+    "importDialog": {
+      "title": "Importar Configuración de Dominio",
+      "description": "Configure las opciones de importación para el dominio seleccionado",
+      "sourceFile": "Archivo de Origen",
+      "domain": "Dominio",
+      "exported": "Exportado",
+      "areas": "Áreas",
+      "subcategories": "Subcategorías",
+      "frameworks": "Frameworks",
+      "questions": "Preguntas",
+      "warnings": "Avisos",
+      "newDomainName": "Nombre del Nuevo Dominio",
+      "newDomainNamePlaceholder": "Nombre del dominio importado",
+      "newDomainId": "ID del Dominio (opcional)",
+      "newDomainIdPlaceholder": "Deje en blanco para generar automáticamente",
+      "idHint": "Solo letras mayúsculas, números y guiones bajos",
+      "importFrameworks": "Importar Frameworks",
+      "importQuestions": "Importar Preguntas",
+      "importing": "Importando...",
+      "importDomain": "Importar Dominio"
+    },
+    "preview": {
+      "domainName": "Nombre del Dominio",
+      "shortName": "Nombre Corto"
+    }
+  },
+  "questionManagement": {
+    "dialog": {
+      "saveChanges": "Guardar Cambios",
+      "replaceQuestion": "Reemplazar Pregunta",
+      "createQuestion": "Crear Pregunta",
+      "confirmChangesTitle": "¿Confirmar cambios?",
+      "confirmReplaceTitle": "¿Reemplazar pregunta predeterminada?",
+      "confirmCreateTitle": "¿Crear nueva pregunta?",
+      "confirmChangesDesc": "¿Desea guardar los cambios en la pregunta \"{{questionId}}\"?",
+      "confirmReplaceDesc": "¿Desea crear una versión personalizada de la pregunta \"{{questionId}}\"? La pregunta predeterminada será deshabilitada.",
+      "confirmCreateDesc": "¿Desea crear la nueva pregunta \"{{questionId}}\"?",
+      "yesConfirm": "Sí, Confirmar"
+    }
+  },
+  "loadingStates": {
+    "processing": "Procesando...",
+    "loading": "Cargando...",
+    "loadingComparison": "Cargando comparación...",
+    "loadingHistoricalData": "Cargando datos históricos...",
+    "verifyingPermissions": "Verificando permisos..."
   }
 }
