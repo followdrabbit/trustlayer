@@ -2804,5 +2804,116 @@
     "loadingComparison": "Carregando comparação...",
     "loadingHistoricalData": "Carregando dados históricos...",
     "verifyingPermissions": "Verificando permissões..."
+  },
+  "frameworkManagement": {
+    "dialog": {
+      "titleEdit": "Editar Framework",
+      "titleEditDefault": "Editar Framework Padrão",
+      "titleNew": "Novo Framework",
+      "descEdit": "Atualize as informações do framework personalizado.",
+      "descEditDefault": "Crie uma versão personalizada do framework padrão. O original será substituído.",
+      "descNew": "Crie um novo framework personalizado para sua avaliação."
+    },
+    "form": {
+      "frameworkId": "ID do Framework",
+      "frameworkIdPlaceholder": "MEU_FRAMEWORK",
+      "frameworkIdHintDefault": "ID mantido para substituir o framework padrão",
+      "frameworkIdHint": "Identificador único (não pode ser alterado depois)",
+      "version": "Versão",
+      "fullName": "Nome Completo",
+      "fullNamePlaceholder": "Meu Framework de Segurança",
+      "shortName": "Nome Curto",
+      "shortNamePlaceholder": "MEU FW",
+      "description": "Descrição",
+      "descriptionPlaceholder": "Descreva o propósito e escopo do framework...",
+      "assessmentScope": "Escopo de Avaliação",
+      "assessmentScopePlaceholder": "Ex: Segurança de aplicações de IA",
+      "securityDomain": "Domínio de Segurança",
+      "securityDomainPlaceholder": "Selecione um domínio",
+      "securityDomainHint": "Associe este framework a um domínio de segurança específico",
+      "category": "Categoria",
+      "defaultEnabled": "Habilitado por Padrão",
+      "targetAudience": "Público-Alvo",
+      "references": "Referências (uma por linha)",
+      "referencesPlaceholder": "https://exemplo.com/framework-doc"
+    },
+    "categories": {
+      "core": "Core",
+      "highValue": "Alto Valor",
+      "techFocused": "Técnico",
+      "custom": "Personalizado"
+    },
+    "actions": {
+      "cancel": "Cancelar",
+      "saveChanges": "Salvar Alterações",
+      "replaceFramework": "Substituir Framework",
+      "createFramework": "Criar Framework"
+    },
+    "confirm": {
+      "editTitle": "Confirmar alterações?",
+      "replaceTitle": "Substituir framework padrão?",
+      "createTitle": "Criar novo framework?",
+      "editDesc": "Você deseja salvar as alterações no framework \"{{name}}\"?",
+      "replaceDesc": "Você deseja criar uma versão personalizada do framework \"{{name}}\"? O framework padrão será substituído.",
+      "createDesc": "Você deseja criar o novo framework \"{{name}}\"?",
+      "yesConfirm": "Sim, Confirmar"
+    }
+  },
+  "customDomainsPanel": {
+    "icons": {
+      "folder": "Pasta",
+      "shield": "Segurança",
+      "barChart3": "Análise",
+      "target": "Meta",
+      "settings2": "Configuração",
+      "database": "Dados"
+    },
+    "colors": {
+      "blue": "Azul",
+      "green": "Verde",
+      "purple": "Roxo",
+      "orange": "Laranja",
+      "red": "Vermelho",
+      "cyan": "Ciano",
+      "pink": "Rosa",
+      "yellow": "Amarelo"
+    },
+    "categories": {
+      "compliance": "Conformidade",
+      "productivity": "Produtividade",
+      "governance": "Governança",
+      "security": "Segurança",
+      "custom": "Customizado"
+    },
+    "status": {
+      "active": "Ativo",
+      "inactive": "Inativo"
+    }
+  },
+  "dataCollectionsPanel": {
+    "fieldTypes": {
+      "text": "Texto",
+      "number": "Número",
+      "date": "Data",
+      "boolean": "Sim/Não",
+      "url": "URL",
+      "select": "Lista"
+    },
+    "collectionTypes": {
+      "manual": "Manual",
+      "api": "API",
+      "import": "Importação"
+    },
+    "form": {
+      "placeholder": "Ex: Inventário de Recursos AWS",
+      "descriptionPlaceholder": "Descreva o propósito desta coleção...",
+      "domainPlaceholder": "Selecione um domínio",
+      "noDomain": "Nenhum"
+    },
+    "importErrors": {
+      "emptyFile": "Arquivo vazio ou sem dados",
+      "processingError": "Erro ao processar arquivo CSV",
+      "missingFields": "Campos ausentes no arquivo: {{fields}}"
+    }
   }
 }

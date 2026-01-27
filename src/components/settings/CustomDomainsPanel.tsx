@@ -54,42 +54,63 @@ import { useDataCollections } from '@/hooks/useDataCollections';
 import { DataCollectionsPanel } from '@/components/settings/DataCollectionsPanel';
 import { cn } from '@/lib/utils';
 
-const DOMAIN_ICONS = [
-  { value: 'folder', icon: Folder, label: 'Pasta' },
-  { value: 'shield', icon: Shield, label: 'Segurança' },
-  { value: 'bar-chart-3', icon: BarChart3, label: 'Análise' },
-  { value: 'target', icon: Target, label: 'Meta' },
-  { value: 'settings-2', icon: Settings2, label: 'Configuração' },
-  { value: 'database', icon: Database, label: 'Dados' },
+const getDomainIcons = (t: (key: string) => string) => [
+  { value: 'folder', icon: Folder, label: t('customDomainsPanel.icons.folder') },
+  { value: 'shield', icon: Shield, label: t('customDomainsPanel.icons.shield') },
+  { value: 'bar-chart-3', icon: BarChart3, label: t('customDomainsPanel.icons.barChart3') },
+  { value: 'target', icon: Target, label: t('customDomainsPanel.icons.target') },
+  { value: 'settings-2', icon: Settings2, label: t('customDomainsPanel.icons.settings2') },
+  { value: 'database', icon: Database, label: t('customDomainsPanel.icons.database') },
 ];
 
-const DOMAIN_COLORS = [
-  { value: 'blue', label: 'Azul', class: 'bg-primary' },
-  { value: 'green', label: 'Verde', class: 'bg-success' },
-  { value: 'purple', label: 'Roxo', class: 'bg-accent' },
-  { value: 'orange', label: 'Laranja', class: 'bg-warning' },
-  { value: 'red', label: 'Vermelho', class: 'bg-destructive' },
-  { value: 'cyan', label: 'Ciano', class: 'bg-secondary' },
-  { value: 'pink', label: 'Rosa', class: 'bg-accent' },
-  { value: 'yellow', label: 'Amarelo', class: 'bg-warning' },
+const getDomainColors = (t: (key: string) => string) => [
+  { value: 'blue', label: t('customDomainsPanel.colors.blue'), class: 'bg-primary' },
+  { value: 'green', label: t('customDomainsPanel.colors.green'), class: 'bg-success' },
+  { value: 'purple', label: t('customDomainsPanel.colors.purple'), class: 'bg-accent' },
+  { value: 'orange', label: t('customDomainsPanel.colors.orange'), class: 'bg-warning' },
+  { value: 'red', label: t('customDomainsPanel.colors.red'), class: 'bg-destructive' },
+  { value: 'cyan', label: t('customDomainsPanel.colors.cyan'), class: 'bg-secondary' },
+  { value: 'pink', label: t('customDomainsPanel.colors.pink'), class: 'bg-accent' },
+  { value: 'yellow', label: t('customDomainsPanel.colors.yellow'), class: 'bg-warning' },
 ];
 
-const DOMAIN_CATEGORIES = [
-  { value: 'compliance', label: 'Conformidade' },
-  { value: 'productivity', label: 'Produtividade' },
-  { value: 'governance', label: 'Governança' },
-  { value: 'security', label: 'Segurança' },
-  { value: 'custom', label: 'Customizado' },
+const getDomainCategories = (t: (key: string) => string) => [
+  { value: 'compliance', label: t('customDomainsPanel.categories.compliance') },
+  { value: 'productivity', label: t('customDomainsPanel.categories.productivity') },
+  { value: 'governance', label: t('customDomainsPanel.categories.governance') },
+  { value: 'security', label: t('customDomainsPanel.categories.security') },
+  { value: 'custom', label: t('customDomainsPanel.categories.custom') },
+];
+
+// Static icon mappings for components outside hook context
+const STATIC_DOMAIN_ICONS = [
+  { value: 'folder', icon: Folder },
+  { value: 'shield', icon: Shield },
+  { value: 'bar-chart-3', icon: BarChart3 },
+  { value: 'target', icon: Target },
+  { value: 'settings-2', icon: Settings2 },
+  { value: 'database', icon: Database },
+];
+
+const STATIC_DOMAIN_COLORS = [
+  { value: 'blue', class: 'bg-primary' },
+  { value: 'green', class: 'bg-success' },
+  { value: 'purple', class: 'bg-accent' },
+  { value: 'orange', class: 'bg-warning' },
+  { value: 'red', class: 'bg-destructive' },
+  { value: 'cyan', class: 'bg-secondary' },
+  { value: 'pink', class: 'bg-accent' },
+  { value: 'yellow', class: 'bg-warning' },
 ];
 
 function DomainIcon({ iconName, className }: { iconName: string; className?: string }) {
-  const iconConfig = DOMAIN_ICONS.find(i => i.value === iconName);
+  const iconConfig = STATIC_DOMAIN_ICONS.find(i => i.value === iconName);
   const Icon = iconConfig?.icon ?? Folder;
   return <Icon className={className} />;
 }
 
 function DomainColorBadge({ color }: { color: string }) {
-  const colorConfig = DOMAIN_COLORS.find(c => c.value === color);
+  const colorConfig = STATIC_DOMAIN_COLORS.find(c => c.value === color);
   return (
     <div className={cn('w-3 h-3 rounded-full', colorConfig?.class ?? 'bg-primary')} />
   );
@@ -118,6 +139,10 @@ const initialFormData: DomainFormData = {
 export function CustomDomainsPanel() {
   const { t } = useTranslation();
   const { domains, isLoading, createDomain, updateDomain, deleteDomain } = useCustomDomains();
+  
+  const DOMAIN_ICONS = getDomainIcons(t);
+  const DOMAIN_COLORS = getDomainColors(t);
+  const DOMAIN_CATEGORIES = getDomainCategories(t);
   
   const [viewMode, setViewMode] = useState<'domains' | 'collections'>('domains');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -321,7 +346,9 @@ export function CustomDomainsPanel() {
                         </div>
                       </div>
                       <Badge variant={domain.is_enabled ? 'default' : 'secondary'} className="text-xs">
-                        {domain.is_enabled ? 'Ativo' : 'Inativo'}
+                        {domain.is_enabled 
+                          ? t('customDomainsPanel.status.active') 
+                          : t('customDomainsPanel.status.inactive')}
                       </Badge>
                     </div>
                   </CardHeader>

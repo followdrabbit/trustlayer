@@ -73,17 +73,26 @@ import { useDataRecords, CreateRecordInput } from '@/hooks/useDataRecords';
 import { useCustomDomains, CustomDomain } from '@/hooks/useCustomDomains';
 import { cn } from '@/lib/utils';
 
-const FIELD_TYPES = [
-  { value: 'text', label: 'Texto', icon: FileText },
-  { value: 'number', label: 'Número', icon: Hash },
-  { value: 'date', label: 'Data', icon: Calendar },
-  { value: 'boolean', label: 'Sim/Não', icon: ToggleLeftIcon },
-  { value: 'url', label: 'URL', icon: Link },
-  { value: 'select', label: 'Lista', icon: List },
+const getFieldTypes = (t: (key: string) => string) => [
+  { value: 'text', label: t('dataCollectionsPanel.fieldTypes.text'), icon: FileText },
+  { value: 'number', label: t('dataCollectionsPanel.fieldTypes.number'), icon: Hash },
+  { value: 'date', label: t('dataCollectionsPanel.fieldTypes.date'), icon: Calendar },
+  { value: 'boolean', label: t('dataCollectionsPanel.fieldTypes.boolean'), icon: ToggleLeftIcon },
+  { value: 'url', label: t('dataCollectionsPanel.fieldTypes.url'), icon: Link },
+  { value: 'select', label: t('dataCollectionsPanel.fieldTypes.select'), icon: List },
+];
+
+const STATIC_FIELD_TYPES = [
+  { value: 'text', icon: FileText },
+  { value: 'number', icon: Hash },
+  { value: 'date', icon: Calendar },
+  { value: 'boolean', icon: ToggleLeftIcon },
+  { value: 'url', icon: Link },
+  { value: 'select', icon: List },
 ];
 
 function FieldTypeIcon({ type, className }: { type: string; className?: string }) {
-  const config = FIELD_TYPES.find(f => f.value === type);
+  const config = STATIC_FIELD_TYPES.find(f => f.value === type);
   const Icon = config?.icon ?? FileText;
   return <Icon className={className} />;
 }
@@ -97,6 +106,7 @@ interface SchemaFieldFormProps {
 
 function SchemaFieldForm({ field, index, onChange, onRemove }: SchemaFieldFormProps) {
   const { t } = useTranslation();
+  const FIELD_TYPES = getFieldTypes(t);
 
   return (
     <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg group">
@@ -354,7 +364,7 @@ export function DataCollectionsPanel({ selectedDomainId }: DataCollectionsPanelP
         const lines = text.split('\n').filter(line => line.trim());
         
         if (lines.length < 2) {
-          setImportErrors(['Arquivo vazio ou sem dados']);
+          setImportErrors([t('dataCollectionsPanel.importErrors.emptyFile')]);
           return;
         }
 
@@ -378,14 +388,14 @@ export function DataCollectionsPanel({ selectedDomainId }: DataCollectionsPanelP
           const schemaFields = selectedCollection.schema.map(f => f.name);
           const missingFields = schemaFields.filter(f => !headers.includes(f));
           if (missingFields.length > 0) {
-            errors.push(`Campos ausentes no arquivo: ${missingFields.join(', ')}`);
+            errors.push(t('dataCollectionsPanel.importErrors.missingFields', { fields: missingFields.join(', ') }));
           }
         }
 
         setImportPreview(preview);
         setImportErrors(errors);
       } catch (err) {
-        setImportErrors(['Erro ao processar arquivo CSV']);
+        setImportErrors([t('dataCollectionsPanel.importErrors.processingError')]);
       }
     };
     reader.readAsText(file);
@@ -678,7 +688,9 @@ export function DataCollectionsPanel({ selectedDomainId }: DataCollectionsPanelP
                         </div>
                       </div>
                       <Badge variant={collection.is_enabled ? 'default' : 'secondary'} className="text-xs">
-                        {collection.is_enabled ? 'Ativo' : 'Inativo'}
+                        {collection.is_enabled 
+                          ? t('customDomainsPanel.status.active') 
+                          : t('customDomainsPanel.status.inactive')}
                       </Badge>
                     </div>
                   </CardHeader>
@@ -797,10 +809,10 @@ export function DataCollectionsPanel({ selectedDomainId }: DataCollectionsPanelP
                     onValueChange={(v) => setFormData(prev => ({ ...prev, domain_id: v }))}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione um domínio" />
+                      <SelectValue placeholder={t('dataCollectionsPanel.form.domainPlaceholder')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Nenhum</SelectItem>
+                      <SelectItem value="">{t('dataCollectionsPanel.form.noDomain')}</SelectItem>
                       {domains.map(d => (
                         <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
                       ))}
@@ -817,9 +829,9 @@ export function DataCollectionsPanel({ selectedDomainId }: DataCollectionsPanelP
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="manual">Manual</SelectItem>
-                      <SelectItem value="api">API</SelectItem>
-                      <SelectItem value="import">Importação</SelectItem>
+                      <SelectItem value="manual">{t('dataCollectionsPanel.collectionTypes.manual')}</SelectItem>
+                      <SelectItem value="api">{t('dataCollectionsPanel.collectionTypes.api')}</SelectItem>
+                      <SelectItem value="import">{t('dataCollectionsPanel.collectionTypes.import')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

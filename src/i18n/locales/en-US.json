@@ -2804,5 +2804,116 @@
     "loadingComparison": "Loading comparison...",
     "loadingHistoricalData": "Loading historical data...",
     "verifyingPermissions": "Verifying permissions..."
+  },
+  "frameworkManagement": {
+    "dialog": {
+      "titleEdit": "Edit Framework",
+      "titleEditDefault": "Edit Default Framework",
+      "titleNew": "New Framework",
+      "descEdit": "Update the custom framework information.",
+      "descEditDefault": "Create a custom version of the default framework. The original will be replaced.",
+      "descNew": "Create a new custom framework for your assessment."
+    },
+    "form": {
+      "frameworkId": "Framework ID",
+      "frameworkIdPlaceholder": "MY_FRAMEWORK",
+      "frameworkIdHintDefault": "ID kept to replace the default framework",
+      "frameworkIdHint": "Unique identifier (cannot be changed later)",
+      "version": "Version",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "My Security Framework",
+      "shortName": "Short Name",
+      "shortNamePlaceholder": "MY FW",
+      "description": "Description",
+      "descriptionPlaceholder": "Describe the purpose and scope of the framework...",
+      "assessmentScope": "Assessment Scope",
+      "assessmentScopePlaceholder": "E.g.: AI application security",
+      "securityDomain": "Security Domain",
+      "securityDomainPlaceholder": "Select a domain",
+      "securityDomainHint": "Associate this framework with a specific security domain",
+      "category": "Category",
+      "defaultEnabled": "Enabled by Default",
+      "targetAudience": "Target Audience",
+      "references": "References (one per line)",
+      "referencesPlaceholder": "https://example.com/framework-doc"
+    },
+    "categories": {
+      "core": "Core",
+      "highValue": "High Value",
+      "techFocused": "Tech Focused",
+      "custom": "Custom"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "saveChanges": "Save Changes",
+      "replaceFramework": "Replace Framework",
+      "createFramework": "Create Framework"
+    },
+    "confirm": {
+      "editTitle": "Confirm changes?",
+      "replaceTitle": "Replace default framework?",
+      "createTitle": "Create new framework?",
+      "editDesc": "Do you want to save changes to framework \"{{name}}\"?",
+      "replaceDesc": "Do you want to create a custom version of framework \"{{name}}\"? The default framework will be replaced.",
+      "createDesc": "Do you want to create the new framework \"{{name}}\"?",
+      "yesConfirm": "Yes, Confirm"
+    }
+  },
+  "customDomainsPanel": {
+    "icons": {
+      "folder": "Folder",
+      "shield": "Security",
+      "barChart3": "Analytics",
+      "target": "Target",
+      "settings2": "Configuration",
+      "database": "Data"
+    },
+    "colors": {
+      "blue": "Blue",
+      "green": "Green",
+      "purple": "Purple",
+      "orange": "Orange",
+      "red": "Red",
+      "cyan": "Cyan",
+      "pink": "Pink",
+      "yellow": "Yellow"
+    },
+    "categories": {
+      "compliance": "Compliance",
+      "productivity": "Productivity",
+      "governance": "Governance",
+      "security": "Security",
+      "custom": "Custom"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    }
+  },
+  "dataCollectionsPanel": {
+    "fieldTypes": {
+      "text": "Text",
+      "number": "Number",
+      "date": "Date",
+      "boolean": "Yes/No",
+      "url": "URL",
+      "select": "List"
+    },
+    "collectionTypes": {
+      "manual": "Manual",
+      "api": "API",
+      "import": "Import"
+    },
+    "form": {
+      "placeholder": "E.g.: AWS Resources Inventory",
+      "descriptionPlaceholder": "Describe the purpose of this collection...",
+      "domainPlaceholder": "Select a domain",
+      "noDomain": "None"
+    },
+    "importErrors": {
+      "emptyFile": "Empty file or no data",
+      "processingError": "Error processing CSV file",
+      "missingFields": "Missing fields in file: {{fields}}"
+    }
   }
 }
