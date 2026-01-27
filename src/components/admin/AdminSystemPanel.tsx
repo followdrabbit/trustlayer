@@ -844,7 +844,7 @@ export function AdminSystemPanel() {
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
-                <Bot className="h-4 w-4 text-purple-600" />
+                <Bot className="h-4 w-4 text-[hsl(var(--chart-5))]" />
                 AI Security
               </Label>
               <p className="text-sm text-muted-foreground">
@@ -862,7 +862,7 @@ export function AdminSystemPanel() {
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
-                <Server className="h-4 w-4 text-blue-600" />
+                <Server className="h-4 w-4 text-[hsl(var(--chart-1))]" />
                 Cloud Security
               </Label>
               <p className="text-sm text-muted-foreground">
@@ -880,7 +880,7 @@ export function AdminSystemPanel() {
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-green-600" />
+                <Layers className="h-4 w-4 text-success" />
                 DevSecOps
               </Label>
               <p className="text-sm text-muted-foreground">

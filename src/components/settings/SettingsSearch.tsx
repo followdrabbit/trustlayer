@@ -185,9 +185,9 @@ export function SettingsSearch({ onNavigate }: SettingsSearchProps) {
   // Tab configuration with translated labels
   const TAB_CONFIG = useMemo(() => ({
     content: { label: t('settings.contentTab'), icon: BookMarked, color: 'bg-primary/10 text-primary' },
-    assessment: { label: t('settings.assessmentTab'), icon: ClipboardList, color: 'bg-amber-500/10 text-amber-700' },
-    preferences: { label: t('settings.preferencesTab'), icon: Palette, color: 'bg-pink-500/10 text-pink-700' },
-    system: { label: t('settings.systemTab'), icon: Settings, color: 'bg-gray-500/10 text-gray-700' },
+    assessment: { label: t('settings.assessmentTab'), icon: ClipboardList, color: 'bg-warning/10 text-warning' },
+    preferences: { label: t('settings.preferencesTab'), icon: Palette, color: 'bg-accent text-accent-foreground' },
+    system: { label: t('settings.systemTab'), icon: Settings, color: 'bg-muted text-muted-foreground' },
   }), [t]);
 
   // Translate searchable items

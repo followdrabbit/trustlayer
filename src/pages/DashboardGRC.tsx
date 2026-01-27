@@ -7,6 +7,7 @@ import { DomainSwitcher } from '@/components/DomainSwitcher';
 import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { cn } from '@/lib/utils';
+import { getResponseStatusColors, getDomainStatusColors, getCriticalityColors, COVERAGE_BAR_COLORS } from '@/lib/colorTokens';
 import MaturityTrendChart from '@/components/MaturityTrendChart';
 import { DomainSpecificIndicators } from '@/components/DomainSpecificIndicators';
 import { 
@@ -909,9 +910,8 @@ export default function DashboardGRC() {
                         <span className="font-medium text-sm">{fc.name}</span>
                         <span className={cn(
                           "text-xs px-2 py-0.5 rounded",
-                          status === 'incomplete' ? 'bg-gray-100 text-gray-700' :
-                          status === 'at-risk' ? 'bg-red-100 text-red-700' :
-                          'bg-green-100 text-green-700'
+                          getDomainStatusColors(status).bg,
+                          getDomainStatusColors(status).text
                         )}>
                           {status === 'incomplete' ? 'Incompleto' :
                            status === 'at-risk' ? 'Em Risco' : 'Adequado'}
@@ -921,9 +921,9 @@ export default function DashboardGRC() {
                         <div className="flex-1">
                           <div className="text-xs text-muted-foreground mb-1">Cobertura</div>
                           <div className="flex items-center gap-2">
-                            <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+                            <div className={cn("flex-1 h-2 rounded-full overflow-hidden", COVERAGE_BAR_COLORS.track)}>
                               <div 
-                                className="h-full bg-blue-500" 
+                                className={cn("h-full", COVERAGE_BAR_COLORS.fill)} 
                                 style={{ width: `${fc.coverage}%` }}
                               />
                             </div>
@@ -1314,11 +1314,9 @@ export default function DashboardGRC() {
                         key={key} 
                         className={cn(
                           "px-3 py-1 rounded-full text-xs font-medium",
-                          key === 'Sim' && "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-                          key === 'Parcial' && "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
-                          key === 'Não' && "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-                          key === 'NA' && "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-                          key === 'Não respondido' && "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                          getResponseStatusColors(key).bg,
+                          getResponseStatusColors(key).text,
+                          getResponseStatusColors(key).dark
                         )}
                       >
                         {key}: {value}
@@ -1437,11 +1435,9 @@ export default function DashboardGRC() {
                         key={key} 
                         className={cn(
                           "px-3 py-1 rounded-full text-xs font-medium",
-                          key === 'Sim' && "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-                          key === 'Parcial' && "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
-                          key === 'Não' && "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-                          key === 'NA' && "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-                          key === 'Não respondido' && "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                          getResponseStatusColors(key).bg,
+                          getResponseStatusColors(key).text,
+                          getResponseStatusColors(key).dark
                         )}
                       >
                         {key}: {value}
@@ -1579,11 +1575,9 @@ export default function DashboardGRC() {
                         key={key} 
                         className={cn(
                           "px-3 py-1 rounded-full text-xs font-medium",
-                          key === 'Sim' && "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-                          key === 'Parcial' && "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
-                          key === 'Não' && "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-                          key === 'NA' && "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-                          key === 'Não respondido' && "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                          getResponseStatusColors(key).bg,
+                          getResponseStatusColors(key).text,
+                          getResponseStatusColors(key).dark
                         )}
                       >
                         {key}: {value}
@@ -1598,12 +1592,12 @@ export default function DashboardGRC() {
                 <h4 className="font-medium text-sm mb-2">Gaps por Criticidade</h4>
                 <div className="flex gap-2 flex-wrap">
                   {selectedDomainDetails.gapsByCriticality.Critical > 0 && (
-                    <div className="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300">
+                    <div className={cn("px-3 py-1 rounded-full text-xs font-medium", getCriticalityColors('critical').bg, getCriticalityColors('critical').text)}>
                       Crítico: {selectedDomainDetails.gapsByCriticality.Critical}
                     </div>
                   )}
                   {selectedDomainDetails.gapsByCriticality.High > 0 && (
-                    <div className="px-3 py-1 rounded-full text-xs font-medium bg-warning/20 text-warning">
+                    <div className={cn("px-3 py-1 rounded-full text-xs font-medium", getCriticalityColors('high').bg, getCriticalityColors('high').text)}>
                       Alto: {selectedDomainDetails.gapsByCriticality.High}
                     </div>
                   )}

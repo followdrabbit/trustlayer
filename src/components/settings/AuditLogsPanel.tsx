@@ -235,15 +235,15 @@ export function AuditLogsPanel() {
       {/* Suspicious Access Alerts */}
       {activeAlerts.length > 0 && (
         <Collapsible open={alertsExpanded} onOpenChange={setAlertsExpanded}>
-          <Card className="border-amber-500/30 bg-amber-500/5">
+          <Card className="border-warning/30 bg-warning/5">
             <CardHeader className="pb-2">
               <CollapsibleTrigger className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
-                  <ShieldAlert className="h-5 w-5 text-amber-600" />
-                  <CardTitle className="text-base text-amber-700 dark:text-amber-400">
+                  <ShieldAlert className="h-5 w-5 text-warning" />
+                  <CardTitle className="text-base text-warning">
                     {t('auditLogs.suspiciousAccess.title')}
                   </CardTitle>
-                  <Badge variant="secondary" className="bg-amber-500/20 text-amber-700 dark:text-amber-400">
+                  <Badge variant="secondary" className="bg-warning/20 text-warning">
                     {activeAlerts.length}
                   </Badge>
                 </div>
@@ -251,7 +251,7 @@ export function AuditLogsPanel() {
                   {alertsExpanded ? '−' : '+'}
                 </Button>
               </CollapsibleTrigger>
-              <CardDescription className="text-amber-600/80">
+              <CardDescription className="text-warning/80">
                 {t('auditLogs.suspiciousAccess.description')}
               </CardDescription>
             </CardHeader>

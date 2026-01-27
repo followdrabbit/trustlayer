@@ -569,7 +569,7 @@ export function DashboardEditorFullscreen({
               <div className="flex items-center justify-between">
                 <div className="text-sm text-muted-foreground">
                   {hasUnsavedChanges && (
-                    <span className="text-amber-600 dark:text-amber-400">
+                    <span className="text-warning">
                       • {t('admin.dashboards.unsavedChanges', 'Alterações não salvas')}
                     </span>
                   )}

@@ -338,7 +338,7 @@ export default function Dashboard() {
 
             <div className="kpi-card">
               <div className="kpi-label">{t('dashboard.controlsWithoutEvidence')}</div>
-              <div className="kpi-value text-amber-600">
+              <div className="kpi-value text-warning">
                 {Math.round((1 - metrics.evidenceReadiness) * metrics.answeredQuestions)}
               </div>
               <div className="text-sm text-muted-foreground mt-2">
@@ -603,7 +603,7 @@ export default function Dashboard() {
 
             <div className="kpi-card">
               <div className="kpi-label">{t('dashboard.partialControls', 'Partial Controls')}</div>
-              <div className="kpi-value text-amber-600">
+              <div className="kpi-value text-warning">
                 {Array.from(answers.values()).filter(a => a.response === 'Parcial').length}
               </div>
               <div className="text-sm text-muted-foreground mt-2">
