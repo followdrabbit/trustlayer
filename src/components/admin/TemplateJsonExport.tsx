@@ -280,7 +280,7 @@ export function ExportTemplateDialog({
                 ) : (
                   <>
                     <Copy className="h-3 w-3" />
-                    Copiar
+                    {t('templateJson.export.copy')}
                   </>
                 )}
               </Button>
@@ -295,11 +295,11 @@ export function ExportTemplateDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t('templateJson.export.cancel')}
           </Button>
           <Button onClick={handleDownload} className="gap-2">
             <Download className="h-4 w-4" />
-            Baixar JSON
+            {t('templateJson.export.download')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -573,10 +573,13 @@ export function ImportTemplateDialog({
                 </div>
                 <div className="flex-1">
                   <p className="font-medium text-success">
-                    Template válido: {parsedTemplate.name}
+                    {t('templateJson.import.validTemplate', { name: parsedTemplate.name })}
                   </p>
                   <p className="text-xs text-success/80">
-                    {parsedTemplate.description || `${parsedTemplate.metadata.componentCount} componentes • ${parsedTemplate.layoutConfig.columns} colunas`}
+                    {parsedTemplate.description || t('templateJson.import.componentsAndColumns', { 
+                      count: parsedTemplate.metadata.componentCount, 
+                      columns: parsedTemplate.layoutConfig.columns 
+                    })}
                   </p>
                 </div>
               </div>
@@ -586,11 +589,11 @@ export function ImportTemplateDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t('templateJson.import.cancel')}
           </Button>
           <Button onClick={handleImport} disabled={!parsedTemplate} className="gap-2">
             <Download className="h-4 w-4" />
-            Importar Template
+            {t('templateJson.import.importButton')}
           </Button>
         </DialogFooter>
       </DialogContent>

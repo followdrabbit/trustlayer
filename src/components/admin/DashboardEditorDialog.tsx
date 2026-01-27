@@ -859,7 +859,10 @@ export function DashboardEditorDialog({
                     className="gap-2"
                   >
                     <Eye className="h-4 w-4" />
-                    {showLivePreview ? 'Ocultar Preview' : 'Live Preview'}
+                    {showLivePreview 
+                      ? t('dashboardEditor.hidePreview')
+                      : t('dashboardEditor.livePreview')
+                    }
                   </Button>
                   {editorMode !== 'canvas' && (
                     <Button
@@ -869,7 +872,10 @@ export function DashboardEditorDialog({
                       className="gap-2"
                     >
                       {showPalette ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeft className="h-4 w-4" />}
-                      {showPalette ? 'Ocultar' : 'Mostrar'} Paleta
+                      {showPalette 
+                        ? t('dashboardEditor.hidePalette')
+                        : t('dashboardEditor.showPalette')
+                      }
                     </Button>
                   )}
                   
@@ -885,10 +891,10 @@ export function DashboardEditorDialog({
                         className="gap-2"
                       >
                         <FolderOpen className="h-4 w-4" />
-                        Carregar
+                        {t('dashboardEditor.loadTemplate')}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Carregar layout de um template salvo</TooltipContent>
+                    <TooltipContent>{t('dashboardEditor.loadTemplateTooltip')}</TooltipContent>
                   </Tooltip>
                   
                   <Tooltip>
@@ -901,10 +907,10 @@ export function DashboardEditorDialog({
                         className="gap-2"
                       >
                         <LayoutTemplate className="h-4 w-4" />
-                        Salvar Template
+                        {t('dashboardEditor.saveTemplate')}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Salvar layout no banco de dados</TooltipContent>
+                    <TooltipContent>{t('dashboardEditor.saveTemplateTooltip')}</TooltipContent>
                   </Tooltip>
                   
                   <div className="h-4 w-px bg-border" />

@@ -990,7 +990,10 @@ export function CanvasEditor({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {showPalette ? 'Ocultar paleta' : 'Mostrar paleta'}
+                  {showPalette 
+                    ? t('dashboardEditor.toolbar.hidePalette')
+                    : t('dashboardEditor.toolbar.showPalette')
+                  }
                 </TooltipContent>
               </Tooltip>
               
@@ -1006,11 +1009,14 @@ export function CanvasEditor({
                     onClick={() => setSnapEnabled(!snapEnabled)}
                   >
                     <Magnet className="h-3.5 w-3.5" />
-                    Snap
+                    {t('dashboardEditor.toolbar.snap')}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {snapEnabled ? 'Desativar snap-to-grid' : 'Ativar snap-to-grid'}
+                  {snapEnabled 
+                    ? t('dashboardEditor.toolbar.disableSnap')
+                    : t('dashboardEditor.toolbar.enableSnap')
+                  }
                 </TooltipContent>
               </Tooltip>
               
@@ -1024,11 +1030,14 @@ export function CanvasEditor({
                     onClick={() => setShowSnapLines(!showSnapLines)}
                   >
                     <Target className="h-3.5 w-3.5" />
-                    Guias
+                    {t('dashboardEditor.toolbar.guides')}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {showSnapLines ? 'Ocultar guias de alinhamento' : 'Mostrar guias de alinhamento'}
+                  {showSnapLines 
+                    ? t('dashboardEditor.toolbar.hideSnapLines')
+                    : t('dashboardEditor.toolbar.showSnapLines')
+                  }
                 </TooltipContent>
               </Tooltip>
               
@@ -1042,11 +1051,14 @@ export function CanvasEditor({
                     onClick={() => setShowGrid(!showGrid)}
                   >
                     <Grid3X3 className="h-3.5 w-3.5" />
-                    Grid
+                    {t('dashboardEditor.toolbar.grid')}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {showGrid ? 'Ocultar grade' : 'Mostrar grade'}
+                  {showGrid 
+                    ? t('dashboardEditor.toolbar.hideGrid')
+                    : t('dashboardEditor.toolbar.showGrid')
+                  }
                 </TooltipContent>
               </Tooltip>
               
@@ -1066,7 +1078,7 @@ export function CanvasEditor({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  Desfazer (Ctrl+Z)
+                  {t('dashboardEditor.toolbar.undoTooltip')}
                   {historyLength > 0 && <span className="ml-1 opacity-70">({historyLength})</span>}
                 </TooltipContent>
               </Tooltip>
@@ -1084,7 +1096,7 @@ export function CanvasEditor({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  Refazer (Ctrl+Y)
+                  {t('dashboardEditor.toolbar.redoTooltip')}
                   {futureLength > 0 && <span className="ml-1 opacity-70">({futureLength})</span>}
                 </TooltipContent>
               </Tooltip>
