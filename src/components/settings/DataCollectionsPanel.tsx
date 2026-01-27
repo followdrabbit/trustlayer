@@ -805,14 +805,14 @@ export function DataCollectionsPanel({ selectedDomainId }: DataCollectionsPanelP
                 <div className="grid gap-2">
                   <Label>{t('dataCollections.form.domain', 'Domínio')}</Label>
                   <Select 
-                    value={formData.domain_id} 
-                    onValueChange={(v) => setFormData(prev => ({ ...prev, domain_id: v }))}
+                    value={formData.domain_id || 'none'} 
+                    onValueChange={(v) => setFormData(prev => ({ ...prev, domain_id: v === 'none' ? '' : v }))}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder={t('dataCollectionsPanel.form.domainPlaceholder')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">{t('dataCollectionsPanel.form.noDomain')}</SelectItem>
+                      <SelectItem value="none">{t('dataCollectionsPanel.form.noDomain')}</SelectItem>
                       {domains.map(d => (
                         <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
                       ))}
