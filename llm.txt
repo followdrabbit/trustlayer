@@ -8,7 +8,7 @@ TrustLayer is a multi-domain security governance platform built with React, Type
 
 ## Live Demo
 
-- **URL**: https://ai-assess-insight.lovable.app
+- **URL**: https://shield-assess-insight.lovable.app
 - **Demo Credentials**: demo@aiassess.app / Demo@2025!
 
 ## Tech Stack
@@ -17,9 +17,10 @@ TrustLayer is a multi-domain security governance platform built with React, Type
 - **State Management**: Zustand, TanStack Query
 - **Backend**: Supabase (PostgreSQL, Auth, Edge Functions)
 - **Charts**: Recharts
-- **i18n**: react-i18next (PT-BR, EN-US, ES-ES)
+- **i18n**: react-i18next (PT-BR, EN-US, ES-ES) - 2,888+ synchronized keys
 - **Animations**: Framer Motion
 - **Voice**: Web Speech API, Web Audio API, Web Workers
+- **Drag-and-Drop**: @dnd-kit for dashboard builder
 
 ## Project Structure
 
@@ -29,8 +30,12 @@ src/
 │   ├── ui/              # shadcn/ui base components
 │   ├── dashboard/       # Dashboard-specific components
 │   ├── settings/        # Settings/configuration components
+│   ├── admin/           # Administrative panels and tools
 │   ├── ai-assistant/    # AI chat and voice components
-│   └── auth/            # Authentication components
+│   ├── auth/            # Authentication components
+│   ├── onboarding/      # User onboarding flow
+│   └── tour/            # Product tour components
+├── contexts/            # React Contexts (Tour, Voice, Theme)
 ├── pages/               # Route pages
 │   ├── Home.tsx         # Landing/onboarding page
 │   ├── Assessment.tsx   # Security questionnaire
@@ -38,24 +43,35 @@ src/
 │   ├── DashboardExecutive.tsx   # C-level view
 │   ├── DashboardGRC.tsx         # Governance/Risk/Compliance view
 │   ├── DashboardSpecialist.tsx  # Technical specialist view
+│   ├── DashboardDynamic.tsx     # Custom dashboard renderer
 │   ├── Settings.tsx     # Configuration panels
-│   └── Profile.tsx      # User profile
+│   ├── Profile.tsx      # User profile
+│   ├── Admin.tsx        # Admin panel router
+│   ├── Signup.tsx       # User registration
+│   └── admin/           # Admin sub-pages (Users, Content, AI, SIEM, etc.)
 ├── hooks/               # Custom React hooks
 │   ├── useDashboardMetrics.ts   # Core metrics calculation
 │   ├── useAIAssistant.ts        # AI chat integration
 │   ├── useVoiceProfile.ts       # Voice biometrics
 │   ├── useSpeechRecognition.ts  # Speech-to-text
-│   └── useSpeechSynthesis.ts    # Text-to-speech
+│   ├── useSpeechSynthesis.ts    # Text-to-speech
+│   ├── useColorTheme.ts         # Dynamic theme management
+│   ├── useSystemSettings.ts     # Global system settings
+│   └── useSidebarDashboards.ts  # Dynamic sidebar navigation
 ├── lib/                 # Business logic
 │   ├── database.ts      # Supabase operations
 │   ├── scoring.ts       # Maturity calculations
 │   ├── frameworks.ts    # Framework management
-│   ├── securityDomains.ts       # Domain management
+│   ├── securityDomains.ts       # Domain management (theme-aware colors)
+│   ├── themes.ts        # Dynamic theme system (8+ themes, 25+ CSS vars)
+│   ├── colorTokens.ts   # Semantic color tokens for charts
 │   ├── siemIntegration.ts       # SIEM forwarding
-│   └── auditLog.ts      # Audit logging
+│   ├── auditLog.ts      # Audit logging
+│   ├── dashboardConfig.ts       # Dashboard configuration
+│   └── dashboardTemplates.ts    # Dashboard templates
 ├── data/                # Static JSON (questions, taxonomy, frameworks)
 ├── i18n/                # Internationalization
-│   └── locales/         # Translation files
+│   └── locales/         # Translation files (100% sync verified)
 └── integrations/        # External integrations
     └── supabase/        # Supabase client and types
 
@@ -64,12 +80,18 @@ supabase/
     ├── ai-assistant/    # AI chat with multiple providers
     ├── audit-log/       # Audit logging with geolocation
     ├── siem-forward/    # SIEM event forwarding
-    ├── init-demo-user/  # Demo user creation
-    └── init-demo-data/  # Demo data population
+    ├── admin-create-user/   # Admin user creation
+    ├── admin-update-user/   # Admin user updates
+    ├── admin-reset-password/ # Admin password reset
+    ├── init-demo-data/  # Demo data population
+    ├── init-reference-data/ # Reference data initialization
+    └── init-taxonomy-data/  # Taxonomy data initialization
 
 docs/
 ├── API.md               # Edge Functions API documentation
 ├── ARCHITECTURE.md      # System architecture diagrams
+├── CONTRIBUTING.md      # Contribution guidelines
+├── CHANGELOG.md         # Version history
 ├── LINKEDIN_POST.md     # Marketing content
 └── screenshots/         # Application screenshots
 ```
@@ -85,23 +107,44 @@ docs/
 - **Executive**: C-level KPIs, maturity scores, strategic roadmap
 - **GRC**: Framework coverage, compliance metrics, audit readiness
 - **Specialist**: Technical gaps, category-level analysis, evidence tracking
+- **Dynamic**: Custom dashboards with drag-and-drop builder and templates
 
-### 3. AI Assistant
+### 3. Dynamic Theme System
+- **8+ Predefined Themes**: Corporate Blue, Emerald Finance, Sunset Orange, etc.
+- **25+ CSS Variables**: Full customization for light/dark modes (HSL format)
+- **Theme Cloning**: Clone any theme to create corporate variants
+- **Semantic Tokens**: Theme-aware colors (primary, secondary, accent, success, warning, destructive)
+- **Domain Colors**: All security domains use theme-adaptive tokens
+
+### 4. Complete i18n System
+- **2,888+ Translation Keys**: 100% synchronized across all languages
+- **3 Languages**: Portuguese (BR), English (US), Spanish (ES)
+- **Automated Tests**: Key consistency verification via i18n-keys.test.ts
+- **Full Coverage**: Toasts, tooltips, placeholders, aria-labels, errors
+
+### 5. AI Assistant
 - Multi-provider support (Lovable AI, OpenAI, Claude, Gemini, Ollama)
 - Contextual analysis based on current assessment
 - Streaming responses with SSE
 - Voice input/output with biometric verification
 
-### 4. Voice System
+### 6. Voice System
 - **STT**: Web Speech API, OpenAI Whisper, custom endpoints
 - **TTS**: Native browser voices with queue management
 - **Voice Profile**: Biometric enrollment with MFCC feature extraction
 - **Commands**: Navigation, domain switching, data queries, exports
 
-### 5. Integrations
+### 7. Administrative Panel
+- **User Management**: CRUD, bulk actions, CSV import
+- **Dashboard Builder**: Visual canvas editor with templates
+- **System Settings**: Feature toggles, branding, maintenance mode
+- **Usage Analytics**: Engagement metrics, activity tracking
+- **Access Profiles**: Granular permission control
+
+### 8. Integrations
 - **SIEM**: JSON, CEF, LEEF, Syslog formats
 - **Audit Logging**: IP, geolocation, device info
-- **Export**: HTML reports, Excel spreadsheets
+- **Export**: HTML reports, Excel spreadsheets, PDF
 
 ## Database Schema (Key Tables)
 
@@ -119,6 +162,39 @@ docs/
 | `change_logs` | Audit trail |
 | `voice_profiles` | Voice biometric data |
 | `profiles` | User settings and preferences |
+| `custom_dashboards` | Custom dashboard definitions |
+| `dashboard_components` | Dashboard component layouts |
+| `user_dashboard_templates` | Saved dashboard templates |
+| `access_profiles` | Permission profiles |
+| `user_access_profiles` | User-profile assignments |
+| `system_settings` | Global system configuration |
+| `custom_metrics` | User-defined metrics with formulas |
+| `data_collections` | Generic data collections with schemas |
+| `data_records` | Collection data records |
+
+## Design System
+
+### Semantic Color Tokens
+
+| Token | Purpose |
+|-------|---------|
+| `--primary` | Main theme color |
+| `--secondary` | Secondary theme color |
+| `--accent` | Emphasis and highlights |
+| `--muted` | Subtle backgrounds/text |
+| `--success` | Success states (semantic green) |
+| `--warning` | Warning states (semantic amber) |
+| `--destructive` | Error/danger states (semantic red) |
+
+### Domain Color Mapping
+
+| Domain | Color Token | Behavior |
+|--------|-------------|----------|
+| AI Security | `accent` | Theme-adaptive |
+| Cloud Security | `primary` | Theme-adaptive |
+| DevSecOps | `secondary` | Theme-adaptive |
+
+> All domain colors adapt to the active theme, ensuring consistent visual identity.
 
 ## Security
 
@@ -135,8 +211,12 @@ docs/
 | `POST /ai-assistant` | JWT | AI chat with streaming |
 | `POST /audit-log` | JWT | Record audit events |
 | `POST /siem-forward` | JWT | Forward to SIEM systems |
-| `POST /init-demo-user` | None | Create demo account |
+| `POST /admin-create-user` | JWT (Admin) | Create new users |
+| `POST /admin-update-user` | JWT (Admin) | Update user data |
+| `POST /admin-reset-password` | JWT (Admin) | Reset user passwords |
 | `POST /init-demo-data` | None | Populate demo data |
+| `POST /init-reference-data` | None | Initialize reference data |
+| `POST /init-taxonomy-data` | None | Initialize taxonomy |
 
 ## Development
 
@@ -147,7 +227,7 @@ npm install
 # Start development server
 npm run dev
 
-# Run tests
+# Run tests (includes i18n sync verification)
 npm run test
 
 # Build for production
@@ -168,16 +248,38 @@ npm run build
 ### Component Conventions
 - Dashboard components use `DashboardSection`, `DashboardKPICard`, `DashboardChartCard`
 - Settings panels use `AnimatedCard`, `FilterBar`, `StatsGrid`
+- Admin panels use `AdminPageSkeleton`, `AnimatedPageWrapper`
 - All components support dark mode via semantic tokens
+- No hardcoded colors - all use design system tokens
+
+### i18n Conventions
+- All user-facing strings use `t()` function
+- Keys organized by feature namespace (e.g., `dashboard.`, `admin.`, `settings.`)
+- Automated tests verify key synchronization across locales
+
+## Testing
+
+```bash
+# Run all tests
+npm run test
+
+# Test categories:
+# - i18n key synchronization (100% coverage required)
+# - Component unit tests
+# - Integration tests
+# - Snapshot tests for translations
+```
 
 ## Documentation
 
 - `/docs/API.md` - Complete Edge Functions API reference
 - `/docs/ARCHITECTURE.md` - System architecture with Mermaid diagrams
+- `/docs/CONTRIBUTING.md` - Contribution guidelines and code standards
+- `/docs/CHANGELOG.md` - Version history and release notes
 - `/docs/LINKEDIN_POST.md` - Marketing and announcement content
 - `/docs/screenshots/README.md` - Screenshot capture guidelines
 
 ## Contact
 
-- **Demo**: https://ai-assess-insight.lovable.app
+- **Demo**: https://shield-assess-insight.lovable.app
 - **Repository**: GitHub (open source)
