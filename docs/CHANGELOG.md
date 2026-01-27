@@ -7,37 +7,72 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
-## [1.3.0] - 2025-01-26
+## [1.3.0] - 2025-01-27
 
 ### Adicionado
 
+#### 🎨 Sistema de Temas Dinâmico
+- **8+ Temas Predefinidos**: Corporate Blue, Emerald Finance, Sunset Orange, Rose Garden, etc.
+- **Customização Completa**: 25+ variáveis CSS (HSL) para light/dark modes
+- **Clonagem de Temas**: Clone qualquer tema para criar variantes corporativas
+- **Editor Visual**: Interface para customização de todas as cores do tema
+- **Tokens Semânticos**: Sistema completo com `primary`, `secondary`, `accent`, `muted`
+- **Cores de Status**: Tokens semânticos `success`, `warning`, `destructive` aplicados globalmente
+
+#### 🌐 Internacionalização Completa (i18n)
+- **2.888+ Chaves Sincronizadas**: Cobertura 100% em PT-BR, EN-US e ES-ES
+- **Testes Automatizados**: Verificação de consistência via `i18n-keys.test.ts`
+- **Cobertura Total**: Toasts, tooltips, placeholders, aria-labels, mensagens de erro
+- **Namespace `errors`**: Consolidação de todas as mensagens de erro
+- **Namespace `responses`**: Labels localizados para respostas (Sim, Não, Parcial, Pendente)
+
+#### 🔧 Cores de Domínio Theme-Aware
+- **AI Security**: Usa token `accent` (adapta ao tema)
+- **Cloud Security**: Usa token `primary` (adapta ao tema)
+- **DevSecOps**: Usa token `secondary` (adapta ao tema)
+- **Consistência Visual**: Todas as cores de domínio seguem o tema ativo
+
+#### 🛠️ Painel Administrativo Expandido
+- **Gestão de Usuários**: CRUD completo, bulk actions, importação CSV
+- **Dashboard Builder**: Editor visual com drag-and-drop e templates
+- **Configurações de Sistema**: Feature toggles, branding, modo manutenção
+- **Analytics de Uso**: Métricas de engajamento por usuário
+- **Perfis de Acesso**: Controle granular de permissões
+
+#### 📊 Dashboard Builder
+- **Canvas Editor**: Edição visual com grid e snap-to-grid
+- **Paleta de Componentes**: Organizada por categoria (KPIs, Charts, Controls)
+- **Templates**: Galeria de templates predefinidos e salvos pelo usuário
+- **Live Preview**: Visualização em tempo real durante edição
+- **Favoritos e Recentes**: Acesso rápido a componentes frequentemente usados
+
 #### 🎨 Sistema de Branding Customizável
-- **Personalização Global**: Administradores podem customizar nome e logo da aplicação
-- **Upload de Logo**: Suporte a formatos PNG, JPG, GIF, SVG e WebP (máx. 2MB)
-- **Validação em Tempo Real**: 
-  - Nome: 2-50 caracteres com contador visual
-  - Logo: Verificação de tipo e tamanho de arquivo
-- **Preview ao Vivo**: Visualização instantânea das alterações antes de salvar
-- **Armazenamento Seguro**: Bucket dedicado 'branding' no Supabase com políticas RLS
-- **Componente AppBranding**: Componente reutilizável para exibir branding em toda a aplicação
-- **Hook useBranding**: Acesso fácil aos valores de branding em qualquer componente
+- **Personalização Global**: Nome e logo da aplicação configuráveis
+- **Upload de Logo**: Suporte a PNG, JPG, GIF, SVG, WebP (máx. 2MB)
+- **Preview ao Vivo**: Visualização instantânea antes de salvar
+- **Componente AppBranding**: Reutilizável em toda a aplicação
 
-#### 🌐 Internacionalização do Branding
-- 15+ novas chaves i18n para mensagens de branding
-- Suporte completo em PT-BR, EN-US e ES-ES
-- Mensagens de validação, hints e feedback traduzidos
-
-#### ✅ Testes Unitários
+#### ✅ Testes e Qualidade
 - 45+ testes para AdminSystemPanel
-- Cobertura de validações de nome e logo
 - Verificação de chaves i18n
-- Testes de lógica de preview e contador de caracteres
+- Testes de snapshot para traduções
+- Testes de integração de branding
 
 ### Modificado
 
-- Sidebar agora usa AppBranding para exibir logo/nome dinâmico
-- Login e Home pages utilizam branding customizável
-- Sistema de configurações centralizado via useSystemSettings
+- **securityDomains.ts**: Cores de domínio agora usam tokens theme-aware
+- **themes.ts**: Adicionados tokens semânticos de status (success, warning, destructive)
+- **colorTokens.ts**: Novos tokens `CHART_HSL_COLORS` e `RESPONSE_CHART_COLORS`
+- **Sidebar**: Navegação dinâmica via `useSidebarDashboards` com Supabase Realtime
+- **Páginas de Dashboard**: Estados "disabled" totalmente localizados
+- **Login.tsx**: Banner de demo account localizado
+- **Profile.tsx**: Toasts e mensagens de erro localizados
+
+### Corrigido
+
+- Cores de tema não aplicadas no domínio DevSecOps (sidebar "Contexto")
+- Colisão de namespace i18n `admin.system` (string vs objeto)
+- Tokens semânticos não injetados em temas customizados
 
 ---
 
