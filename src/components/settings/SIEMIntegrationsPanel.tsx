@@ -64,19 +64,19 @@ import {
   type CreateSIEMIntegrationInput,
 } from '@/lib/siemIntegration';
 
-const FORMAT_INFO = {
-  json: { name: 'JSON', description: 'Standard JSON format, widely supported' },
-  cef: { name: 'CEF', description: 'Common Event Format (ArcSight, Splunk)' },
-  leef: { name: 'LEEF', description: 'Log Event Extended Format (IBM QRadar)' },
-  syslog: { name: 'Syslog', description: 'RFC 5424 Syslog format' },
-};
+const getFormatInfo = (t: (key: string, options?: Record<string, unknown>) => string) => ({
+  json: { name: 'JSON', description: t('siemPanel.formatDescriptions.json') },
+  cef: { name: 'CEF', description: t('siemPanel.formatDescriptions.cef') },
+  leef: { name: 'LEEF', description: t('siemPanel.formatDescriptions.leef') },
+  syslog: { name: 'Syslog', description: t('siemPanel.formatDescriptions.syslog') },
+});
 
-const AUTH_TYPES = {
-  none: 'No Authentication',
-  bearer: 'Bearer Token',
-  basic: 'Basic Auth',
-  api_key: 'API Key',
-};
+const getAuthTypes = (t: (key: string, options?: Record<string, unknown>) => string) => ({
+  none: t('siemPanel.authTypes.none'),
+  bearer: t('siemPanel.authTypes.bearer'),
+  basic: t('siemPanel.authTypes.basic'),
+  api_key: t('siemPanel.authTypes.api_key'),
+});
 
 const ENTITY_TYPES = ['framework', 'question', 'setting', 'answer'];
 const ACTION_TYPES = ['create', 'update', 'delete', 'enable', 'disable'];
@@ -255,6 +255,9 @@ export function SIEMIntegrationsPanel() {
         : [...(prev.actionFilter || []), action],
     }));
   };
+
+  const FORMAT_INFO = getFormatInfo(t);
+  const AUTH_TYPES = getAuthTypes(t);
 
   if (loading && integrations.length === 0) {
     return <SIEMSkeleton />;
@@ -501,7 +504,7 @@ export function SIEMIntegrationsPanel() {
                   id="name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="Splunk Production"
+                  placeholder={t('siemPanel.form.namePlaceholder')}
                 />
               </div>
               <div className="space-y-2">
@@ -533,7 +536,7 @@ export function SIEMIntegrationsPanel() {
                 id="endpoint"
                 value={formData.endpointUrl}
                 onChange={(e) => setFormData({ ...formData, endpointUrl: e.target.value })}
-                placeholder="https://your-siem.example.com/api/events"
+                placeholder={t('siemPanel.form.endpointPlaceholder')}
               />
             </div>
 

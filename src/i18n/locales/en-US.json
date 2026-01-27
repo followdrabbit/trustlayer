@@ -3097,5 +3097,142 @@
       "guides": "Guides",
       "grid": "Grid"
     }
+  },
+  "adminUsersPanel": {
+    "title": "User Management",
+    "description": "Manage users and their system permissions",
+    "inviteUser": "Invite User",
+    "searchPlaceholder": "Search users...",
+    "columns": {
+      "user": "User",
+      "email": "Email",
+      "roles": "Roles",
+      "createdAt": "Created at"
+    },
+    "noUsers": "No users found",
+    "noName": "No name",
+    "loadError": "Error loading users",
+    "roles": {
+      "admin": "Admin",
+      "moderator": "Moderator",
+      "user": "User"
+    },
+    "actions": {
+      "label": "Actions",
+      "manageRoles": "Manage Roles",
+      "removeAdmin": "Remove Admin"
+    },
+    "dialog": {
+      "title": "Manage Roles",
+      "description": "Manage roles for {{name}}",
+      "currentRoles": "Current Roles",
+      "noRoles": "No roles assigned",
+      "addRole": "Add Role",
+      "selectRole": "Select a role"
+    },
+    "toast": {
+      "roleAdded": "Role added successfully",
+      "roleRemoved": "Role removed successfully",
+      "roleExists": "User already has this role",
+      "addError": "Error adding role",
+      "removeError": "Error removing role"
+    }
+  },
+  "aiProvidersPanel": {
+    "requiresApiKey": "Requires API Key",
+    "local": "Local",
+    "default": "Default",
+    "disabled": "Disabled",
+    "modelNotSet": "Model not set",
+    "setAsDefault": "Set as default",
+    "deleteProvider": "Delete Provider",
+    "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+    "temp": "Temp",
+    "maxTokens": "Max Tokens",
+    "tabs": {
+      "basic": "Basic",
+      "advanced": "Advanced"
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "My provider",
+      "model": "Model",
+      "selectModel": "Select a model",
+      "modelId": "Model ID",
+      "modelIdPlaceholder": "gpt-4, claude-3, etc.",
+      "apiKey": "API Key",
+      "apiKeyPlaceholder": "sk-...",
+      "keepCurrentKey": "Leave blank to keep current key",
+      "endpointUrl": "Endpoint URL",
+      "ollamaHint": "Make sure Ollama is running locally",
+      "enabled": "Enabled",
+      "setDefault": "Set as default",
+      "temperature": "Temperature",
+      "temperatureHint": "Lower values = more focused responses. Higher = more creative.",
+      "systemPrompt": "System Prompt",
+      "systemPromptPlaceholder": "Custom instructions for the model..."
+    },
+    "toast": {
+      "nameRequired": "Name is required",
+      "updated": "Provider updated",
+      "added": "Provider added",
+      "deleted": "Provider removed"
+    }
+  },
+  "siemPanel": {
+    "formatDescriptions": {
+      "json": "Standard JSON format, widely supported",
+      "cef": "Common Event Format (ArcSight, Splunk)",
+      "leef": "Log Event Extended Format (IBM QRadar)",
+      "syslog": "RFC 5424 Syslog format"
+    },
+    "authTypes": {
+      "none": "No Authentication",
+      "bearer": "Bearer Token",
+      "basic": "Basic Auth",
+      "api_key": "API Key"
+    },
+    "entityTypes": {
+      "framework": "Framework",
+      "question": "Question",
+      "setting": "Setting",
+      "answer": "Answer"
+    },
+    "actionTypes": {
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "enable": "Enable",
+      "disable": "Disable"
+    },
+    "form": {
+      "namePlaceholder": "Splunk Production",
+      "endpointPlaceholder": "https://your-siem.example.com/api/events"
+    }
+  },
+  "templateDialog": {
+    "loadTitle": "Load Template",
+    "loadDescription": "Select a saved template to load",
+    "searchPlaceholder": "Search templates...",
+    "myTemplates": "My Templates",
+    "publicTemplates": "Public Templates",
+    "noTemplatesYet": "You haven't saved any templates yet",
+    "noPublicTemplates": "No public templates available",
+    "loadTemplate": "Load Template",
+    "loadError": "Error loading templates",
+    "templateDeleted": "Template deleted",
+    "deleteError": "Error deleting template",
+    "templateLoaded": "Template loaded",
+    "templateLoadedDesc": "Layout from template \"{{name}}\" was applied",
+    "categories": {
+      "executive": "Executive",
+      "operational": "Operational",
+      "technical": "Technical",
+      "compliance": "Compliance",
+      "custom": "Custom"
+    },
+    "usedCount": "Used {{count}}x",
+    "createdAt": "Created on {{date}}",
+    "cols": "cols"
   }
 }

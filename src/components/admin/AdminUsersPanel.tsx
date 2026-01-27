@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -48,7 +49,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptBR, enUS, es } from 'date-fns/locale';
 
 interface UserWithRole {
   id: string;
@@ -59,6 +60,7 @@ interface UserWithRole {
 }
 
 export function AdminUsersPanel() {
+  const { t, i18n } = useTranslation();
   const [users, setUsers] = useState<UserWithRole[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -66,6 +68,8 @@ export function AdminUsersPanel() {
   const [selectedUser, setSelectedUser] = useState<UserWithRole | null>(null);
   const [newRole, setNewRole] = useState<string>('');
   const [saving, setSaving] = useState(false);
+
+  const locale = i18n.language === 'pt-BR' ? ptBR : i18n.language === 'es-ES' ? es : enUS;
 
   useEffect(() => {
     fetchUsers();
@@ -103,7 +107,7 @@ export function AdminUsersPanel() {
       setUsers(usersWithRoles);
     } catch (error) {
       console.error('Error fetching users:', error);
-      toast.error('Erro ao carregar usuários');
+      toast.error(t('adminUsersPanel.loadError'));
     } finally {
       setLoading(false);
     }
@@ -129,15 +133,15 @@ export function AdminUsersPanel() {
 
       if (error) throw error;
 
-      toast.success('Role adicionada com sucesso');
+      toast.success(t('adminUsersPanel.toast.roleAdded'));
       setRoleDialogOpen(false);
       fetchUsers();
     } catch (error: any) {
       console.error('Error adding role:', error);
       if (error.code === '23505') {
-        toast.error('O usuário já possui esta role');
+        toast.error(t('adminUsersPanel.toast.roleExists'));
       } else {
-        toast.error('Erro ao adicionar role');
+        toast.error(t('adminUsersPanel.toast.addError'));
       }
     } finally {
       setSaving(false);
@@ -154,11 +158,11 @@ export function AdminUsersPanel() {
 
       if (error) throw error;
 
-      toast.success('Role removida com sucesso');
+      toast.success(t('adminUsersPanel.toast.roleRemoved'));
       fetchUsers();
     } catch (error) {
       console.error('Error removing role:', error);
-      toast.error('Erro ao remover role');
+      toast.error(t('adminUsersPanel.toast.removeError'));
     }
   };
 
@@ -170,11 +174,11 @@ export function AdminUsersPanel() {
   const getRoleBadge = (role: string) => {
     switch (role) {
       case 'admin':
-        return <Badge variant="destructive" className="gap-1"><ShieldAlert className="h-3 w-3" />Admin</Badge>;
+        return <Badge variant="destructive" className="gap-1"><ShieldAlert className="h-3 w-3" />{t('adminUsersPanel.roles.admin')}</Badge>;
       case 'moderator':
-        return <Badge variant="default" className="gap-1"><ShieldCheck className="h-3 w-3" />Moderador</Badge>;
+        return <Badge variant="default" className="gap-1"><ShieldCheck className="h-3 w-3" />{t('adminUsersPanel.roles.moderator')}</Badge>;
       default:
-        return <Badge variant="secondary" className="gap-1"><Shield className="h-3 w-3" />Usuário</Badge>;
+        return <Badge variant="secondary" className="gap-1"><Shield className="h-3 w-3" />{t('adminUsersPanel.roles.user')}</Badge>;
     }
   };
 
@@ -184,14 +188,14 @@ export function AdminUsersPanel() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Gerenciamento de Usuários</CardTitle>
+              <CardTitle>{t('adminUsersPanel.title')}</CardTitle>
               <CardDescription>
-                Gerencie usuários e suas permissões no sistema
+                {t('adminUsersPanel.description')}
               </CardDescription>
             </div>
             <Button>
               <UserPlus className="h-4 w-4 mr-2" />
-              Convidar Usuário
+              {t('adminUsersPanel.inviteUser')}
             </Button>
           </div>
         </CardHeader>
@@ -201,7 +205,7 @@ export function AdminUsersPanel() {
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Buscar usuários..."
+                placeholder={t('adminUsersPanel.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -218,10 +222,10 @@ export function AdminUsersPanel() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Usuário</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Roles</TableHead>
-                  <TableHead>Criado em</TableHead>
+                  <TableHead>{t('adminUsersPanel.columns.user')}</TableHead>
+                  <TableHead>{t('adminUsersPanel.columns.email')}</TableHead>
+                  <TableHead>{t('adminUsersPanel.columns.roles')}</TableHead>
+                  <TableHead>{t('adminUsersPanel.columns.createdAt')}</TableHead>
                   <TableHead className="w-[50px]"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -229,14 +233,14 @@ export function AdminUsersPanel() {
                 {filteredUsers.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                      Nenhum usuário encontrado
+                      {t('adminUsersPanel.noUsers')}
                     </TableCell>
                   </TableRow>
                 ) : (
                   filteredUsers.map(user => (
                     <TableRow key={user.id}>
                       <TableCell className="font-medium">
-                        {user.display_name || 'Sem nome'}
+                        {user.display_name || t('adminUsersPanel.noName')}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
@@ -256,7 +260,7 @@ export function AdminUsersPanel() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        {format(new Date(user.created_at), "dd/MM/yyyy", { locale: ptBR })}
+                        {format(new Date(user.created_at), "dd/MM/yyyy", { locale })}
                       </TableCell>
                       <TableCell>
                         <DropdownMenu>
@@ -266,11 +270,11 @@ export function AdminUsersPanel() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                            <DropdownMenuLabel>{t('adminUsersPanel.actions.label')}</DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem onClick={() => handleManageRole(user)}>
                               <Shield className="h-4 w-4 mr-2" />
-                              Gerenciar Roles
+                              {t('adminUsersPanel.actions.manageRoles')}
                             </DropdownMenuItem>
                             {user.roles.includes('admin') && (
                               <DropdownMenuItem 
@@ -278,7 +282,7 @@ export function AdminUsersPanel() {
                                 onClick={() => handleRemoveRole(user.id, 'admin' as const)}
                               >
                                 <ShieldAlert className="h-4 w-4 mr-2" />
-                                Remover Admin
+                                {t('adminUsersPanel.actions.removeAdmin')}
                               </DropdownMenuItem>
                             )}
                           </DropdownMenuContent>
@@ -297,23 +301,23 @@ export function AdminUsersPanel() {
       <Dialog open={roleDialogOpen} onOpenChange={setRoleDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Gerenciar Roles</DialogTitle>
+            <DialogTitle>{t('adminUsersPanel.dialog.title')}</DialogTitle>
             <DialogDescription>
-              Gerenciar as roles de {selectedUser?.display_name || selectedUser?.email}
+              {t('adminUsersPanel.dialog.description', { name: selectedUser?.display_name || selectedUser?.email })}
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4 py-4">
             {/* Current Roles */}
             <div className="space-y-2">
-              <Label>Roles Atuais</Label>
+              <Label>{t('adminUsersPanel.dialog.currentRoles')}</Label>
               <div className="flex gap-2 flex-wrap">
                 {selectedUser?.roles.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Nenhuma role atribuída</p>
+                  <p className="text-sm text-muted-foreground">{t('adminUsersPanel.dialog.noRoles')}</p>
                 ) : (
                   selectedUser?.roles.map(role => (
                     <Badge key={role} variant="outline" className="gap-1">
-                      {role}
+                      {t(`adminUsersPanel.roles.${role}`, role)}
                       <button 
                         className="ml-1 hover:text-destructive"
                         onClick={() => {
@@ -336,15 +340,15 @@ export function AdminUsersPanel() {
             
             {/* Add New Role */}
             <div className="space-y-2">
-              <Label>Adicionar Role</Label>
+              <Label>{t('adminUsersPanel.dialog.addRole')}</Label>
               <Select value={newRole} onValueChange={setNewRole}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione uma role" />
+                  <SelectValue placeholder={t('adminUsersPanel.dialog.selectRole')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="admin">Admin</SelectItem>
-                  <SelectItem value="moderator">Moderador</SelectItem>
-                  <SelectItem value="user">Usuário</SelectItem>
+                  <SelectItem value="admin">{t('adminUsersPanel.roles.admin')}</SelectItem>
+                  <SelectItem value="moderator">{t('adminUsersPanel.roles.moderator')}</SelectItem>
+                  <SelectItem value="user">{t('adminUsersPanel.roles.user')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -352,11 +356,11 @@ export function AdminUsersPanel() {
           
           <DialogFooter>
             <Button variant="outline" onClick={() => setRoleDialogOpen(false)}>
-              Cancelar
+              {t('common.cancel')}
             </Button>
             <Button onClick={handleAddRole} disabled={!newRole || saving}>
               {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Adicionar Role
+              {t('adminUsersPanel.dialog.addRole')}
             </Button>
           </DialogFooter>
         </DialogContent>

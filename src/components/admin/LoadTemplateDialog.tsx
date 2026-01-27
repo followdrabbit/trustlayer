@@ -237,12 +237,6 @@ export function LoadTemplateDialog({
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9"
             />
-            <Input
-              placeholder="Buscar templates..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
-            />
           </div>
 
           {/* Tabs */}

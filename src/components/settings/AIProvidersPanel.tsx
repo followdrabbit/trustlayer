@@ -56,7 +56,7 @@ export function AIProvidersPanel() {
 
   const handleSave = async () => {
     if (!editingProvider?.name) {
-      toast.error('Nome é obrigatório');
+      toast.error(t('aiProvidersPanel.toast.nameRequired'));
       return;
     }
 
@@ -68,7 +68,7 @@ export function AIProvidersPanel() {
       });
 
       if (success) {
-        toast.success(editingProvider.id ? 'Provedor atualizado' : 'Provedor adicionado');
+        toast.success(editingProvider.id ? t('aiProvidersPanel.toast.updated') : t('aiProvidersPanel.toast.added'));
         setIsDialogOpen(false);
         setEditingProvider(null);
         setApiKey('');
@@ -101,7 +101,7 @@ export function AIProvidersPanel() {
   const handleDelete = async (id: string) => {
     const success = await deleteProvider(id);
     if (success) {
-      toast.success('Provedor removido');
+      toast.success(t('aiProvidersPanel.toast.deleted'));
     }
   };
 
@@ -148,14 +148,14 @@ export function AIProvidersPanel() {
                     <div className="flex items-center gap-2">
                       <span className="text-2xl">{template.icon}</span>
                       <span className="font-medium">{template.name}</span>
-                      {template.isLocal && (
-                        <Badge variant="outline" className="text-xs">Local</Badge>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground">{template.description}</p>
-                    {template.requiresApiKey && (
-                      <Badge variant="secondary" className="text-xs w-fit">Requer API Key</Badge>
+                    {template.isLocal && (
+                      <Badge variant="outline" className="text-xs">{t('aiProvidersPanel.local')}</Badge>
                     )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{template.description}</p>
+                  {template.requiresApiKey && (
+                    <Badge variant="secondary" className="text-xs w-fit">{t('aiProvidersPanel.requiresApiKey')}</Badge>
+                  )}
                   </button>
                 ))}
               </div>
@@ -194,15 +194,15 @@ export function AIProvidersPanel() {
                         {provider.isDefault && (
                           <Badge variant="default" className="text-xs">
                             <Star className="h-3 w-3 mr-1" />
-                            Padrão
+                            {t('aiProvidersPanel.default')}
                           </Badge>
                         )}
                         {!provider.isEnabled && (
-                          <Badge variant="secondary" className="text-xs">Desativado</Badge>
+                          <Badge variant="secondary" className="text-xs">{t('aiProvidersPanel.disabled')}</Badge>
                         )}
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        {template?.name} • {provider.modelId || 'Modelo não definido'}
+                        {template?.name} • {provider.modelId || t('aiProvidersPanel.modelNotSet')}
                       </p>
                     </div>
                   </div>
@@ -212,7 +212,7 @@ export function AIProvidersPanel() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleSetDefault(provider.id)}
-                        title="Definir como padrão"
+                        title={t('aiProvidersPanel.setAsDefault')}
                       >
                         <StarOff className="h-4 w-4" />
                       </Button>
@@ -233,15 +233,15 @@ export function AIProvidersPanel() {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Excluir Provedor</AlertDialogTitle>
+                            <AlertDialogTitle>{t('aiProvidersPanel.deleteProvider')}</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Tem certeza que deseja excluir "{provider.name}"? Esta ação não pode ser desfeita.
+                              {t('aiProvidersPanel.deleteConfirm', { name: provider.name })}
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
                             <AlertDialogAction onClick={() => handleDelete(provider.id)}>
-                              Excluir
+                              {t('common.delete')}
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -250,9 +250,9 @@ export function AIProvidersPanel() {
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                  <span>Temp: {provider.temperature}</span>
+                  <span>{t('aiProvidersPanel.temp')}: {provider.temperature}</span>
                   <span>•</span>
-                  <span>Max Tokens: {provider.maxTokens}</span>
+                  <span>{t('aiProvidersPanel.maxTokens')}: {provider.maxTokens}</span>
                   {provider.endpointUrl && (
                     <>
                       <span>•</span>
@@ -272,36 +272,36 @@ export function AIProvidersPanel() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <span className="text-xl">{selectedTemplate?.icon}</span>
-              {editingProvider?.id ? 'Editar Provedor' : `Configurar ${selectedTemplate?.name}`}
+              {editingProvider?.id ? t('common.edit') : `${t('integrations.actions.configure')} ${selectedTemplate?.name}`}
             </DialogTitle>
           </DialogHeader>
 
           {editingProvider && (
             <Tabs defaultValue="basic" className="mt-4">
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="basic">Básico</TabsTrigger>
-                <TabsTrigger value="advanced">Avançado</TabsTrigger>
+                <TabsTrigger value="basic">{t('aiProvidersPanel.tabs.basic')}</TabsTrigger>
+                <TabsTrigger value="advanced">{t('aiProvidersPanel.tabs.advanced')}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="basic" className="space-y-4 mt-4">
                 <div className="space-y-2">
-                  <Label>Nome</Label>
+                  <Label>{t('aiProvidersPanel.form.name')}</Label>
                   <Input
                     value={editingProvider.name || ''}
                     onChange={e => setEditingProvider({ ...editingProvider, name: e.target.value })}
-                    placeholder="Meu provedor"
+                    placeholder={t('aiProvidersPanel.form.namePlaceholder')}
                   />
                 </div>
 
                 {selectedTemplate && selectedTemplate.models.length > 0 && (
                   <div className="space-y-2">
-                    <Label>Modelo</Label>
+                    <Label>{t('aiProvidersPanel.form.model')}</Label>
                     <Select
                       value={editingProvider.modelId || ''}
                       onValueChange={value => setEditingProvider({ ...editingProvider, modelId: value })}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Selecione um modelo" />
+                        <SelectValue placeholder={t('aiProvidersPanel.form.selectModel')} />
                       </SelectTrigger>
                       <SelectContent>
                         {selectedTemplate.models.map(model => (
@@ -321,24 +321,24 @@ export function AIProvidersPanel() {
 
                 {editingProvider.providerType === 'custom' && (
                   <div className="space-y-2">
-                    <Label>ID do Modelo</Label>
+                    <Label>{t('aiProvidersPanel.form.modelId')}</Label>
                     <Input
                       value={editingProvider.modelId || ''}
                       onChange={e => setEditingProvider({ ...editingProvider, modelId: e.target.value })}
-                      placeholder="gpt-4, claude-3, etc."
+                      placeholder={t('aiProvidersPanel.form.modelIdPlaceholder')}
                     />
                   </div>
                 )}
 
                 {selectedTemplate?.requiresApiKey && (
                   <div className="space-y-2">
-                    <Label>API Key</Label>
+                    <Label>{t('aiProvidersPanel.form.apiKey')}</Label>
                     <div className="relative">
                       <Input
                         type={showApiKey ? 'text' : 'password'}
                         value={apiKey}
                         onChange={e => setApiKey(e.target.value)}
-                        placeholder={editingProvider.id ? '••••••••••••' : 'sk-...'}
+                        placeholder={editingProvider.id ? '••••••••••••' : t('aiProvidersPanel.form.apiKeyPlaceholder')}
                       />
                       <Button
                         type="button"
@@ -352,7 +352,7 @@ export function AIProvidersPanel() {
                     </div>
                     {editingProvider.id && (
                       <p className="text-xs text-muted-foreground">
-                        Deixe em branco para manter a chave atual
+                        {t('aiProvidersPanel.form.keepCurrentKey')}
                       </p>
                     )}
                   </div>
@@ -360,7 +360,7 @@ export function AIProvidersPanel() {
 
                 {(selectedTemplate?.isLocal || editingProvider.providerType === 'custom') && (
                   <div className="space-y-2">
-                    <Label>URL do Endpoint</Label>
+                    <Label>{t('aiProvidersPanel.form.endpointUrl')}</Label>
                     <Input
                       value={editingProvider.endpointUrl || ''}
                       onChange={e => setEditingProvider({ ...editingProvider, endpointUrl: e.target.value })}
@@ -368,14 +368,14 @@ export function AIProvidersPanel() {
                     />
                     {selectedTemplate?.isLocal && (
                       <p className="text-xs text-muted-foreground">
-                        Certifique-se de que o Ollama está rodando localmente
+                        {t('aiProvidersPanel.form.ollamaHint')}
                       </p>
                     )}
                   </div>
                 )}
 
                 <div className="flex items-center justify-between">
-                  <Label>Ativado</Label>
+                  <Label>{t('aiProvidersPanel.form.enabled')}</Label>
                   <Switch
                     checked={editingProvider.isEnabled ?? true}
                     onCheckedChange={checked => setEditingProvider({ ...editingProvider, isEnabled: checked })}
@@ -384,7 +384,7 @@ export function AIProvidersPanel() {
 
                 {!editingProvider.id && (
                   <div className="flex items-center justify-between">
-                    <Label>Definir como padrão</Label>
+                    <Label>{t('aiProvidersPanel.form.setDefault')}</Label>
                     <Switch
                       checked={editingProvider.isDefault ?? false}
                       onCheckedChange={checked => setEditingProvider({ ...editingProvider, isDefault: checked })}
@@ -396,7 +396,7 @@ export function AIProvidersPanel() {
               <TabsContent value="advanced" className="space-y-4 mt-4">
                 <div className="space-y-2">
                   <div className="flex justify-between">
-                    <Label>Temperatura: {editingProvider.temperature?.toFixed(2)}</Label>
+                    <Label>{t('aiProvidersPanel.form.temperature')}: {editingProvider.temperature?.toFixed(2)}</Label>
                   </div>
                   <Slider
                     value={[editingProvider.temperature ?? 0.7]}
@@ -406,12 +406,12 @@ export function AIProvidersPanel() {
                     step={0.05}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Valores mais baixos = respostas mais focadas. Mais altos = mais criativas.
+                    {t('aiProvidersPanel.form.temperatureHint')}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Max Tokens</Label>
+                  <Label>{t('aiProvidersPanel.maxTokens')}</Label>
                   <Input
                     type="number"
                     value={editingProvider.maxTokens ?? 4096}
@@ -422,16 +422,13 @@ export function AIProvidersPanel() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>System Prompt Personalizado</Label>
+                  <Label>{t('aiProvidersPanel.form.systemPrompt')}</Label>
                   <Textarea
                     value={editingProvider.systemPrompt || ''}
                     onChange={e => setEditingProvider({ ...editingProvider, systemPrompt: e.target.value })}
-                    placeholder="Instruções personalizadas para o modelo..."
+                    placeholder={t('aiProvidersPanel.form.systemPromptPlaceholder')}
                     rows={4}
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Deixe vazio para usar o prompt padrão de segurança
-                  </p>
                 </div>
               </TabsContent>
             </Tabs>
@@ -444,11 +441,11 @@ export function AIProvidersPanel() {
               disabled={isTesting}
             >
               {isTesting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <TestTube className="h-4 w-4 mr-2" />}
-              Testar Conexão
+              {t('siem.testSuccess', 'Test Connection').split(' ')[0]}
             </Button>
             <Button onClick={handleSave} disabled={isSaving}>
               {isSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Check className="h-4 w-4 mr-2" />}
-              Salvar
+              {t('common.save')}
             </Button>
           </DialogFooter>
         </DialogContent>

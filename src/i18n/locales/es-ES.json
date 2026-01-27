@@ -3097,5 +3097,142 @@
       "guides": "Guías",
       "grid": "Grid"
     }
+  },
+  "adminUsersPanel": {
+    "title": "Gestión de Usuarios",
+    "description": "Gestione usuarios y sus permisos en el sistema",
+    "inviteUser": "Invitar Usuario",
+    "searchPlaceholder": "Buscar usuarios...",
+    "columns": {
+      "user": "Usuario",
+      "email": "Email",
+      "roles": "Roles",
+      "createdAt": "Creado el"
+    },
+    "noUsers": "No se encontraron usuarios",
+    "noName": "Sin nombre",
+    "loadError": "Error al cargar usuarios",
+    "roles": {
+      "admin": "Admin",
+      "moderator": "Moderador",
+      "user": "Usuario"
+    },
+    "actions": {
+      "label": "Acciones",
+      "manageRoles": "Gestionar Roles",
+      "removeAdmin": "Quitar Admin"
+    },
+    "dialog": {
+      "title": "Gestionar Roles",
+      "description": "Gestionar los roles de {{name}}",
+      "currentRoles": "Roles Actuales",
+      "noRoles": "Ningún rol asignado",
+      "addRole": "Añadir Rol",
+      "selectRole": "Seleccione un rol"
+    },
+    "toast": {
+      "roleAdded": "Rol añadido exitosamente",
+      "roleRemoved": "Rol eliminado exitosamente",
+      "roleExists": "El usuario ya tiene este rol",
+      "addError": "Error al añadir rol",
+      "removeError": "Error al eliminar rol"
+    }
+  },
+  "aiProvidersPanel": {
+    "requiresApiKey": "Requiere API Key",
+    "local": "Local",
+    "default": "Predeterminado",
+    "disabled": "Desactivado",
+    "modelNotSet": "Modelo no definido",
+    "setAsDefault": "Establecer como predeterminado",
+    "deleteProvider": "Eliminar Proveedor",
+    "deleteConfirm": "¿Está seguro de que desea eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
+    "temp": "Temp",
+    "maxTokens": "Max Tokens",
+    "tabs": {
+      "basic": "Básico",
+      "advanced": "Avanzado"
+    },
+    "form": {
+      "name": "Nombre",
+      "namePlaceholder": "Mi proveedor",
+      "model": "Modelo",
+      "selectModel": "Seleccione un modelo",
+      "modelId": "ID del Modelo",
+      "modelIdPlaceholder": "gpt-4, claude-3, etc.",
+      "apiKey": "API Key",
+      "apiKeyPlaceholder": "sk-...",
+      "keepCurrentKey": "Deje en blanco para mantener la clave actual",
+      "endpointUrl": "URL del Endpoint",
+      "ollamaHint": "Asegúrese de que Ollama esté ejecutándose localmente",
+      "enabled": "Activado",
+      "setDefault": "Establecer como predeterminado",
+      "temperature": "Temperatura",
+      "temperatureHint": "Valores más bajos = respuestas más enfocadas. Más altos = más creativas.",
+      "systemPrompt": "System Prompt",
+      "systemPromptPlaceholder": "Instrucciones personalizadas para el modelo..."
+    },
+    "toast": {
+      "nameRequired": "El nombre es obligatorio",
+      "updated": "Proveedor actualizado",
+      "added": "Proveedor añadido",
+      "deleted": "Proveedor eliminado"
+    }
+  },
+  "siemPanel": {
+    "formatDescriptions": {
+      "json": "Formato JSON estándar, ampliamente soportado",
+      "cef": "Common Event Format (ArcSight, Splunk)",
+      "leef": "Log Event Extended Format (IBM QRadar)",
+      "syslog": "Formato Syslog RFC 5424"
+    },
+    "authTypes": {
+      "none": "Sin Autenticación",
+      "bearer": "Bearer Token",
+      "basic": "Basic Auth",
+      "api_key": "API Key"
+    },
+    "entityTypes": {
+      "framework": "Framework",
+      "question": "Pregunta",
+      "setting": "Configuración",
+      "answer": "Respuesta"
+    },
+    "actionTypes": {
+      "create": "Crear",
+      "update": "Actualizar",
+      "delete": "Eliminar",
+      "enable": "Activar",
+      "disable": "Desactivar"
+    },
+    "form": {
+      "namePlaceholder": "Splunk Producción",
+      "endpointPlaceholder": "https://su-siem.ejemplo.com/api/events"
+    }
+  },
+  "templateDialog": {
+    "loadTitle": "Cargar Template",
+    "loadDescription": "Seleccione un template guardado para cargar",
+    "searchPlaceholder": "Buscar templates...",
+    "myTemplates": "Mis Templates",
+    "publicTemplates": "Templates Públicos",
+    "noTemplatesYet": "Aún no ha guardado ningún template",
+    "noPublicTemplates": "No hay templates públicos disponibles",
+    "loadTemplate": "Cargar Template",
+    "loadError": "Error al cargar templates",
+    "templateDeleted": "Template eliminado",
+    "deleteError": "Error al eliminar template",
+    "templateLoaded": "Template cargado",
+    "templateLoadedDesc": "El diseño del template \"{{name}}\" fue aplicado",
+    "categories": {
+      "executive": "Ejecutivo",
+      "operational": "Operacional",
+      "technical": "Técnico",
+      "compliance": "Cumplimiento",
+      "custom": "Personalizado"
+    },
+    "usedCount": "Usado {{count}}x",
+    "createdAt": "Creado el {{date}}",
+    "cols": "cols"
   }
 }
