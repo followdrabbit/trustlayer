@@ -1,11 +1,10 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from 'next-themes';
 import { supabase } from '@/integrations/supabase/client';
 import { 
   predefinedThemes, 
   applyTheme, 
-  resetTheme, 
-  getThemeById,
+  resetTheme,
   ThemeDefinition 
 } from '@/lib/themes';
 
@@ -13,37 +12,52 @@ const DEFAULT_THEME_ID = 'corporate-blue';
 const THEME_STORAGE_KEY = 'trustlayer-color-theme';
 
 export function useColorTheme() {
-  const { resolvedTheme } = useTheme();
-  const [activeThemeId, setActiveThemeId] = useState<string>(DEFAULT_THEME_ID);
+  const { resolvedTheme, theme: currentMode } = useTheme();
+  const [activeThemeId, setActiveThemeId] = useState<string>(() => {
+    // Initialize from localStorage for faster initial load
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem(THEME_STORAGE_KEY) || DEFAULT_THEME_ID;
+    }
+    return DEFAULT_THEME_ID;
+  });
   const [customThemes, setCustomThemes] = useState<ThemeDefinition[]>([]);
   const [loading, setLoading] = useState(true);
+  const hasInitialized = useRef(false);
+  const lastAppliedRef = useRef<{ themeId: string; mode: string } | null>(null);
 
   // Load theme from system settings on mount
   useEffect(() => {
-    loadSystemTheme();
+    if (!hasInitialized.current) {
+      hasInitialized.current = true;
+      loadSystemTheme();
+    }
   }, []);
 
   // Apply theme when active theme or mode changes
   useEffect(() => {
-    if (activeThemeId) {
-      const allThemes = [...predefinedThemes, ...customThemes];
-      const theme = allThemes.find(t => t.id === activeThemeId);
-      
-      if (theme) {
-        const mode = resolvedTheme === 'dark' ? 'dark' : 'light';
-        applyTheme(theme, mode);
-      }
+    if (!activeThemeId || !resolvedTheme) return;
+    
+    const mode = resolvedTheme === 'dark' ? 'dark' : 'light';
+    
+    // Prevent re-applying the same theme
+    if (
+      lastAppliedRef.current?.themeId === activeThemeId &&
+      lastAppliedRef.current?.mode === mode
+    ) {
+      return;
+    }
+
+    const allThemes = [...predefinedThemes, ...customThemes];
+    const theme = allThemes.find(t => t.id === activeThemeId);
+    
+    if (theme) {
+      applyTheme(theme, mode);
+      lastAppliedRef.current = { themeId: activeThemeId, mode };
     }
   }, [activeThemeId, resolvedTheme, customThemes]);
 
   const loadSystemTheme = async () => {
     try {
-      // First check localStorage for faster initial load
-      const cached = localStorage.getItem(THEME_STORAGE_KEY);
-      if (cached) {
-        setActiveThemeId(cached);
-      }
-
       // Then load from database
       const { data, error } = await supabase
         .from('system_settings')
@@ -92,6 +106,9 @@ export function useColorTheme() {
 
     setActiveThemeId(themeId);
     localStorage.setItem(THEME_STORAGE_KEY, themeId);
+    
+    // Force re-apply by clearing the last applied ref
+    lastAppliedRef.current = null;
 
     // Save to database
     try {
@@ -166,6 +183,7 @@ export function useColorTheme() {
 
   const resetToDefault = useCallback(async () => {
     resetTheme();
+    lastAppliedRef.current = null;
     return setTheme(DEFAULT_THEME_ID);
   }, [setTheme]);
 
