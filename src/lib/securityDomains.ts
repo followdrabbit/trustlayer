@@ -55,14 +55,15 @@ export const DEFAULT_SECURITY_DOMAINS: SecurityDomain[] = [
 ];
 
 // Color mappings for UI - Using semantic theme tokens for theme compatibility
-// The 'primary' option uses the current theme's primary color
+// ALL domain colors now use theme-aware tokens that adapt to the selected theme
 export const DOMAIN_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  // Theme-aware primary color (adapts to current theme)
+  // Theme-aware colors (all adapt to current theme)
   primary: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/30' },
-  // Semantic status colors
   purple: { bg: 'bg-accent/50', text: 'text-accent-foreground', border: 'border-accent' },
   blue: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/30' },
-  green: { bg: 'bg-success/20', text: 'text-success', border: 'border-success/30' },
+  // Green now uses secondary tokens (theme-aware) instead of fixed success tokens
+  green: { bg: 'bg-secondary/50', text: 'text-secondary-foreground', border: 'border-secondary' },
+  // Status colors for actual status indicators (not domain colors)
   orange: { bg: 'bg-warning/20', text: 'text-warning', border: 'border-warning/30' },
   red: { bg: 'bg-destructive/20', text: 'text-destructive', border: 'border-destructive/30' },
   yellow: { bg: 'bg-warning/20', text: 'text-warning', border: 'border-warning/30' }
