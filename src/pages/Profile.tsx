@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, User, Building, Mail, Save, KeyRound, Settings } from 'lucide-react';
 import { toast } from 'sonner';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
+
 
 interface Profile {
   display_name: string | null;
@@ -170,11 +170,6 @@ export default function Profile() {
 
   return (
     <div className="space-y-6">
-      <PageBreadcrumb 
-        items={[
-          { label: t('profile.title', 'Perfil'), href: '/profile' }
-        ]} 
-      />
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Users, Download, Lock } from 'lucide-react';
 import { DomainSwitcher } from '@/components/DomainSwitcher';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
+
 import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { cn } from '@/lib/utils';
@@ -521,12 +521,6 @@ export default function DashboardGRC() {
   if (!settings.dashboard_grc_enabled) {
     return (
       <div className="space-y-6">
-        <PageBreadcrumb 
-          items={[
-            { label: t('dashboard.dashboards'), href: '/dashboard' },
-            { label: t('navigation.grc'), icon: Users }
-          ]} 
-        />
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
@@ -552,13 +546,6 @@ export default function DashboardGRC() {
         isTransitioning && "opacity-50 scale-[0.99] blur-[1px]"
       )}
     >
-      {/* Breadcrumb */}
-      <PageBreadcrumb 
-        items={[
-          { label: t('dashboard.dashboards'), href: '/dashboard' },
-          { label: t('navigation.grc'), icon: Users }
-        ]} 
-      />
 
       {/* Header with Domain Switcher and Framework Selector */}
       <DashboardHeader
