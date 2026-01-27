@@ -1865,7 +1865,7 @@
         "loadPreview": "Cargar Vista Previa"
       }
     },
-    "system": {
+    "systemPanel": {
       "generalSettings": "Configuraciones Generales",
       "generalSettingsDesc": "Configuraciones básicas del sistema",
       "defaultLanguage": "Idioma Predeterminado",

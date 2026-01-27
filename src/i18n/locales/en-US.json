@@ -1865,7 +1865,7 @@
         "loadPreview": "Load Preview"
       }
     },
-    "system": {
+    "systemPanel": {
       "generalSettings": "General Settings",
       "generalSettingsDesc": "Basic system settings",
       "defaultLanguage": "Default Language",
