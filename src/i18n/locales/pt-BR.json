@@ -44,7 +44,13 @@
     "or": "ou",
     "status": "Status",
     "page": "Página",
-    "month": "Mês"
+    "month": "Mês",
+    "creating": "Criando...",
+    "deleting": "Excluindo...",
+    "saving": "Salvando...",
+    "saveAndClose": "Salvar e Fechar",
+    "confirmAction": "Confirmar ação",
+    "confirmContinue": "Tem certeza que deseja continuar?"
   },
   "auth": {
     "login": "Entrar",
@@ -3280,5 +3286,49 @@
   "validation": {
     "invalidEmail": "Email inválido",
     "nameTooShort": "Nome muito curto"
+  },
+  "chartAnnotations": {
+    "title": "Marcos e Anotações",
+    "add": "Adicionar",
+    "loading": "Carregando...",
+    "empty": "Nenhuma anotação. Clique em \"Adicionar\" para marcar datas importantes.",
+    "types": {
+      "milestone": "Marco",
+      "audit": "Auditoria",
+      "event": "Evento",
+      "release": "Release",
+      "incident": "Incidente"
+    },
+    "form": {
+      "date": "Data",
+      "selectDate": "Selecionar data",
+      "type": "Tipo",
+      "title": "Título",
+      "titlePlaceholder": "Ex: Lançamento v2.0",
+      "description": "Descrição",
+      "descriptionPlaceholder": "Descrição opcional do marco"
+    },
+    "toast": {
+      "created": "Anotação criada",
+      "updated": "Anotação atualizada",
+      "deleted": "Anotação removida",
+      "loadError": "Erro ao carregar anotações",
+      "saveError": "Erro ao salvar anotação",
+      "deleteError": "Erro ao remover anotação"
+    }
+  },
+  "loadingStates": {
+    "loadingDomains": "Carregando domínios...",
+    "loadingTrends": "Carregando tendências...",
+    "loadingVersions": "Carregando versões...",
+    "loadingComparison": "Carregando comparação..."
+  },
+  "versionComparison": {
+    "noChanges": "Nenhuma alteração entre as versões selecionadas",
+    "versions": "{{count}} versões"
+  },
+  "gaps": {
+    "noCriticalGaps": "Nenhum gap crítico identificado",
+    "noGapsWithFilters": "Nenhum gap encontrado com os filtros aplicados"
   }
 }

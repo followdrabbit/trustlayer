@@ -44,7 +44,13 @@
     "or": "or",
     "status": "Status",
     "page": "Page",
-    "month": "Month"
+    "month": "Month",
+    "creating": "Creating...",
+    "deleting": "Deleting...",
+    "saving": "Saving...",
+    "saveAndClose": "Save and Close",
+    "confirmAction": "Confirm action",
+    "confirmContinue": "Are you sure you want to continue?"
   },
   "auth": {
     "login": "Sign In",
@@ -3280,5 +3286,49 @@
   "validation": {
     "invalidEmail": "Invalid email",
     "nameTooShort": "Name too short"
+  },
+  "chartAnnotations": {
+    "title": "Milestones and Annotations",
+    "add": "Add",
+    "loading": "Loading...",
+    "empty": "No annotations. Click \"Add\" to mark important dates.",
+    "types": {
+      "milestone": "Milestone",
+      "audit": "Audit",
+      "event": "Event",
+      "release": "Release",
+      "incident": "Incident"
+    },
+    "form": {
+      "date": "Date",
+      "selectDate": "Select date",
+      "type": "Type",
+      "title": "Title",
+      "titlePlaceholder": "e.g.: v2.0 Release",
+      "description": "Description",
+      "descriptionPlaceholder": "Optional milestone description"
+    },
+    "toast": {
+      "created": "Annotation created",
+      "updated": "Annotation updated",
+      "deleted": "Annotation removed",
+      "loadError": "Error loading annotations",
+      "saveError": "Error saving annotation",
+      "deleteError": "Error removing annotation"
+    }
+  },
+  "loadingStates": {
+    "loadingDomains": "Loading domains...",
+    "loadingTrends": "Loading trends...",
+    "loadingVersions": "Loading versions...",
+    "loadingComparison": "Loading comparison..."
+  },
+  "versionComparison": {
+    "noChanges": "No changes between the selected versions",
+    "versions": "{{count}} versions"
+  },
+  "gaps": {
+    "noCriticalGaps": "No critical gaps identified",
+    "noGapsWithFilters": "No gaps found with applied filters"
   }
 }
