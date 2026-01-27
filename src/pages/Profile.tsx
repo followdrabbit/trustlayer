@@ -119,9 +119,9 @@ export default function Profile() {
       
       if (error) throw error;
       
-      toast.success(t('profile.profileUpdated', 'Perfil atualizado com sucesso!'));
+      toast.success(t('profile.profileUpdated'));
     } catch (err: any) {
-      setError(err.message || 'Erro ao salvar perfil');
+      setError(err.message || t('errors.saveProfile'));
     } finally {
       setSaving(false);
     }
@@ -150,11 +150,11 @@ export default function Profile() {
       
       if (error) throw error;
       
-      toast.success(t('profile.passwordChanged', 'Senha alterada com sucesso!'));
+      toast.success(t('profile.passwordChanged'));
       setNewPassword('');
       setConfirmPassword('');
     } catch (err: any) {
-      setError(err.message || 'Erro ao alterar senha');
+      setError(err.message || t('errors.changePassword'));
     } finally {
       setChangingPassword(false);
     }

@@ -2028,7 +2028,25 @@
     "saveLanguage": "Error saving language",
     "loginError": "An error occurred while logging in",
     "signupError": "An error occurred while creating account",
-    "resetError": "An error occurred while sending recovery email"
+    "resetError": "An error occurred while sending recovery email",
+    "exportDisabledByAdmin": "Export disabled by administrator",
+    "saveVoiceSettings": "Error saving voice settings",
+    "saveSTTSettings": "Error saving STT settings",
+    "createDomain": "Error creating domain",
+    "updateDomain": "Error updating domain",
+    "deleteDomain": "Error deleting domain",
+    "createCollection": "Error creating collection",
+    "updateCollection": "Error updating collection",
+    "deleteCollection": "Error deleting collection",
+    "createMetric": "Error creating metric",
+    "updateMetric": "Error updating metric",
+    "deleteMetric": "Error deleting metric",
+    "saveProvider": "Error saving provider",
+    "deleteProvider": "Error deleting provider",
+    "exportReport": "Error exporting report",
+    "removeQuestion": "Error removing question",
+    "loadVersionHistory": "Error loading version history",
+    "processFile": "Error processing file"
   },
   "settingsSearch": {
     "placeholder": "Search settings...",
@@ -2524,10 +2542,6 @@
   },
   "placeholders": {
     "selectLanguage": "Select language"
-  },
-  "errors": {
-    "saveLanguage": "Error saving language",
-    "generic": "An error occurred"
   },
   "templateDialog": {
     "saveTitle": "Save as Template",
@@ -3411,5 +3425,17 @@
     "badge": "Live preview",
     "addComponentsHint": "Add components to see the preview",
     "componentsCount": "{{count}} components"
+  },
+  "demoAccount": {
+    "title": "Demo Account for Testing",
+    "description": "Use the credentials below to access"
+  },
+  "responses": {
+    "yes": "Yes",
+    "partial": "Partial",
+    "no": "No",
+    "na": "N/A",
+    "notAnswered": "Not answered",
+    "pending": "Pending"
   }
 }

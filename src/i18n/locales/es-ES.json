@@ -2028,7 +2028,25 @@
     "saveLanguage": "Error al guardar idioma",
     "loginError": "Ocurrió un error al iniciar sesión",
     "signupError": "Ocurrió un error al crear cuenta",
-    "resetError": "Ocurrió un error al enviar el correo de recuperación"
+    "resetError": "Ocurrió un error al enviar el correo de recuperación",
+    "exportDisabledByAdmin": "Exportación deshabilitada por el administrador",
+    "saveVoiceSettings": "Error al guardar configuración de voz",
+    "saveSTTSettings": "Error al guardar configuración de STT",
+    "createDomain": "Error al crear dominio",
+    "updateDomain": "Error al actualizar dominio",
+    "deleteDomain": "Error al eliminar dominio",
+    "createCollection": "Error al crear colección",
+    "updateCollection": "Error al actualizar colección",
+    "deleteCollection": "Error al eliminar colección",
+    "createMetric": "Error al crear métrica",
+    "updateMetric": "Error al actualizar métrica",
+    "deleteMetric": "Error al eliminar métrica",
+    "saveProvider": "Error al guardar proveedor",
+    "deleteProvider": "Error al eliminar proveedor",
+    "exportReport": "Error al exportar informe",
+    "removeQuestion": "Error al eliminar pregunta",
+    "loadVersionHistory": "Error al cargar historial de versiones",
+    "processFile": "Error al procesar archivo"
   },
   "settingsSearch": {
     "placeholder": "Buscar configuración...",
@@ -2524,10 +2542,6 @@
   },
   "placeholders": {
     "selectLanguage": "Seleccionar idioma"
-  },
-  "errors": {
-    "saveLanguage": "Error al guardar idioma",
-    "generic": "Ocurrió un error"
   },
   "templateDialog": {
     "saveTitle": "Guardar como Plantilla",
@@ -3411,5 +3425,17 @@
     "badge": "Vista previa en vivo",
     "addComponentsHint": "Añade componentes para ver la vista previa",
     "componentsCount": "{{count}} componentes"
+  },
+  "demoAccount": {
+    "title": "Cuenta Demo para Pruebas",
+    "description": "Use las credenciales abajo para acceder"
+  },
+  "responses": {
+    "yes": "Sí",
+    "partial": "Parcial",
+    "no": "No",
+    "na": "N/A",
+    "notAnswered": "No respondido",
+    "pending": "Pendiente"
   }
 }

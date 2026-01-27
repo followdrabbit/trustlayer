@@ -100,7 +100,7 @@ export default function Login() {
               <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary shrink-0" />
               <AlertDescription className="ml-2">
                 <div className="flex flex-col gap-1">
-                  <span className="text-xs sm:text-sm font-medium text-primary">Conta Demo para Testes</span>
+                  <span className="text-xs sm:text-sm font-medium text-primary">{t('demoAccount.title')}</span>
                   <div className="flex flex-col xs:flex-row flex-wrap gap-1 sm:gap-2 text-xs text-muted-foreground">
                     <Badge variant="secondary" className="font-mono text-[10px] sm:text-xs w-fit">
                       {DEMO_EMAIL}
