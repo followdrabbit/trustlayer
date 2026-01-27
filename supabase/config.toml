@@ -1,1 +1,4 @@
 project_id = "vjjfmaryslrdwncoavbe"
+
+[functions.data-import]
+verify_jwt = false
