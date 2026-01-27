@@ -5,13 +5,13 @@ Uma plataforma completa de governança de segurança multi-domínio para **AI Se
 <div align="center">
 
 <!-- Build & Quality -->
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen?logo=github&logoColor=white)](https://ai-assess-insight.lovable.app)
-[![Tests](https://img.shields.io/badge/tests-passing-brightgreen?logo=vitest&logoColor=white)](https://ai-assess-insight.lovable.app)
-[![Coverage](https://img.shields.io/badge/coverage-85%25-green?logo=codecov&logoColor=white)](https://ai-assess-insight.lovable.app)
-[![Code Quality](https://img.shields.io/badge/code%20quality-A-brightgreen?logo=codacy&logoColor=white)](https://ai-assess-insight.lovable.app)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen?logo=github&logoColor=white)](https://shield-assess-insight.lovable.app)
+[![Tests](https://img.shields.io/badge/tests-passing-brightgreen?logo=vitest&logoColor=white)](https://shield-assess-insight.lovable.app)
+[![Coverage](https://img.shields.io/badge/coverage-85%25-green?logo=codecov&logoColor=white)](https://shield-assess-insight.lovable.app)
+[![Code Quality](https://img.shields.io/badge/code%20quality-A-brightgreen?logo=codacy&logoColor=white)](https://shield-assess-insight.lovable.app)
 
 <!-- Version & Tech -->
-[![Version](https://img.shields.io/badge/version-1.2.0-blue?logo=semanticrelease&logoColor=white)](https://ai-assess-insight.lovable.app)
+[![Version](https://img.shields.io/badge/version-1.3.0-blue?logo=semanticrelease&logoColor=white)](https://shield-assess-insight.lovable.app)
 [![React](https://img.shields.io/badge/React-18.3.1-61dafb?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646cff?logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -19,12 +19,12 @@ Uma plataforma completa de governança de segurança multi-domínio para **AI Se
 
 <!-- Backend & Infra -->
 [![Supabase](https://img.shields.io/badge/Supabase-Cloud-3ecf8e?logo=supabase&logoColor=white)](https://supabase.com/)
-[![Edge Functions](https://img.shields.io/badge/Edge%20Functions-5-3ecf8e?logo=deno&logoColor=white)](https://supabase.com/docs/guides/functions)
+[![Edge Functions](https://img.shields.io/badge/Edge%20Functions-8-3ecf8e?logo=deno&logoColor=white)](https://supabase.com/docs/guides/functions)
 
 <!-- License & Community -->
 [![License](https://img.shields.io/badge/license-MIT-blue?logo=opensourceinitiative&logoColor=white)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?logo=github&logoColor=white)](https://ai-assess-insight.lovable.app)
-[![i18n](https://img.shields.io/badge/i18n-3%20languages-blueviolet?logo=googletranslate&logoColor=white)](https://ai-assess-insight.lovable.app)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?logo=github&logoColor=white)](https://shield-assess-insight.lovable.app)
+[![i18n](https://img.shields.io/badge/i18n-3%20languages-blueviolet?logo=googletranslate&logoColor=white)](https://shield-assess-insight.lovable.app)
 
 <!-- Frameworks Supported -->
 [![NIST](https://img.shields.io/badge/NIST-AI%20RMF%20%7C%20SSDF-orange)](https://www.nist.gov/)
@@ -97,6 +97,14 @@ Esta ferramenta permite que organizações avaliem sua postura de segurança em 
 - **Executivo**: Visão estratégica para CISO e liderança com KPIs consolidados
 - **GRC**: Governança, Riscos e Compliance com foco em cobertura de frameworks
 - **Especialista**: Detalhes técnicos para arquitetos e engenheiros de segurança
+- **Dinâmico**: Dashboards customizáveis com componentes drag-and-drop
+
+#### 🎨 Sistema de Temas Dinâmico
+- **8+ Temas Predefinidos**: Corporate Blue, Emerald Finance, Sunset Orange, e mais
+- **Customização Visual**: Editor de 25+ variáveis CSS (HSL) para light/dark modes
+- **Clonagem de Temas**: Clone qualquer tema para criar variantes corporativas
+- **Tokens Semânticos**: Cores adaptáveis ao tema (`primary`, `secondary`, `accent`)
+- **Cores de Status**: Tokens para estados (`success`, `warning`, `destructive`)
 
 #### 📈 Análise de Tendências
 - **Histórico de Maturidade**: Snapshots automáticos diários para acompanhamento temporal
@@ -159,14 +167,24 @@ Esta ferramenta permite que organizações avaliem sua postura de segurança em 
 - **Versionamento**: Histórico de alterações com diff e rollback
 - **Import/Export**: Importação em massa via Excel e exportação de configurações
 
-#### 🌐 Internacionalização
-- Suporte completo a **Português (BR)**, **English (US)** e **Español (ES)**
-- Sincronização de preferência de idioma no perfil do usuário
+#### 🛠️ Painel Administrativo
+- **Gestão de Usuários**: CRUD completo com bulk actions e importação via CSV
+- **Dashboards Customizáveis**: Builder visual com drag-and-drop e templates
+- **Configurações de Sistema**: Feature toggles, branding e manutenção
+- **Analytics de Uso**: Métricas de engajamento e atividade por usuário
+- **Perfis de Acesso**: Controle granular de permissões por perfil
+
+#### 🌐 Internacionalização Completa
+- **100% Parametrizado**: Todas as strings via i18n (2.888+ chaves sincronizadas)
+- **3 Idiomas Suportados**: Português (BR), English (US), Español (ES)
+- **Testes Automatizados**: Verificação de consistência entre locales
+- **Cobertura Total**: Toasts, tooltips, placeholders, aria-labels, erros
 
 #### 📄 Exportação de Relatórios
 - **HTML Standalone**: Relatórios fiéis ao estado atual do dashboard
 - **Gráficos SVG**: Visualizações vetoriais de alta qualidade
 - **Roadmap Estratégico**: Priorização em horizontes de 30/60/90 dias
+- **Export PDF**: Timeline de usuários e analytics
 
 ## 🛠️ Stack Tecnológica
 
@@ -175,7 +193,7 @@ Esta ferramenta permite que organizações avaliem sua postura de segurança em 
 | [React 18](https://react.dev/) | Framework UI |
 | [TypeScript](https://www.typescriptlang.org/) | Tipagem estática |
 | [Vite](https://vitejs.dev/) | Build tool e dev server |
-| [Tailwind CSS](https://tailwindcss.com/) | Estilização |
+| [Tailwind CSS](https://tailwindcss.com/) | Estilização com tokens semânticos |
 | [shadcn/ui](https://ui.shadcn.com/) | Componentes UI |
 | [Zustand](https://zustand-demo.pmnd.rs/) | Gerenciamento de estado |
 | [Recharts](https://recharts.org/) | Visualização de dados |
@@ -188,6 +206,33 @@ Esta ferramenta permite que organizações avaliem sua postura de segurança em 
 | [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API) | Análise de áudio em tempo real |
 | [Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) | Processamento em background |
 | [Framer Motion](https://www.framer.com/motion/) | Animações |
+| [@dnd-kit](https://dndkit.com/) | Drag-and-drop para dashboards |
+
+## 🎨 Sistema de Design
+
+### Tokens Semânticos
+
+O projeto utiliza um sistema de design totalmente parametrizado:
+
+| Token | Uso |
+|-------|-----|
+| `--primary` | Cor principal do tema |
+| `--secondary` | Cor secundária adaptável |
+| `--accent` | Destaques e ênfases |
+| `--muted` | Fundos sutis e textos secundários |
+| `--success` | Estados de sucesso |
+| `--warning` | Alertas e avisos |
+| `--destructive` | Erros e ações destrutivas |
+
+### Cores por Domínio
+
+| Domínio | Token Utilizado | Descrição |
+|---------|-----------------|-----------|
+| AI Security | `accent` | Adapta-se ao tema ativo |
+| Cloud Security | `primary` | Cor principal do tema |
+| DevSecOps | `secondary` | Cor secundária do tema |
+
+> **Nota**: Todas as cores de domínio são theme-aware e se adaptam automaticamente ao tema escolhido pelo usuário.
 
 ## 🔊 Configuração Padrão de IA e Voz
 
@@ -279,36 +324,49 @@ src/
 │   ├── ui/              # Componentes shadcn/ui
 │   ├── dashboard/       # Componentes de dashboard
 │   ├── settings/        # Componentes de configuração
+│   ├── admin/           # Componentes administrativos
 │   ├── ai-assistant/    # Componentes do assistente IA
-│   └── auth/            # Componentes de autenticação
+│   ├── auth/            # Componentes de autenticação
+│   ├── onboarding/      # Fluxo de onboarding
+│   └── tour/            # Product tour
+├── contexts/            # React Contexts (Tour, Voice, Theme)
 ├── data/                # Dados estáticos (frameworks, questões, taxonomia)
 ├── hooks/               # Custom React hooks
 ├── i18n/                # Arquivos de internacionalização
-│   └── locales/         # Traduções (pt-BR, en-US, es-ES)
+│   └── locales/         # Traduções (pt-BR, en-US, es-ES) - 2.888+ chaves
 ├── integrations/        # Integrações externas (Supabase)
 ├── lib/                 # Utilitários e lógica de negócio
 │   ├── database.ts      # Operações de banco de dados
 │   ├── scoring.ts       # Cálculos de maturidade e métricas
 │   ├── frameworks.ts    # Gerenciamento de frameworks
 │   ├── securityDomains.ts # Gerenciamento de domínios
+│   ├── themes.ts        # Sistema de temas dinâmico
+│   ├── colorTokens.ts   # Tokens de cores semânticas
 │   ├── siemIntegration.ts # Integração SIEM
 │   ├── auditLog.ts      # Sistema de auditoria
 │   └── stores.ts        # Stores Zustand
 ├── pages/               # Páginas da aplicação
 │   ├── Home.tsx         # Página inicial com onboarding
 │   ├── Assessment.tsx   # Questionário de avaliação
-│   ├── Dashboard*.tsx   # Dashboards (Executive, GRC, Specialist)
+│   ├── Dashboard*.tsx   # Dashboards (Executive, GRC, Specialist, Dynamic)
 │   ├── Profile.tsx      # Perfil do usuário
-│   └── Settings.tsx     # Configurações
-└── test/                # Testes
+│   ├── Settings.tsx     # Configurações
+│   ├── Admin.tsx        # Painel administrativo
+│   ├── Signup.tsx       # Cadastro de usuários
+│   └── admin/           # Sub-páginas admin
+└── test/                # Testes (i18n, componentes, integração)
 
 supabase/
 ├── functions/           # Edge Functions
 │   ├── ai-assistant/    # Assistente de IA
 │   ├── audit-log/       # Registro de auditoria
 │   ├── siem-forward/    # Encaminhamento SIEM
+│   ├── admin-create-user/  # Criação de usuários (admin)
+│   ├── admin-update-user/  # Atualização de usuários
+│   ├── admin-reset-password/ # Reset de senha
 │   ├── init-demo-data/  # Dados de demonstração
-│   └── init-demo-user/  # Usuário de demonstração
+│   ├── init-reference-data/ # Dados de referência
+│   └── init-taxonomy-data/  # Dados de taxonomia
 └── config.toml          # Configuração Supabase
 ```
 
@@ -337,16 +395,26 @@ supabase/
 | `profiles` | Perfis de usuário |
 | `voice_profiles` | Perfis de voz para verificação de locutor |
 | `voice_enrollment_samples` | Amostras de áudio do enrollment |
+| `custom_dashboards` | Dashboards customizados |
+| `dashboard_components` | Componentes de dashboards |
+| `user_dashboard_templates` | Templates salvos pelo usuário |
+| `access_profiles` | Perfis de acesso |
+| `user_access_profiles` | Associação usuário-perfil |
+| `system_settings` | Configurações globais do sistema |
+| `custom_metrics` | Métricas customizadas |
+| `data_collections` | Coleções de dados genéricas |
+| `data_records` | Registros das coleções |
 
 ## 🎯 Fluxo de Uso
 
-1. **Login**: Acesse com suas credenciais ou use a conta demo
+1. **Login/Cadastro**: Acesse com suas credenciais ou crie uma conta
 2. **Selecione o Domínio**: Escolha entre AI Security, Cloud Security ou DevSecOps
-3. **Configure Frameworks**: Habilite os frameworks relevantes para sua organização
-4. **Avaliação**: Responda às questões (Sim/Parcial/Não/NA) com evidências
-5. **Dashboards**: Analise métricas, gaps e roadmap por perfil (Executivo/GRC/Especialista)
-6. **Compare Períodos**: Visualize evolução comparando diferentes intervalos de tempo
-7. **Exporte**: Gere relatórios HTML para compartilhamento
+3. **Personalize o Tema**: Configure cores e aparência via Administração > Sistema
+4. **Configure Frameworks**: Habilite os frameworks relevantes para sua organização
+5. **Avaliação**: Responda às questões (Sim/Parcial/Não/NA) com evidências
+6. **Dashboards**: Analise métricas, gaps e roadmap por perfil (Executivo/GRC/Especialista)
+7. **Compare Períodos**: Visualize evolução comparando diferentes intervalos de tempo
+8. **Exporte**: Gere relatórios HTML para compartilhamento
 
 ## 🔒 Segurança
 
@@ -364,9 +432,11 @@ supabase/
 npm run test
 
 # Testes incluem:
-# - Validação de chaves i18n
+# - Validação de chaves i18n (100% sincronização entre locales)
 # - Consistência de placeholders
 # - Snapshots de traduções
+# - Componentes UI
+# - Integração de branding
 ```
 
 ## 🤝 Contribuindo
@@ -379,13 +449,15 @@ Contribuições são bem-vindas! Por favor:
 4. Push para a branch (`git push origin feature/nova-feature`)
 5. Abra um Pull Request
 
+Consulte [CONTRIBUTING.md](docs/CONTRIBUTING.md) para guidelines detalhados.
+
 ## 📄 Licença
 
 Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
 
 ## 📞 Suporte
 
-- **Demo ao vivo**: https://ai-assess-insight.lovable.app
+- **Demo ao vivo**: https://shield-assess-insight.lovable.app
 - **Credenciais demo**: demo@aiassess.app / Demo@2025!
 - Abra uma issue para reportar bugs
 - Discussões e sugestões são bem-vindas
