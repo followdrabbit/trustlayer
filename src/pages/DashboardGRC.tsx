@@ -527,12 +527,12 @@ export default function DashboardGRC() {
             <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
               <Lock className="h-8 w-8 text-muted-foreground" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">Dashboard Desabilitado</h3>
+            <h3 className="text-lg font-semibold mb-2">{t('dashboardDisabled.title')}</h3>
             <p className="text-muted-foreground max-w-md mb-6">
-              O Dashboard GRC foi desabilitado pelo administrador do sistema. Entre em contato com o administrador para mais informações.
+              {t('dashboardDisabled.grcMessage')}
             </p>
             <Button onClick={() => navigate('/dashboard/executive')} variant="outline">
-              Ir para Dashboard Executivo
+              {t('dashboardDisabled.goToExecutive')}
             </Button>
           </CardContent>
         </Card>

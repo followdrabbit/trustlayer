@@ -2198,5 +2198,112 @@
     "themeDeleted": "Theme deleted",
     "nameRequired": "Theme name is required",
     "noThemesFound": "No themes found in this category"
+  },
+  "dashboardDisabled": {
+    "title": "Dashboard Disabled",
+    "grcMessage": "The GRC Dashboard has been disabled by the system administrator. Contact the administrator for more information.",
+    "executiveMessage": "The Executive Dashboard has been disabled by the system administrator. Contact the administrator for more information.",
+    "specialistMessage": "The Specialist Dashboard has been disabled by the system administrator. Contact the administrator for more information.",
+    "goToExecutive": "Go to Executive Dashboard",
+    "goToGRC": "Go to GRC Dashboard",
+    "goToHome": "Go to Home"
+  },
+  "executiveDashboard": {
+    "title": {
+      "aiSecurity": "Executive Summary - AI Security Maturity",
+      "cloudSecurity": "Executive Summary - Cloud Security Maturity",
+      "devsecops": "Executive Summary - DevSecOps Maturity"
+    },
+    "subtitle": {
+      "aiSecurity": "Consolidated view for strategic decision-making",
+      "cloudSecurity": "Cloud security posture and CSA CCM compliance",
+      "devsecops": "Security in the software development lifecycle"
+    },
+    "kpi": {
+      "overallScore": "Overall Score",
+      "maturityLevel": "Level {{level}}: {{name}}",
+      "criticalGaps": "Critical Gaps",
+      "priorityAction": "Require priority action",
+      "coverage": "Coverage",
+      "questionsProgress": "{{answered}} of {{total}} questions",
+      "evidenceReadiness": "Evidence Readiness",
+      "auditPreparation": "Audit preparation"
+    },
+    "charts": {
+      "maturityByDomain": "Maturity by Domain",
+      "orderedByScore": "Ordered by score",
+      "viewAllDomains": "View all domains",
+      "riskDistribution": "Risk Distribution",
+      "noGapsIdentified": "No gaps identified",
+      "frameworkCoverage": "Framework Coverage",
+      "questionsAnswered": "questions answered",
+      "frameworkCategoryMaturity": "Maturity by Framework Category",
+      "filter": "Filter"
+    },
+    "risk": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    }
+  },
+  "keyboardShortcuts": {
+    "tooltip": "View keyboard shortcuts",
+    "title": "Keyboard Shortcuts",
+    "sections": {
+      "selection": "Selection",
+      "editing": "Editing",
+      "zoomNav": "Zoom & Navigation",
+      "layout": "Layout",
+      "save": "Save"
+    },
+    "actions": {
+      "selectComponent": "Select component",
+      "addToSelection": "Add to selection",
+      "toggleSelection": "Toggle selection",
+      "selectAll": "Select all",
+      "clearSelection": "Clear selection",
+      "marqueeSelection": "Marquee selection",
+      "undo": "Undo",
+      "redo": "Redo",
+      "redoAlt": "Redo (alternative)",
+      "duplicate": "Duplicate selected",
+      "remove": "Remove selected",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoom100": "Zoom 100%",
+      "zoomMouse": "Zoom with mouse",
+      "dragCanvas": "Drag canvas",
+      "toggleGrid": "Toggle grid",
+      "toggleSnap": "Toggle snap-to-grid",
+      "toggleGuides": "Toggle alignment guides",
+      "toggleMinimap": "Toggle minimap",
+      "saveDashboard": "Save dashboard",
+      "saveAsTemplate": "Save as template"
+    },
+    "macHint": "On Mac, use ⌘ instead of Ctrl"
+  },
+  "canvasEditor": {
+    "dropHere": "Drop here to add",
+    "show": "Show",
+    "hide": "Hide",
+    "remove": "Remove",
+    "hidden": "Hidden",
+    "undone": "Undo",
+    "changeReverted": "Change reverted",
+    "redone": "Redo",
+    "changeReapplied": "Change reapplied"
+  },
+  "ariaLabels": {
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode",
+    "systemMode": "System mode"
+  },
+  "placeholders": {
+    "selectLanguage": "Select language"
+  },
+  "errors": {
+    "saveLanguage": "Error saving language",
+    "generic": "An error occurred"
   }
 }

@@ -129,7 +129,7 @@ export default function SettingsAppearance() {
                   >
                     <ToggleGroupItem
                       value="light"
-                      aria-label="Modo claro"
+                      aria-label={t('ariaLabels.lightMode')}
                       className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-4 py-2 gap-2"
                     >
                       <Sun className="h-4 w-4" />
@@ -137,7 +137,7 @@ export default function SettingsAppearance() {
                     </ToggleGroupItem>
                     <ToggleGroupItem
                       value="dark"
-                      aria-label="Modo escuro"
+                      aria-label={t('ariaLabels.darkMode')}
                       className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-4 py-2 gap-2"
                     >
                       <Moon className="h-4 w-4" />
@@ -145,7 +145,7 @@ export default function SettingsAppearance() {
                     </ToggleGroupItem>
                     <ToggleGroupItem
                       value="system"
-                      aria-label="Seguir sistema"
+                      aria-label={t('ariaLabels.systemMode')}
                       className="data-[state=on]:bg-background data-[state=on]:shadow-sm px-4 py-2 gap-2"
                     >
                       <Monitor className="h-4 w-4" />
@@ -180,7 +180,7 @@ export default function SettingsAppearance() {
                     disabled={savingLanguage}
                   >
                     <SelectTrigger className="w-full max-w-xs">
-                      <SelectValue placeholder="Selecionar idioma" />
+                      <SelectValue placeholder={t('placeholders.selectLanguage')} />
                     </SelectTrigger>
                     <SelectContent>
                       {LANGUAGES.map((lang) => (
