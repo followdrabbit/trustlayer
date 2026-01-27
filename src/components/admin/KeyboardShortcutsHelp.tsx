@@ -48,58 +48,59 @@ interface ShortcutSection {
   shortcuts: ShortcutItem[];
 }
 
-const SHORTCUTS: ShortcutSection[] = [
+// Shortcuts structure with i18n keys
+const getShortcuts = (t: (key: string) => string): ShortcutSection[] => [
   {
-    title: 'Seleção',
+    title: t('keyboardShortcuts.sections.selection'),
     icon: MousePointer2,
     shortcuts: [
-      { keys: ['Click'], description: 'Selecionar componente', icon: MousePointer2 },
-      { keys: ['Shift', 'Click'], description: 'Adicionar à seleção' },
-      { keys: ['Ctrl', 'Click'], description: 'Alternar seleção' },
-      { keys: ['Ctrl', 'A'], description: 'Selecionar todos', icon: Square },
-      { keys: ['Esc'], description: 'Limpar seleção' },
-      { keys: ['Drag'], description: 'Seleção retangular (marquee)', icon: Square },
+      { keys: ['Click'], description: t('keyboardShortcuts.actions.selectComponent'), icon: MousePointer2 },
+      { keys: ['Shift', 'Click'], description: t('keyboardShortcuts.actions.addToSelection') },
+      { keys: ['Ctrl', 'Click'], description: t('keyboardShortcuts.actions.toggleSelection') },
+      { keys: ['Ctrl', 'A'], description: t('keyboardShortcuts.actions.selectAll'), icon: Square },
+      { keys: ['Esc'], description: t('keyboardShortcuts.actions.clearSelection') },
+      { keys: ['Drag'], description: t('keyboardShortcuts.actions.marqueeSelection'), icon: Square },
     ],
   },
   {
-    title: 'Edição',
+    title: t('keyboardShortcuts.sections.editing'),
     icon: Layers,
     shortcuts: [
-      { keys: ['Ctrl', 'Z'], description: 'Desfazer', icon: Undo2 },
-      { keys: ['Ctrl', 'Y'], description: 'Refazer', icon: Redo2 },
-      { keys: ['Ctrl', 'Shift', 'Z'], description: 'Refazer (alternativo)' },
-      { keys: ['Ctrl', 'D'], description: 'Duplicar selecionados', icon: Copy },
-      { keys: ['Delete'], description: 'Remover selecionados', icon: Trash2 },
-      { keys: ['Backspace'], description: 'Remover selecionados' },
+      { keys: ['Ctrl', 'Z'], description: t('keyboardShortcuts.actions.undo'), icon: Undo2 },
+      { keys: ['Ctrl', 'Y'], description: t('keyboardShortcuts.actions.redo'), icon: Redo2 },
+      { keys: ['Ctrl', 'Shift', 'Z'], description: t('keyboardShortcuts.actions.redoAlt') },
+      { keys: ['Ctrl', 'D'], description: t('keyboardShortcuts.actions.duplicate'), icon: Copy },
+      { keys: ['Delete'], description: t('keyboardShortcuts.actions.remove'), icon: Trash2 },
+      { keys: ['Backspace'], description: t('keyboardShortcuts.actions.remove') },
     ],
   },
   {
-    title: 'Zoom & Navegação',
+    title: t('keyboardShortcuts.sections.zoomNav'),
     icon: ZoomIn,
     shortcuts: [
-      { keys: ['Ctrl', '+'], description: 'Aumentar zoom', icon: ZoomIn },
-      { keys: ['Ctrl', '-'], description: 'Diminuir zoom', icon: ZoomOut },
-      { keys: ['Ctrl', '0'], description: 'Zoom 100%' },
-      { keys: ['Ctrl', 'Scroll'], description: 'Zoom com mouse' },
-      { keys: ['Space', 'Drag'], description: 'Arrastar canvas', icon: Move },
+      { keys: ['Ctrl', '+'], description: t('keyboardShortcuts.actions.zoomIn'), icon: ZoomIn },
+      { keys: ['Ctrl', '-'], description: t('keyboardShortcuts.actions.zoomOut'), icon: ZoomOut },
+      { keys: ['Ctrl', '0'], description: t('keyboardShortcuts.actions.zoom100') },
+      { keys: ['Ctrl', 'Scroll'], description: t('keyboardShortcuts.actions.zoomMouse') },
+      { keys: ['Space', 'Drag'], description: t('keyboardShortcuts.actions.dragCanvas'), icon: Move },
     ],
   },
   {
-    title: 'Layout',
+    title: t('keyboardShortcuts.sections.layout'),
     icon: Grid3X3,
     shortcuts: [
-      { keys: ['G'], description: 'Alternar grade', icon: Grid3X3 },
-      { keys: ['S'], description: 'Alternar snap-to-grid', icon: Target },
-      { keys: ['L'], description: 'Alternar guias de alinhamento' },
-      { keys: ['M'], description: 'Alternar minimapa' },
+      { keys: ['G'], description: t('keyboardShortcuts.actions.toggleGrid'), icon: Grid3X3 },
+      { keys: ['S'], description: t('keyboardShortcuts.actions.toggleSnap'), icon: Target },
+      { keys: ['L'], description: t('keyboardShortcuts.actions.toggleGuides') },
+      { keys: ['M'], description: t('keyboardShortcuts.actions.toggleMinimap') },
     ],
   },
   {
-    title: 'Salvar',
+    title: t('keyboardShortcuts.sections.save'),
     icon: Save,
     shortcuts: [
-      { keys: ['Ctrl', 'S'], description: 'Salvar dashboard', icon: Save },
-      { keys: ['Ctrl', 'Shift', 'S'], description: 'Salvar como template' },
+      { keys: ['Ctrl', 'S'], description: t('keyboardShortcuts.actions.saveDashboard'), icon: Save },
+      { keys: ['Ctrl', 'Shift', 'S'], description: t('keyboardShortcuts.actions.saveAsTemplate') },
     ],
   },
 ];
@@ -152,6 +153,8 @@ export function KeyboardShortcutsHelp({ open: controlledOpen, onOpenChange }: Ke
   const open = isControlled ? controlledOpen : internalOpen;
   const setOpen = isControlled ? (onOpenChange || (() => {})) : setInternalOpen;
 
+  const SHORTCUTS = getShortcuts(t);
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {!isControlled && (
@@ -160,11 +163,11 @@ export function KeyboardShortcutsHelp({ open: controlledOpen, onOpenChange }: Ke
             <TooltipTrigger asChild>
               <Button variant="outline" size="sm" className="gap-2">
                 <Keyboard className="h-4 w-4" />
-                <span className="hidden sm:inline text-xs">Atalhos</span>
+                <span className="hidden sm:inline text-xs">{t('keyboardShortcuts.sections.layout')}</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              {t('admin.dashboards.shortcuts.tooltip', 'Ver atalhos de teclado')}
+              {t('keyboardShortcuts.tooltip')}
             </TooltipContent>
           </Tooltip>
         </DialogTrigger>
@@ -173,7 +176,7 @@ export function KeyboardShortcutsHelp({ open: controlledOpen, onOpenChange }: Ke
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Keyboard className="h-5 w-5" />
-            {t('admin.dashboards.shortcuts.title', 'Atalhos de Teclado')}
+            {t('keyboardShortcuts.title')}
           </DialogTitle>
         </DialogHeader>
         
@@ -210,11 +213,11 @@ export function KeyboardShortcutsHelp({ open: controlledOpen, onOpenChange }: Ke
         <div className="flex items-center justify-between pt-4">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Command className="h-3.5 w-3.5" />
-            <span>No Mac, use ⌘ ao invés de Ctrl</span>
+            <span>{t('keyboardShortcuts.macHint')}</span>
           </div>
           <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
             <X className="h-4 w-4 mr-2" />
-            Fechar
+            {t('common.close')}
           </Button>
         </div>
       </DialogContent>
@@ -224,7 +227,9 @@ export function KeyboardShortcutsHelp({ open: controlledOpen, onOpenChange }: Ke
 
 // Compact inline version for toolbar
 export function KeyboardShortcutsBadge({ keys }: { keys?: string[] } = {}) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const SHORTCUTS = getShortcuts(t);
 
   // If keys are provided, just render them as badges (inline mode)
   if (keys && keys.length > 0) {
@@ -252,7 +257,7 @@ export function KeyboardShortcutsBadge({ keys }: { keys?: string[] } = {}) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Keyboard className="h-5 w-5" />
-            Atalhos de Teclado
+            {t('keyboardShortcuts.title')}
           </DialogTitle>
         </DialogHeader>
         

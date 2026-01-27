@@ -244,7 +244,7 @@ function CanvasCell({
               {component.isVisible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{component.isVisible ? 'Ocultar' : 'Mostrar'}</TooltipContent>
+          <TooltipContent>{component.isVisible ? t('canvasEditor.hide') : t('canvasEditor.show')}</TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -257,7 +257,7 @@ function CanvasCell({
               <Trash2 className="h-3 w-3" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Remover</TooltipContent>
+          <TooltipContent>{t('canvasEditor.remove')}</TooltipContent>
         </Tooltip>
       </div>
 
@@ -303,7 +303,7 @@ function CanvasCell({
         <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
           <Badge variant="secondary">
             <EyeOff className="h-3 w-3 mr-1" />
-            Oculto
+            {t('canvasEditor.hidden')}
           </Badge>
         </div>
       )}
@@ -471,8 +471,8 @@ export function CanvasEditor({
     historyLength,
     futureLength,
   } = useHistoryState<DashboardComponent[]>(components, {
-    onUndo: () => toast.info('Desfazer', { description: 'Alteração revertida', duration: 1500 }),
-    onRedo: () => toast.info('Refazer', { description: 'Alteração reaplicada', duration: 1500 }),
+    onUndo: () => toast.info(t('canvasEditor.undone'), { description: t('canvasEditor.changeReverted'), duration: 1500 }),
+    onRedo: () => toast.info(t('canvasEditor.redone'), { description: t('canvasEditor.changeReapplied'), duration: 1500 }),
   });
 
   // Sync history state with parent when history changes

@@ -2200,5 +2200,112 @@
     "themeDeleted": "Tema excluído",
     "nameRequired": "O nome do tema é obrigatório",
     "noThemesFound": "Nenhum tema encontrado nesta categoria"
+  },
+  "dashboardDisabled": {
+    "title": "Dashboard Desabilitado",
+    "grcMessage": "O Dashboard GRC foi desabilitado pelo administrador do sistema. Entre em contato com o administrador para mais informações.",
+    "executiveMessage": "O Dashboard Executivo foi desabilitado pelo administrador do sistema. Entre em contato com o administrador para mais informações.",
+    "specialistMessage": "O Dashboard Especialista foi desabilitado pelo administrador do sistema. Entre em contato com o administrador para mais informações.",
+    "goToExecutive": "Ir para Dashboard Executivo",
+    "goToGRC": "Ir para Dashboard GRC",
+    "goToHome": "Ir para Início"
+  },
+  "executiveDashboard": {
+    "title": {
+      "aiSecurity": "Resumo Executivo - Maturidade em Segurança de IA",
+      "cloudSecurity": "Resumo Executivo - Maturidade em Cloud Security",
+      "devsecops": "Resumo Executivo - Maturidade em DevSecOps"
+    },
+    "subtitle": {
+      "aiSecurity": "Visão consolidada para tomada de decisão estratégica",
+      "cloudSecurity": "Postura de segurança cloud e conformidade com CSA CCM",
+      "devsecops": "Segurança no ciclo de desenvolvimento de software"
+    },
+    "kpi": {
+      "overallScore": "Score Geral",
+      "maturityLevel": "Nível {{level}}: {{name}}",
+      "criticalGaps": "Gaps Críticos",
+      "priorityAction": "Requerem ação prioritária",
+      "coverage": "Cobertura",
+      "questionsProgress": "{{answered}} de {{total}} perguntas",
+      "evidenceReadiness": "Prontidão de Evidências",
+      "auditPreparation": "Preparação para auditoria"
+    },
+    "charts": {
+      "maturityByDomain": "Maturidade por Domínio",
+      "orderedByScore": "Ordenado por score",
+      "viewAllDomains": "Ver todos os domínios",
+      "riskDistribution": "Distribuição de Riscos",
+      "noGapsIdentified": "Nenhum gap identificado",
+      "frameworkCoverage": "Cobertura por Framework",
+      "questionsAnswered": "perguntas respondidas",
+      "frameworkCategoryMaturity": "Maturidade por Categoria de Framework",
+      "filter": "Filtro"
+    },
+    "risk": {
+      "critical": "Crítico",
+      "high": "Alto",
+      "medium": "Médio",
+      "low": "Baixo"
+    }
+  },
+  "keyboardShortcuts": {
+    "tooltip": "Ver atalhos de teclado",
+    "title": "Atalhos de Teclado",
+    "sections": {
+      "selection": "Seleção",
+      "editing": "Edição",
+      "zoomNav": "Zoom & Navegação",
+      "layout": "Layout",
+      "save": "Salvar"
+    },
+    "actions": {
+      "selectComponent": "Selecionar componente",
+      "addToSelection": "Adicionar à seleção",
+      "toggleSelection": "Alternar seleção",
+      "selectAll": "Selecionar todos",
+      "clearSelection": "Limpar seleção",
+      "marqueeSelection": "Seleção retangular (marquee)",
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "redoAlt": "Refazer (alternativo)",
+      "duplicate": "Duplicar selecionados",
+      "remove": "Remover selecionados",
+      "zoomIn": "Aumentar zoom",
+      "zoomOut": "Diminuir zoom",
+      "zoom100": "Zoom 100%",
+      "zoomMouse": "Zoom com mouse",
+      "dragCanvas": "Arrastar canvas",
+      "toggleGrid": "Alternar grade",
+      "toggleSnap": "Alternar snap-to-grid",
+      "toggleGuides": "Alternar guias de alinhamento",
+      "toggleMinimap": "Alternar minimapa",
+      "saveDashboard": "Salvar dashboard",
+      "saveAsTemplate": "Salvar como template"
+    },
+    "macHint": "No Mac, use ⌘ ao invés de Ctrl"
+  },
+  "canvasEditor": {
+    "dropHere": "Solte aqui para adicionar",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "remove": "Remover",
+    "hidden": "Oculto",
+    "undone": "Desfazer",
+    "changeReverted": "Alteração revertida",
+    "redone": "Refazer",
+    "changeReapplied": "Alteração reaplicada"
+  },
+  "ariaLabels": {
+    "lightMode": "Modo claro",
+    "darkMode": "Modo escuro",
+    "systemMode": "Seguir sistema"
+  },
+  "placeholders": {
+    "selectLanguage": "Selecionar idioma"
+  },
+  "errors": {
+    "saveLanguage": "Erro ao salvar idioma",
+    "generic": "Ocorreu um erro"
   }
 }

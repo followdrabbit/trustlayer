@@ -424,12 +424,12 @@ export function ExecutiveDashboard({
       }
     });
     return [
-      { name: 'Crítico', value: distribution.Critical, color: 'hsl(0, 84%, 60%)' },
-      { name: 'Alto', value: distribution.High, color: 'hsl(25, 95%, 53%)' },
-      { name: 'Médio', value: distribution.Medium, color: 'hsl(45, 93%, 47%)' },
-      { name: 'Baixo', value: distribution.Low, color: 'hsl(142, 76%, 36%)' },
+      { name: t('executiveDashboard.risk.critical'), value: distribution.Critical, color: 'hsl(0, 84%, 60%)' },
+      { name: t('executiveDashboard.risk.high'), value: distribution.High, color: 'hsl(25, 95%, 53%)' },
+      { name: t('executiveDashboard.risk.medium'), value: distribution.Medium, color: 'hsl(45, 93%, 47%)' },
+      { name: t('executiveDashboard.risk.low'), value: distribution.Low, color: 'hsl(142, 76%, 36%)' },
     ].filter(d => d.value > 0);
-  }, [filteredByFramework.gaps]);
+  }, [filteredByFramework.gaps, t]);
 
   const clearFilters = () => {
     setCriticalityFilter('all');
@@ -469,23 +469,28 @@ export function ExecutiveDashboard({
     });
   }, [metrics, filteredGaps, filteredByFramework, enabledFrameworks, selectedFrameworkIds, frameworkCategoryData, nistFunctionData, riskDistribution, coverageStats]);
 
-  // Domain-specific header configuration
-  const domainHeaderConfig: Record<string, { title: string; subtitle: string }> = {
-    AI_SECURITY: {
-      title: 'Resumo Executivo - Maturidade em Segurança de IA',
-      subtitle: 'Visão consolidada para tomada de decisão estratégica',
-    },
-    CLOUD_SECURITY: {
-      title: 'Resumo Executivo - Maturidade em Cloud Security',
-      subtitle: 'Postura de segurança cloud e conformidade com CSA CCM',
-    },
-    DEVSECOPS: {
-      title: 'Resumo Executivo - Maturidade em DevSecOps',
-      subtitle: 'Segurança no ciclo de desenvolvimento de software',
-    },
+  // Domain-specific header configuration with i18n
+  const getDomainHeaderConfig = (domainId: string) => {
+    switch (domainId) {
+      case 'CLOUD_SECURITY':
+        return {
+          title: t('executiveDashboard.title.cloudSecurity'),
+          subtitle: t('executiveDashboard.subtitle.cloudSecurity'),
+        };
+      case 'DEVSECOPS':
+        return {
+          title: t('executiveDashboard.title.devsecops'),
+          subtitle: t('executiveDashboard.subtitle.devsecops'),
+        };
+      default:
+        return {
+          title: t('executiveDashboard.title.aiSecurity'),
+          subtitle: t('executiveDashboard.subtitle.aiSecurity'),
+        };
+    }
   };
 
-  const headerConfig = domainHeaderConfig[securityDomainId] || domainHeaderConfig.AI_SECURITY;
+  const headerConfig = getDomainHeaderConfig(securityDomainId);
 
   return (
     <div className="space-y-6">
@@ -507,43 +512,43 @@ export function ExecutiveDashboard({
       {/* Executive KPI Cards - Standardized */}
       <DashboardKPIGrid columns={4}>
         <DashboardKPICard
-          label="Score Geral"
+          label={t('executiveDashboard.kpi.overallScore')}
           value={Math.round(metrics.overallScore * 100)}
           suffix="%"
           helpTooltip={<MaturityScoreHelp />}
           progress={metrics.overallScore * 100}
-          subtitle={`Nível ${metrics.maturityLevel.level}: ${metrics.maturityLevel.name}`}
+          subtitle={t('executiveDashboard.kpi.maturityLevel', { level: metrics.maturityLevel.level, name: metrics.maturityLevel.name })}
           animationDelay={0}
           onClick={() => setSelectedKpiModal('score')}
         />
         <DashboardKPICard
-          label="Gaps Críticos"
+          label={t('executiveDashboard.kpi.criticalGaps')}
           value={filteredByFramework.gaps.length}
           helpTooltip={<DomainCriticalGapsHelp securityDomainId={securityDomainId} />}
           progress={Math.min((filteredByFramework.gaps.length / Math.max(coverageStats.total * 0.1, 1)) * 100, 100)}
-          subtitle="Requerem ação prioritária"
+          subtitle={t('executiveDashboard.kpi.priorityAction')}
           animationDelay={75}
           variant="danger"
           onClick={() => setSelectedKpiModal('gaps')}
         />
         <DashboardKPICard
-          label="Cobertura"
+          label={t('executiveDashboard.kpi.coverage')}
           value={Math.round(coverageStats.coverage * 100)}
           suffix="%"
           helpTooltip={<CoverageHelp />}
           progress={coverageStats.coverage * 100}
-          subtitle={`${coverageStats.answered} de ${coverageStats.total} perguntas`}
+          subtitle={t('executiveDashboard.kpi.questionsProgress', { answered: coverageStats.answered, total: coverageStats.total })}
           animationDelay={150}
           variant="info"
           onClick={() => setSelectedKpiModal('coverage')}
         />
         <DashboardKPICard
-          label="Prontidão de Evidências"
+          label={t('executiveDashboard.kpi.evidenceReadiness')}
           value={Math.round(metrics.evidenceReadiness * 100)}
           suffix="%"
           helpTooltip={<EvidenceReadinessHelp />}
           progress={metrics.evidenceReadiness * 100}
-          subtitle="Preparação para auditoria"
+          subtitle={t('executiveDashboard.kpi.auditPreparation')}
           animationDelay={225}
           variant="success"
           onClick={() => setSelectedKpiModal('evidence')}
@@ -617,13 +622,13 @@ export function ExecutiveDashboard({
         >
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-sm">Maturidade por Domínio</h3>
+              <h3 className="font-semibold text-sm">{t('executiveDashboard.charts.maturityByDomain')}</h3>
               <DomainMetricsHelpAware securityDomainId={securityDomainId} />
               <ContextualTooltip content={t('tooltips.chartDomainMaturity')} />
             </div>
             {nistFilter !== 'all' && (
               <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
-                Filtro: {currentFunctionLabels[nistFilter]}
+                {t('executiveDashboard.charts.filter')}: {currentFunctionLabels[nistFilter]}
               </span>
             )}
           </div>
@@ -649,14 +654,14 @@ export function ExecutiveDashboard({
             </ResponsiveContainer>
           </div>
           <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-            <span>Ordenado por score</span>
+            <span>{t('executiveDashboard.charts.orderedByScore')}</span>
             <Button 
               variant="link" 
               size="sm" 
               className="h-auto p-0 text-xs"
               onClick={() => navigate('/assessment')}
             >
-              Ver todos os domínios
+              {t('executiveDashboard.charts.viewAllDomains')}
             </Button>
           </div>
         </div>
@@ -668,7 +673,7 @@ export function ExecutiveDashboard({
         >
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-sm">Distribuição de Riscos</h3>
+              <h3 className="font-semibold text-sm">{t('executiveDashboard.charts.riskDistribution')}</h3>
               <DomainRiskDistributionHelp securityDomainId={securityDomainId} />
               <ContextualTooltip content={t('tooltips.chartRiskDistribution')} />
             </div>
@@ -696,38 +701,44 @@ export function ExecutiveDashboard({
                 </ResponsiveContainer>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-                {riskDistribution.map(r => (
-                  <button
-                    key={r.name}
-                    onClick={() => {
-                      const critMap: Record<string, CriticalityFilter> = {
-                        'Crítico': 'Critical', 'Alto': 'High', 'Médio': 'Medium', 'Baixo': 'Low'
-                      };
-                      const newFilter = critMap[r.name];
-                      setCriticalityFilter(criticalityFilter === newFilter ? 'all' : newFilter);
-                    }}
-                    className={cn(
-                      "flex items-center justify-between p-2 rounded transition-colors",
-                      (r.name === 'Crítico' && criticalityFilter === 'Critical') ||
-                      (r.name === 'Alto' && criticalityFilter === 'High') ||
-                      (r.name === 'Médio' && criticalityFilter === 'Medium') ||
-                      (r.name === 'Baixo' && criticalityFilter === 'Low')
-                        ? "bg-primary/20 border border-primary/30" 
-                        : "bg-muted/50 hover:bg-muted"
-                    )}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full" style={{ backgroundColor: r.color }} />
-                      <span>{r.name}</span>
-                    </div>
-                    <span className="font-mono font-medium">{r.value}</span>
-                  </button>
-                ))}
+                {riskDistribution.map(r => {
+                  const critMap: Record<string, CriticalityFilter> = {};
+                  critMap[t('executiveDashboard.risk.critical')] = 'Critical';
+                  critMap[t('executiveDashboard.risk.high')] = 'High';
+                  critMap[t('executiveDashboard.risk.medium')] = 'Medium';
+                  critMap[t('executiveDashboard.risk.low')] = 'Low';
+                  
+                  const newFilter = critMap[r.name];
+                  const isActive = newFilter && criticalityFilter === newFilter;
+                  
+                  return (
+                    <button
+                      key={r.name}
+                      onClick={() => {
+                        if (newFilter) {
+                          setCriticalityFilter(criticalityFilter === newFilter ? 'all' : newFilter);
+                        }
+                      }}
+                      className={cn(
+                        "flex items-center justify-between p-2 rounded transition-colors",
+                        isActive
+                          ? "bg-primary/20 border border-primary/30" 
+                          : "bg-muted/50 hover:bg-muted"
+                      )}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: r.color }} />
+                        <span>{r.name}</span>
+                      </div>
+                      <span className="font-mono font-medium">{r.value}</span>
+                    </button>
+                  );
+                })}
               </div>
             </>
           ) : (
             <div className="h-56 flex items-center justify-center text-sm text-muted-foreground">
-              Nenhum gap identificado
+              {t('executiveDashboard.charts.noGapsIdentified')}
             </div>
           )}
         </div>
@@ -740,7 +751,7 @@ export function ExecutiveDashboard({
           style={{ animationDelay: '600ms', animationFillMode: 'backwards' }}
         >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold">Cobertura por Framework</h3>
+            <h3 className="font-semibold">{t('executiveDashboard.charts.frameworkCoverage')}</h3>
             <DomainFrameworkCoverageHelp securityDomainId={securityDomainId} />
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -768,7 +779,7 @@ export function ExecutiveDashboard({
                   />
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {fc.answeredQuestions}/{fc.totalQuestions} perguntas respondidas
+                  {fc.answeredQuestions}/{fc.totalQuestions} {t('executiveDashboard.charts.questionsAnswered')}
                 </div>
               </div>
             ))}
@@ -781,7 +792,7 @@ export function ExecutiveDashboard({
         className="card-elevated p-6 animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
         style={{ animationDelay: '700ms', animationFillMode: 'backwards' }}
       >
-        <h3 className="font-semibold mb-4">Maturidade por Categoria de Framework</h3>
+        <h3 className="font-semibold mb-4">{t('executiveDashboard.charts.frameworkCategoryMaturity')}</h3>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
           {frameworkCategoryData.map((fc, idx) => (
             <div 
