@@ -577,7 +577,7 @@ export default function DashboardGRC() {
           variant={statusFilter === 'incomplete' ? 'default' : 'outline'}
           className={cn(
             "cursor-pointer transition-all duration-200 hover:scale-105",
-            statusFilter !== 'incomplete' && "bg-gray-100 text-gray-700 hover:bg-gray-200 border-gray-300"
+            statusFilter !== 'incomplete' && "bg-muted text-muted-foreground hover:bg-muted/80 border-border"
           )}
           onClick={() => setStatusFilter('incomplete')}
         >
@@ -587,7 +587,7 @@ export default function DashboardGRC() {
           variant={statusFilter === 'at-risk' ? 'default' : 'outline'}
           className={cn(
             "cursor-pointer transition-all duration-200 hover:scale-105",
-            statusFilter !== 'at-risk' && "bg-red-50 text-red-700 hover:bg-red-100 border-red-300"
+            statusFilter !== 'at-risk' && "bg-destructive/10 text-destructive hover:bg-destructive/20 border-destructive/30"
           )}
           onClick={() => setStatusFilter('at-risk')}
         >
@@ -597,7 +597,7 @@ export default function DashboardGRC() {
           variant={statusFilter === 'on-track' ? 'default' : 'outline'}
           className={cn(
             "cursor-pointer transition-all duration-200 hover:scale-105",
-            statusFilter !== 'on-track' && "bg-green-50 text-green-700 hover:bg-green-100 border-green-300"
+            statusFilter !== 'on-track' && "bg-success/10 text-success hover:bg-success/20 border-success/30"
           )}
           onClick={() => setStatusFilter('on-track')}
         >

@@ -1353,8 +1353,8 @@ export function DomainManagement() {
 
               {/* Warnings */}
               {importValidation?.warnings && importValidation.warnings.length > 0 && (
-                <div className="p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/30">
-                  <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-400 text-sm font-medium mb-1">
+                <div className="p-3 rounded-lg bg-warning/10 border border-warning/30">
+                  <div className="flex items-center gap-2 text-warning text-sm font-medium mb-1">
                     <AlertTriangle className="h-4 w-4" />
                     Avisos
                   </div>

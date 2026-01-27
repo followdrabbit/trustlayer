@@ -88,13 +88,13 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const colorClasses: Record<string, string> = {
   primary: 'bg-primary',
-  blue: 'bg-blue-500',
-  green: 'bg-green-500',
-  orange: 'bg-orange-500',
-  purple: 'bg-purple-500',
-  red: 'bg-red-500',
-  cyan: 'bg-cyan-500',
-  pink: 'bg-pink-500',
+  blue: 'bg-primary',
+  green: 'bg-success',
+  orange: 'bg-warning',
+  purple: 'bg-accent',
+  red: 'bg-destructive',
+  cyan: 'bg-secondary',
+  pink: 'bg-accent',
 };
 
 export function LoadTemplateDialog({

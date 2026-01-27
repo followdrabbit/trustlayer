@@ -1158,7 +1158,7 @@ export function ExecutiveDashboard({
                   </div>
                   <span className={cn(
                     "font-mono text-sm min-w-[40px] text-right",
-                    d.coverage < 50 ? "text-destructive" : d.coverage < 80 ? "text-amber-600" : "text-green-600"
+                    d.coverage < 50 ? "text-destructive" : d.coverage < 80 ? "text-warning" : "text-success"
                   )}>{d.coverage}%</span>
                 </div>
               ))}
@@ -1177,7 +1177,7 @@ export function ExecutiveDashboard({
                   <span className="text-sm truncate">{f.name}</span>
                   <span className={cn(
                     "font-mono font-medium",
-                    f.coverage < 50 ? "text-destructive" : f.coverage < 80 ? "text-amber-600" : "text-green-600"
+                    f.coverage < 50 ? "text-destructive" : f.coverage < 80 ? "text-warning" : "text-success"
                   )}>{f.coverage}%</span>
                 </div>
               ))}
@@ -1244,7 +1244,7 @@ export function ExecutiveDashboard({
                   </div>
                   <span className={cn(
                     "font-mono text-sm min-w-[40px] text-right",
-                    d.evidenceReadiness < 50 ? "text-destructive" : d.evidenceReadiness < 80 ? "text-amber-600" : "text-green-600"
+                    d.evidenceReadiness < 50 ? "text-destructive" : d.evidenceReadiness < 80 ? "text-warning" : "text-success"
                   )}>{d.evidenceReadiness}%</span>
                 </div>
               ))}

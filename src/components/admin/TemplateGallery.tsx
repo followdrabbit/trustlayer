@@ -71,7 +71,7 @@ const componentIcons: Record<DashboardComponentType, React.ElementType> = {
   domain_indicators: Activity,
 };
 
-// Color mapping
+// Color mapping - Using semantic theme tokens
 const colorClasses: Record<string, { bg: string; border: string; text: string; accent: string }> = {
   primary: { 
     bg: 'bg-primary/5', 
@@ -80,34 +80,34 @@ const colorClasses: Record<string, { bg: string; border: string; text: string; a
     accent: 'bg-primary'
   },
   blue: { 
-    bg: 'bg-blue-500/5', 
-    border: 'border-blue-500/20', 
-    text: 'text-blue-600 dark:text-blue-400',
-    accent: 'bg-blue-500'
+    bg: 'bg-primary/5', 
+    border: 'border-primary/20', 
+    text: 'text-primary',
+    accent: 'bg-primary'
   },
   green: { 
-    bg: 'bg-green-500/5', 
-    border: 'border-green-500/20', 
-    text: 'text-green-600 dark:text-green-400',
-    accent: 'bg-green-500'
+    bg: 'bg-success/10', 
+    border: 'border-success/30', 
+    text: 'text-success',
+    accent: 'bg-success'
   },
   purple: { 
-    bg: 'bg-purple-500/5', 
-    border: 'border-purple-500/20', 
-    text: 'text-purple-600 dark:text-purple-400',
-    accent: 'bg-purple-500'
+    bg: 'bg-accent/50', 
+    border: 'border-accent', 
+    text: 'text-accent-foreground',
+    accent: 'bg-accent'
   },
   orange: { 
-    bg: 'bg-orange-500/5', 
-    border: 'border-orange-500/20', 
-    text: 'text-orange-600 dark:text-orange-400',
-    accent: 'bg-orange-500'
+    bg: 'bg-warning/10', 
+    border: 'border-warning/30', 
+    text: 'text-warning',
+    accent: 'bg-warning'
   },
   cyan: { 
-    bg: 'bg-cyan-500/5', 
-    border: 'border-cyan-500/20', 
-    text: 'text-cyan-600 dark:text-cyan-400',
-    accent: 'bg-cyan-500'
+    bg: 'bg-secondary', 
+    border: 'border-secondary', 
+    text: 'text-secondary-foreground',
+    accent: 'bg-secondary'
   },
 };
 
@@ -119,10 +119,10 @@ const categoryLabels: Record<string, { label: string; description: string }> = {
 };
 
 const categoryColors: Record<string, string> = {
-  kpi: 'bg-blue-500',
-  chart: 'bg-green-500',
-  list: 'bg-orange-500',
-  control: 'bg-purple-500',
+  kpi: 'bg-primary',
+  chart: 'bg-success',
+  list: 'bg-warning',
+  control: 'bg-accent',
 };
 
 // Interactive Template Card with animated preview

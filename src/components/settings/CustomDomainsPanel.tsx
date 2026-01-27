@@ -64,14 +64,14 @@ const DOMAIN_ICONS = [
 ];
 
 const DOMAIN_COLORS = [
-  { value: 'blue', label: 'Azul', class: 'bg-blue-500' },
-  { value: 'green', label: 'Verde', class: 'bg-green-500' },
-  { value: 'purple', label: 'Roxo', class: 'bg-purple-500' },
-  { value: 'orange', label: 'Laranja', class: 'bg-orange-500' },
-  { value: 'red', label: 'Vermelho', class: 'bg-red-500' },
-  { value: 'cyan', label: 'Ciano', class: 'bg-cyan-500' },
-  { value: 'pink', label: 'Rosa', class: 'bg-pink-500' },
-  { value: 'yellow', label: 'Amarelo', class: 'bg-yellow-500' },
+  { value: 'blue', label: 'Azul', class: 'bg-primary' },
+  { value: 'green', label: 'Verde', class: 'bg-success' },
+  { value: 'purple', label: 'Roxo', class: 'bg-accent' },
+  { value: 'orange', label: 'Laranja', class: 'bg-warning' },
+  { value: 'red', label: 'Vermelho', class: 'bg-destructive' },
+  { value: 'cyan', label: 'Ciano', class: 'bg-secondary' },
+  { value: 'pink', label: 'Rosa', class: 'bg-accent' },
+  { value: 'yellow', label: 'Amarelo', class: 'bg-warning' },
 ];
 
 const DOMAIN_CATEGORIES = [

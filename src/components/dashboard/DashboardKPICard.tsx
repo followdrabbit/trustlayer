@@ -23,10 +23,10 @@ interface DashboardKPICardProps {
 
 const variantStyles = {
   default: 'border-border',
-  success: 'border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/30',
-  warning: 'border-yellow-200 bg-yellow-50/50 dark:border-yellow-900 dark:bg-yellow-950/30',
-  danger: 'border-red-200 bg-red-50/50 dark:border-red-900 dark:bg-red-950/30',
-  info: 'border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/30',
+  success: 'border-success/30 bg-success/10',
+  warning: 'border-warning/30 bg-warning/10',
+  danger: 'border-destructive/30 bg-destructive/10',
+  info: 'border-primary/30 bg-primary/10',
 };
 
 export function DashboardKPICard({

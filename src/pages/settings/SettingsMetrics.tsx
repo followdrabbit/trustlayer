@@ -14,7 +14,7 @@ export default function SettingsMetrics() {
           icon={Calculator}
           title={t('customMetrics.title', 'Métricas Customizadas')}
           description={t('customMetrics.description', 'Defina indicadores com fórmulas de agregação e thresholds de alerta')}
-          iconClassName="text-violet-600 bg-violet-500/10 dark:text-violet-400"
+          iconClassName="text-accent-foreground bg-accent/50"
         />
       </StaggerItem>
 
