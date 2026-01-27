@@ -3033,5 +3033,69 @@
     "tagRemoved": "Etiqueta eliminada",
     "addError": "Error al añadir etiqueta",
     "removeError": "Error al eliminar etiqueta"
+  },
+  "templateJson": {
+    "export": {
+      "title": "Exportar Template JSON",
+      "description": "Exporte la configuración del dashboard a un archivo JSON reutilizable.",
+      "fileName": "Nombre del Archivo",
+      "preview": "Vista Previa",
+      "copy": "Copiar",
+      "copied": "¡Copiado!",
+      "cancel": "Cancelar",
+      "download": "Descargar JSON",
+      "successMessage": "Template exportado exitosamente"
+    },
+    "import": {
+      "title": "Importar Template JSON",
+      "description": "Importe un template JSON previamente exportado.",
+      "selectFile": "Seleccionar Archivo",
+      "pasteJson": "Pegar JSON",
+      "dropHint": "Arrastre un archivo .json o haga clic para seleccionar",
+      "orPaste": "o pegue el contenido JSON directamente",
+      "selectJsonFile": "Seleccionar archivo JSON",
+      "pasteJsonPlaceholder": "Pegue el contenido JSON aquí...",
+      "validTemplate": "Template válido: {{name}}",
+      "componentsAndColumns": "{{count}} componentes • {{columns}} columnas",
+      "cancel": "Cancelar",
+      "importButton": "Importar Template",
+      "successMessage": "Template importado exitosamente",
+      "errorInvalid": "JSON inválido"
+    }
+  },
+  "dashboardEditor": {
+    "livePreview": "Vista Previa",
+    "hidePreview": "Ocultar Vista Previa",
+    "showPalette": "Mostrar Paleta",
+    "hidePalette": "Ocultar Paleta",
+    "loadTemplate": "Cargar",
+    "loadTemplateTooltip": "Cargar diseño de un template guardado",
+    "saveTemplate": "Guardar Template",
+    "saveTemplateTooltip": "Guardar diseño en la base de datos",
+    "exportJson": "Exportar JSON",
+    "exportJsonTooltip": "Exportar template como JSON",
+    "importJson": "Importar JSON",
+    "importJsonTooltip": "Importar template desde archivo JSON",
+    "component": {
+      "hide": "Ocultar componente",
+      "show": "Mostrar componente",
+      "remove": "Eliminar componente",
+      "hidden": "Oculto"
+    },
+    "toolbar": {
+      "hidePalette": "Ocultar paleta",
+      "showPalette": "Mostrar paleta",
+      "disableSnap": "Desactivar snap-to-grid",
+      "enableSnap": "Activar snap-to-grid",
+      "hideSnapLines": "Ocultar guías de alineación",
+      "showSnapLines": "Mostrar guías de alineación",
+      "hideGrid": "Ocultar cuadrícula",
+      "showGrid": "Mostrar cuadrícula",
+      "undoTooltip": "Deshacer (Ctrl+Z)",
+      "redoTooltip": "Rehacer (Ctrl+Y)",
+      "snap": "Snap",
+      "guides": "Guías",
+      "grid": "Grid"
+    }
   }
 }

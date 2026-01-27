@@ -246,7 +246,12 @@ function GridCell({
               {component.isVisible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{component.isVisible ? 'Ocultar' : 'Exibir'}</TooltipContent>
+          <TooltipContent>
+            {component.isVisible 
+              ? t('dashboardEditor.component.hide')
+              : t('dashboardEditor.component.show')
+            }
+          </TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -259,7 +264,7 @@ function GridCell({
               <Trash2 className="h-3 w-3" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Remover</TooltipContent>
+          <TooltipContent>{t('dashboardEditor.component.remove')}</TooltipContent>
         </Tooltip>
       </div>
 
@@ -268,7 +273,7 @@ function GridCell({
         <div className="absolute inset-0 flex items-center justify-center bg-background/60 backdrop-blur-sm">
           <Badge variant="secondary" className="text-xs">
             <EyeOff className="h-3 w-3 mr-1" />
-            Oculto
+            {t('dashboardEditor.component.hidden')}
           </Badge>
         </div>
       )}

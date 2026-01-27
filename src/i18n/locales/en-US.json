@@ -3033,5 +3033,69 @@
     "tagRemoved": "Tag removed",
     "addError": "Error adding tag",
     "removeError": "Error removing tag"
+  },
+  "templateJson": {
+    "export": {
+      "title": "Export Template JSON",
+      "description": "Export the dashboard configuration to a reusable JSON file.",
+      "fileName": "File Name",
+      "preview": "Preview",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "cancel": "Cancel",
+      "download": "Download JSON",
+      "successMessage": "Template exported successfully"
+    },
+    "import": {
+      "title": "Import Template JSON",
+      "description": "Import a previously exported JSON template.",
+      "selectFile": "Select File",
+      "pasteJson": "Paste JSON",
+      "dropHint": "Drag a .json file or click to select",
+      "orPaste": "or paste the JSON content directly",
+      "selectJsonFile": "Select JSON file",
+      "pasteJsonPlaceholder": "Paste the JSON content here...",
+      "validTemplate": "Valid template: {{name}}",
+      "componentsAndColumns": "{{count}} components • {{columns}} columns",
+      "cancel": "Cancel",
+      "importButton": "Import Template",
+      "successMessage": "Template imported successfully",
+      "errorInvalid": "Invalid JSON"
+    }
+  },
+  "dashboardEditor": {
+    "livePreview": "Live Preview",
+    "hidePreview": "Hide Preview",
+    "showPalette": "Show Palette",
+    "hidePalette": "Hide Palette",
+    "loadTemplate": "Load",
+    "loadTemplateTooltip": "Load layout from a saved template",
+    "saveTemplate": "Save Template",
+    "saveTemplateTooltip": "Save layout to database",
+    "exportJson": "Export JSON",
+    "exportJsonTooltip": "Export template as JSON",
+    "importJson": "Import JSON",
+    "importJsonTooltip": "Import template from JSON file",
+    "component": {
+      "hide": "Hide component",
+      "show": "Show component",
+      "remove": "Remove component",
+      "hidden": "Hidden"
+    },
+    "toolbar": {
+      "hidePalette": "Hide palette",
+      "showPalette": "Show palette",
+      "disableSnap": "Disable snap-to-grid",
+      "enableSnap": "Enable snap-to-grid",
+      "hideSnapLines": "Hide alignment guides",
+      "showSnapLines": "Show alignment guides",
+      "hideGrid": "Hide grid",
+      "showGrid": "Show grid",
+      "undoTooltip": "Undo (Ctrl+Z)",
+      "redoTooltip": "Redo (Ctrl+Y)",
+      "snap": "Snap",
+      "guides": "Guides",
+      "grid": "Grid"
+    }
   }
 }

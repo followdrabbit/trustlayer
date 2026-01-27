@@ -230,7 +230,10 @@ function SortableComponentItem({
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            {component.isVisible ? 'Ocultar componente' : 'Exibir componente'}
+            {component.isVisible 
+              ? t('dashboardEditor.component.hide')
+              : t('dashboardEditor.component.show')
+            }
           </TooltipContent>
         </Tooltip>
         
@@ -245,7 +248,7 @@ function SortableComponentItem({
               <Trash2 className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Remover componente</TooltipContent>
+          <TooltipContent>{t('dashboardEditor.component.remove')}</TooltipContent>
         </Tooltip>
       </div>
     </motion.div>
