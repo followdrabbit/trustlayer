@@ -2307,5 +2307,115 @@
   "errors": {
     "saveLanguage": "Erro ao salvar idioma",
     "generic": "Ocorreu um erro"
+  },
+  "templateDialog": {
+    "saveTitle": "Salvar como Template",
+    "saveDescription": "Salve o layout atual como um template reutilizável para criar novos dashboards rapidamente.",
+    "loadTitle": "Carregar Template",
+    "loadDescription": "Selecione um template salvo para aplicar ao editor de dashboard.",
+    "templateName": "Nome do Template",
+    "templateNameRequired": "Nome obrigatório",
+    "templateNameRequiredDesc": "Informe um nome para o template",
+    "templateDescription": "Descrição",
+    "templateDescriptionPlaceholder": "Descreva o propósito e uso deste template...",
+    "templateNamePlaceholder": "Ex: Dashboard Executivo Completo",
+    "category": "Categoria",
+    "selectCategory": "Selecione uma categoria",
+    "icon": "Ícone",
+    "color": "Cor",
+    "publicTemplate": "Template Público",
+    "privateTemplate": "Template Privado",
+    "publicDescription": "Outros usuários poderão usar este template",
+    "privateDescription": "Apenas você terá acesso a este template",
+    "templateContent": "Conteúdo do template:",
+    "components": "componentes",
+    "columns": "colunas",
+    "gap": "Gap",
+    "saving": "Salvando...",
+    "saveTemplate": "Salvar Template",
+    "loadTemplate": "Carregar Template",
+    "templateSaved": "Template salvo!",
+    "templateSavedDesc": "\"{{name}}\" foi salvo com sucesso",
+    "templateLoaded": "Template carregado!",
+    "templateLoadedDesc": "\"{{name}}\" foi aplicado ao editor",
+    "templateDeleted": "Template excluído",
+    "authError": "Erro de autenticação",
+    "authErrorDesc": "Faça login para salvar templates",
+    "saveError": "Erro ao salvar",
+    "loadError": "Erro ao carregar templates",
+    "deleteError": "Erro ao excluir template",
+    "searchPlaceholder": "Buscar templates...",
+    "myTemplates": "Meus Templates",
+    "publicTemplates": "Públicos",
+    "noTemplatesYet": "Você ainda não tem templates salvos",
+    "noPublicTemplates": "Nenhum template público disponível",
+    "createdAt": "Criado em {{date}}",
+    "usedCount": "{{count}}× usado",
+    "categories": {
+      "executive": "Executivo",
+      "operational": "Operacional",
+      "technical": "Técnico",
+      "compliance": "Compliance",
+      "custom": "Personalizado"
+    }
+  },
+  "domainHelp": {
+    "cloudSecurity": {
+      "title": "Cloud Security",
+      "description": "Segurança em ambientes de nuvem baseada nos controles do CSA Cloud Controls Matrix (CCM) e melhores práticas de segurança cloud.",
+      "frameworks": {
+        "csaCcm": "Cloud Controls Matrix - Framework de controles de segurança cloud com 17 domínios e 197 objetivos de controle.",
+        "iso27017": "Código de prática para controles de segurança da informação para serviços em nuvem.",
+        "iso27018": "Código de prática para proteção de dados pessoais em nuvens públicas.",
+        "nistSp800144": "Guidelines on Security and Privacy in Public Cloud Computing."
+      },
+      "pillars": {
+        "governance": { "name": "Governança Cloud", "description": "Políticas, procedimentos e estrutura organizacional para gerenciar segurança cloud." },
+        "identity": { "name": "Identidade e Acesso", "description": "IAM, autenticação federada, SSO, MFA e gestão de privilégios." },
+        "dataProtection": { "name": "Proteção de Dados", "description": "Criptografia em repouso/trânsito, DLP, classificação e gestão de chaves." },
+        "networkSecurity": { "name": "Segurança de Rede", "description": "Segmentação, firewalls, WAF, Zero Trust e proteção de perímetro." }
+      }
+    },
+    "aiSecurity": {
+      "title": "AI Security",
+      "description": "Segurança de sistemas de Inteligência Artificial baseada no NIST AI Risk Management Framework e melhores práticas de ML Security.",
+      "frameworks": {
+        "nistAiRmf": "Framework para gerenciamento de riscos em sistemas de IA com funções GOVERN, MAP, MEASURE e MANAGE.",
+        "iso23894": "Guidance on AI risk management - extensão da ISO 31000 para IA.",
+        "owaspLlm": "Top 10 vulnerabilidades em aplicações com Large Language Models.",
+        "mitreAtlas": "Adversarial Threat Landscape for AI Systems - táticas e técnicas de ataques a ML."
+      },
+      "pillars": {
+        "modelRisks": { "name": "Riscos de Modelo", "description": "Drift, degradação, overfitting, underfitting e vulnerabilidades do modelo." },
+        "dataGovernance": { "name": "Governança de Dados", "description": "Qualidade, proveniência, viés nos dados de treinamento e validação." },
+        "adversarial": { "name": "Segurança Adversarial", "description": "Proteção contra prompt injection, jailbreaks, evasion e poisoning attacks." },
+        "ethics": { "name": "Ética e Fairness", "description": "Viés algorítmico, explicabilidade, transparência e accountability." }
+      }
+    },
+    "devsecops": {
+      "title": "DevSecOps",
+      "description": "Integração de segurança no ciclo de desenvolvimento baseada no NIST SSDF e práticas de Secure Software Development.",
+      "frameworks": {
+        "nistSsdf": "Secure Software Development Framework - práticas fundamentais para desenvolvimento seguro.",
+        "owaspSamm": "Software Assurance Maturity Model - modelo de maturidade em segurança de software.",
+        "slsa": "Supply-chain Levels for Software Artifacts - framework para integridade da supply chain.",
+        "cisSoftware": "Benchmark para segurança da cadeia de suprimentos de software."
+      },
+      "pillars": {
+        "pipeline": { "name": "Pipeline CI/CD", "description": "Segurança integrada em build, test, deploy com gates de segurança." },
+        "codeAnalysis": { "name": "Análise de Código", "description": "SAST, code review, secure coding standards e IDE security plugins." },
+        "dependencies": { "name": "Gestão de Dependências", "description": "SCA, SBOM, vulnerability management e third-party risk." },
+        "container": { "name": "Container Security", "description": "Image scanning, runtime protection, K8s security e registry hardening." }
+      }
+    },
+    "referenceFrameworksHeader": "Frameworks de Referência",
+    "pillarsEvaluated": "Pilares Avaliados"
+  },
+  "wizardSteps": {
+    "template": "Template",
+    "configuration": "Configuração",
+    "components": "Componentes",
+    "preview": "Preview",
+    "access": "Acesso"
   }
 }

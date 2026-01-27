@@ -1420,6 +1420,8 @@
     "availableFrameworks": "Available frameworks",
     "questions": "Questions",
     "totalQuestions": "Total questions",
+    "dashboards": "Dashboards",
+    "dashboardsDesc": "Create and configure custom dashboards for different personas",
     "branding": {
       "title": "Visual Identity",
       "appName": "Application Name",
@@ -2305,5 +2307,115 @@
   "errors": {
     "saveLanguage": "Error saving language",
     "generic": "An error occurred"
+  },
+  "templateDialog": {
+    "saveTitle": "Save as Template",
+    "saveDescription": "Save the current layout as a reusable template to quickly create new dashboards.",
+    "loadTitle": "Load Template",
+    "loadDescription": "Select a saved template to apply to the dashboard editor.",
+    "templateName": "Template Name",
+    "templateNameRequired": "Name required",
+    "templateNameRequiredDesc": "Please provide a name for the template",
+    "templateDescription": "Description",
+    "templateDescriptionPlaceholder": "Describe the purpose and use of this template...",
+    "templateNamePlaceholder": "E.g.: Complete Executive Dashboard",
+    "category": "Category",
+    "selectCategory": "Select a category",
+    "icon": "Icon",
+    "color": "Color",
+    "publicTemplate": "Public Template",
+    "privateTemplate": "Private Template",
+    "publicDescription": "Other users will be able to use this template",
+    "privateDescription": "Only you will have access to this template",
+    "templateContent": "Template content:",
+    "components": "components",
+    "columns": "columns",
+    "gap": "Gap",
+    "saving": "Saving...",
+    "saveTemplate": "Save Template",
+    "loadTemplate": "Load Template",
+    "templateSaved": "Template saved!",
+    "templateSavedDesc": "\"{{name}}\" was saved successfully",
+    "templateLoaded": "Template loaded!",
+    "templateLoadedDesc": "\"{{name}}\" was applied to the editor",
+    "templateDeleted": "Template deleted",
+    "authError": "Authentication error",
+    "authErrorDesc": "Please log in to save templates",
+    "saveError": "Error saving",
+    "loadError": "Error loading templates",
+    "deleteError": "Error deleting template",
+    "searchPlaceholder": "Search templates...",
+    "myTemplates": "My Templates",
+    "publicTemplates": "Public",
+    "noTemplatesYet": "You don't have any templates saved yet",
+    "noPublicTemplates": "No public templates available",
+    "createdAt": "Created on {{date}}",
+    "usedCount": "{{count}}× used",
+    "categories": {
+      "executive": "Executive",
+      "operational": "Operational",
+      "technical": "Technical",
+      "compliance": "Compliance",
+      "custom": "Custom"
+    }
+  },
+  "domainHelp": {
+    "cloudSecurity": {
+      "title": "Cloud Security",
+      "description": "Cloud environment security based on CSA Cloud Controls Matrix (CCM) controls and cloud security best practices.",
+      "frameworks": {
+        "csaCcm": "Cloud Controls Matrix - Cloud security controls framework with 17 domains and 197 control objectives.",
+        "iso27017": "Code of practice for information security controls for cloud services.",
+        "iso27018": "Code of practice for protection of personal data in public clouds.",
+        "nistSp800144": "Guidelines on Security and Privacy in Public Cloud Computing."
+      },
+      "pillars": {
+        "governance": { "name": "Cloud Governance", "description": "Policies, procedures and organizational structure to manage cloud security." },
+        "identity": { "name": "Identity and Access", "description": "IAM, federated authentication, SSO, MFA and privilege management." },
+        "dataProtection": { "name": "Data Protection", "description": "Encryption at rest/in transit, DLP, classification and key management." },
+        "networkSecurity": { "name": "Network Security", "description": "Segmentation, firewalls, WAF, Zero Trust and perimeter protection." }
+      }
+    },
+    "aiSecurity": {
+      "title": "AI Security",
+      "description": "Artificial Intelligence system security based on NIST AI Risk Management Framework and ML Security best practices.",
+      "frameworks": {
+        "nistAiRmf": "Framework for managing risks in AI systems with GOVERN, MAP, MEASURE and MANAGE functions.",
+        "iso23894": "Guidance on AI risk management - extension of ISO 31000 for AI.",
+        "owaspLlm": "Top 10 vulnerabilities in Large Language Model applications.",
+        "mitreAtlas": "Adversarial Threat Landscape for AI Systems - ML attack tactics and techniques."
+      },
+      "pillars": {
+        "modelRisks": { "name": "Model Risks", "description": "Drift, degradation, overfitting, underfitting and model vulnerabilities." },
+        "dataGovernance": { "name": "Data Governance", "description": "Quality, provenance, bias in training and validation data." },
+        "adversarial": { "name": "Adversarial Security", "description": "Protection against prompt injection, jailbreaks, evasion and poisoning attacks." },
+        "ethics": { "name": "Ethics and Fairness", "description": "Algorithmic bias, explainability, transparency and accountability." }
+      }
+    },
+    "devsecops": {
+      "title": "DevSecOps",
+      "description": "Security integration in the development lifecycle based on NIST SSDF and Secure Software Development practices.",
+      "frameworks": {
+        "nistSsdf": "Secure Software Development Framework - fundamental practices for secure development.",
+        "owaspSamm": "Software Assurance Maturity Model - software security maturity model.",
+        "slsa": "Supply-chain Levels for Software Artifacts - framework for supply chain integrity.",
+        "cisSoftware": "Benchmark for software supply chain security."
+      },
+      "pillars": {
+        "pipeline": { "name": "CI/CD Pipeline", "description": "Security integrated into build, test, deploy with security gates." },
+        "codeAnalysis": { "name": "Code Analysis", "description": "SAST, code review, secure coding standards and IDE security plugins." },
+        "dependencies": { "name": "Dependency Management", "description": "SCA, SBOM, vulnerability management and third-party risk." },
+        "container": { "name": "Container Security", "description": "Image scanning, runtime protection, K8s security and registry hardening." }
+      }
+    },
+    "referenceFrameworksHeader": "Reference Frameworks",
+    "pillarsEvaluated": "Pillars Evaluated"
+  },
+  "wizardSteps": {
+    "template": "Template",
+    "configuration": "Configuration",
+    "components": "Components",
+    "preview": "Preview",
+    "access": "Access"
   }
 }

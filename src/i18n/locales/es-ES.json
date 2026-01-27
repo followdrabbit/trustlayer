@@ -1420,6 +1420,8 @@
     "availableFrameworks": "Frameworks disponibles",
     "questions": "Preguntas",
     "totalQuestions": "Total de preguntas",
+    "dashboards": "Paneles",
+    "dashboardsDesc": "Crea y configura paneles personalizados para diferentes perfiles",
     "branding": {
       "title": "Identidad Visual",
       "appName": "Nombre de la Aplicación",
@@ -2305,5 +2307,115 @@
   "errors": {
     "saveLanguage": "Error al guardar idioma",
     "generic": "Ocurrió un error"
+  },
+  "templateDialog": {
+    "saveTitle": "Guardar como Plantilla",
+    "saveDescription": "Guarda el diseño actual como una plantilla reutilizable para crear nuevos paneles rápidamente.",
+    "loadTitle": "Cargar Plantilla",
+    "loadDescription": "Selecciona una plantilla guardada para aplicar al editor de panel.",
+    "templateName": "Nombre de la Plantilla",
+    "templateNameRequired": "Nombre requerido",
+    "templateNameRequiredDesc": "Por favor proporcione un nombre para la plantilla",
+    "templateDescription": "Descripción",
+    "templateDescriptionPlaceholder": "Describe el propósito y uso de esta plantilla...",
+    "templateNamePlaceholder": "Ej: Panel Ejecutivo Completo",
+    "category": "Categoría",
+    "selectCategory": "Seleccionar una categoría",
+    "icon": "Ícono",
+    "color": "Color",
+    "publicTemplate": "Plantilla Pública",
+    "privateTemplate": "Plantilla Privada",
+    "publicDescription": "Otros usuarios podrán usar esta plantilla",
+    "privateDescription": "Solo tú tendrás acceso a esta plantilla",
+    "templateContent": "Contenido de la plantilla:",
+    "components": "componentes",
+    "columns": "columnas",
+    "gap": "Gap",
+    "saving": "Guardando...",
+    "saveTemplate": "Guardar Plantilla",
+    "loadTemplate": "Cargar Plantilla",
+    "templateSaved": "¡Plantilla guardada!",
+    "templateSavedDesc": "\"{{name}}\" fue guardada exitosamente",
+    "templateLoaded": "¡Plantilla cargada!",
+    "templateLoadedDesc": "\"{{name}}\" fue aplicada al editor",
+    "templateDeleted": "Plantilla eliminada",
+    "authError": "Error de autenticación",
+    "authErrorDesc": "Inicie sesión para guardar plantillas",
+    "saveError": "Error al guardar",
+    "loadError": "Error al cargar plantillas",
+    "deleteError": "Error al eliminar plantilla",
+    "searchPlaceholder": "Buscar plantillas...",
+    "myTemplates": "Mis Plantillas",
+    "publicTemplates": "Públicas",
+    "noTemplatesYet": "Aún no tienes plantillas guardadas",
+    "noPublicTemplates": "No hay plantillas públicas disponibles",
+    "createdAt": "Creado el {{date}}",
+    "usedCount": "{{count}}× usado",
+    "categories": {
+      "executive": "Ejecutivo",
+      "operational": "Operacional",
+      "technical": "Técnico",
+      "compliance": "Cumplimiento",
+      "custom": "Personalizado"
+    }
+  },
+  "domainHelp": {
+    "cloudSecurity": {
+      "title": "Cloud Security",
+      "description": "Seguridad en entornos de nube basada en controles CSA Cloud Controls Matrix (CCM) y mejores prácticas de seguridad cloud.",
+      "frameworks": {
+        "csaCcm": "Cloud Controls Matrix - Framework de controles de seguridad cloud con 17 dominios y 197 objetivos de control.",
+        "iso27017": "Código de práctica para controles de seguridad de la información para servicios en nube.",
+        "iso27018": "Código de práctica para protección de datos personales en nubes públicas.",
+        "nistSp800144": "Directrices sobre Seguridad y Privacidad en Computación en Nube Pública."
+      },
+      "pillars": {
+        "governance": { "name": "Gobernanza Cloud", "description": "Políticas, procedimientos y estructura organizacional para gestionar seguridad cloud." },
+        "identity": { "name": "Identidad y Acceso", "description": "IAM, autenticación federada, SSO, MFA y gestión de privilegios." },
+        "dataProtection": { "name": "Protección de Datos", "description": "Cifrado en reposo/tránsito, DLP, clasificación y gestión de claves." },
+        "networkSecurity": { "name": "Seguridad de Red", "description": "Segmentación, firewalls, WAF, Zero Trust y protección de perímetro." }
+      }
+    },
+    "aiSecurity": {
+      "title": "AI Security",
+      "description": "Seguridad de sistemas de Inteligencia Artificial basada en NIST AI Risk Management Framework y mejores prácticas de ML Security.",
+      "frameworks": {
+        "nistAiRmf": "Framework para gestión de riesgos en sistemas de IA con funciones GOVERN, MAP, MEASURE y MANAGE.",
+        "iso23894": "Guía sobre gestión de riesgos de IA - extensión de ISO 31000 para IA.",
+        "owaspLlm": "Top 10 vulnerabilidades en aplicaciones con Large Language Models.",
+        "mitreAtlas": "Adversarial Threat Landscape for AI Systems - tácticas y técnicas de ataques a ML."
+      },
+      "pillars": {
+        "modelRisks": { "name": "Riesgos de Modelo", "description": "Drift, degradación, overfitting, underfitting y vulnerabilidades del modelo." },
+        "dataGovernance": { "name": "Gobernanza de Datos", "description": "Calidad, procedencia, sesgo en datos de entrenamiento y validación." },
+        "adversarial": { "name": "Seguridad Adversarial", "description": "Protección contra prompt injection, jailbreaks, evasion y poisoning attacks." },
+        "ethics": { "name": "Ética y Fairness", "description": "Sesgo algorítmico, explicabilidad, transparencia y accountability." }
+      }
+    },
+    "devsecops": {
+      "title": "DevSecOps",
+      "description": "Integración de seguridad en el ciclo de desarrollo basada en NIST SSDF y prácticas de Desarrollo Seguro de Software.",
+      "frameworks": {
+        "nistSsdf": "Secure Software Development Framework - prácticas fundamentales para desarrollo seguro.",
+        "owaspSamm": "Software Assurance Maturity Model - modelo de madurez en seguridad de software.",
+        "slsa": "Supply-chain Levels for Software Artifacts - framework para integridad de la cadena de suministro.",
+        "cisSoftware": "Benchmark para seguridad de la cadena de suministro de software."
+      },
+      "pillars": {
+        "pipeline": { "name": "Pipeline CI/CD", "description": "Seguridad integrada en build, test, deploy con puertas de seguridad." },
+        "codeAnalysis": { "name": "Análisis de Código", "description": "SAST, revisión de código, estándares de codificación segura y plugins IDE." },
+        "dependencies": { "name": "Gestión de Dependencias", "description": "SCA, SBOM, gestión de vulnerabilidades y riesgo de terceros." },
+        "container": { "name": "Container Security", "description": "Escaneo de imágenes, protección runtime, seguridad K8s y hardening de registry." }
+      }
+    },
+    "referenceFrameworksHeader": "Frameworks de Referencia",
+    "pillarsEvaluated": "Pilares Evaluados"
+  },
+  "wizardSteps": {
+    "template": "Plantilla",
+    "configuration": "Configuración",
+    "components": "Componentes",
+    "preview": "Vista Previa",
+    "access": "Acceso"
   }
 }

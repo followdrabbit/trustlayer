@@ -29,56 +29,50 @@ interface IndicatorData {
   detailedHelp?: string;
 }
 
-// Domain help content with framework references
-const domainHelpContent: Record<string, { title: string; description: string; frameworks: { name: string; description: string }[]; pillars: { name: string; description: string }[] }> = {
-  CLOUD_SECURITY: {
-    title: 'Cloud Security',
-    description: 'Segurança em ambientes de nuvem baseada nos controles do CSA Cloud Controls Matrix (CCM) e melhores práticas de segurança cloud.',
+// Domain help content is now i18n-driven - keys reference domainHelp translations
+const getDomainHelpContent = (securityDomainId: string, t: (key: string) => string) => {
+  const domainKey = securityDomainId === 'CLOUD_SECURITY' ? 'cloudSecurity' 
+    : securityDomainId === 'DEVSECOPS' ? 'devsecops' 
+    : 'aiSecurity';
+  
+  return {
+    title: t(`domainHelp.${domainKey}.title`),
+    description: t(`domainHelp.${domainKey}.description`),
     frameworks: [
-      { name: 'CSA CCM v4', description: 'Cloud Controls Matrix - Framework de controles de segurança cloud com 17 domínios e 197 objetivos de controle.' },
-      { name: 'ISO 27017', description: 'Código de prática para controles de segurança da informação para serviços em nuvem.' },
-      { name: 'ISO 27018', description: 'Código de prática para proteção de dados pessoais em nuvens públicas.' },
-      { name: 'NIST SP 800-144', description: 'Guidelines on Security and Privacy in Public Cloud Computing.' }
+      { 
+        name: domainKey === 'cloudSecurity' ? 'CSA CCM v4' : domainKey === 'aiSecurity' ? 'NIST AI RMF' : 'NIST SSDF',
+        description: t(`domainHelp.${domainKey}.frameworks.${domainKey === 'cloudSecurity' ? 'csaCcm' : domainKey === 'aiSecurity' ? 'nistAiRmf' : 'nistSsdf'}`)
+      },
+      { 
+        name: domainKey === 'cloudSecurity' ? 'ISO 27017' : domainKey === 'aiSecurity' ? 'ISO/IEC 23894' : 'OWASP SAMM',
+        description: t(`domainHelp.${domainKey}.frameworks.${domainKey === 'cloudSecurity' ? 'iso27017' : domainKey === 'aiSecurity' ? 'iso23894' : 'owaspSamm'}`)
+      },
+      { 
+        name: domainKey === 'cloudSecurity' ? 'ISO 27018' : domainKey === 'aiSecurity' ? 'OWASP LLM Top 10' : 'SLSA',
+        description: t(`domainHelp.${domainKey}.frameworks.${domainKey === 'cloudSecurity' ? 'iso27018' : domainKey === 'aiSecurity' ? 'owaspLlm' : 'slsa'}`)
+      },
+      { 
+        name: domainKey === 'cloudSecurity' ? 'NIST SP 800-144' : domainKey === 'aiSecurity' ? 'MITRE ATLAS' : 'CIS Software Supply Chain',
+        description: t(`domainHelp.${domainKey}.frameworks.${domainKey === 'cloudSecurity' ? 'nistSp800144' : domainKey === 'aiSecurity' ? 'mitreAtlas' : 'cisSoftware'}`)
+      }
     ],
-    pillars: [
-      { name: 'Governança Cloud', description: 'Políticas, procedimentos e estrutura organizacional para gerenciar segurança cloud.' },
-      { name: 'Identidade e Acesso', description: 'IAM, autenticação federada, SSO, MFA e gestão de privilégios.' },
-      { name: 'Proteção de Dados', description: 'Criptografia em repouso/trânsito, DLP, classificação e gestão de chaves.' },
-      { name: 'Segurança de Rede', description: 'Segmentação, firewalls, WAF, Zero Trust e proteção de perímetro.' }
+    pillars: domainKey === 'cloudSecurity' ? [
+      { name: t('domainHelp.cloudSecurity.pillars.governance.name'), description: t('domainHelp.cloudSecurity.pillars.governance.description') },
+      { name: t('domainHelp.cloudSecurity.pillars.identity.name'), description: t('domainHelp.cloudSecurity.pillars.identity.description') },
+      { name: t('domainHelp.cloudSecurity.pillars.dataProtection.name'), description: t('domainHelp.cloudSecurity.pillars.dataProtection.description') },
+      { name: t('domainHelp.cloudSecurity.pillars.networkSecurity.name'), description: t('domainHelp.cloudSecurity.pillars.networkSecurity.description') }
+    ] : domainKey === 'aiSecurity' ? [
+      { name: t('domainHelp.aiSecurity.pillars.modelRisks.name'), description: t('domainHelp.aiSecurity.pillars.modelRisks.description') },
+      { name: t('domainHelp.aiSecurity.pillars.dataGovernance.name'), description: t('domainHelp.aiSecurity.pillars.dataGovernance.description') },
+      { name: t('domainHelp.aiSecurity.pillars.adversarial.name'), description: t('domainHelp.aiSecurity.pillars.adversarial.description') },
+      { name: t('domainHelp.aiSecurity.pillars.ethics.name'), description: t('domainHelp.aiSecurity.pillars.ethics.description') }
+    ] : [
+      { name: t('domainHelp.devsecops.pillars.pipeline.name'), description: t('domainHelp.devsecops.pillars.pipeline.description') },
+      { name: t('domainHelp.devsecops.pillars.codeAnalysis.name'), description: t('domainHelp.devsecops.pillars.codeAnalysis.description') },
+      { name: t('domainHelp.devsecops.pillars.dependencies.name'), description: t('domainHelp.devsecops.pillars.dependencies.description') },
+      { name: t('domainHelp.devsecops.pillars.container.name'), description: t('domainHelp.devsecops.pillars.container.description') }
     ]
-  },
-  AI_SECURITY: {
-    title: 'AI Security',
-    description: 'Segurança de sistemas de Inteligência Artificial baseada no NIST AI Risk Management Framework e melhores práticas de ML Security.',
-    frameworks: [
-      { name: 'NIST AI RMF', description: 'Framework para gerenciamento de riscos em sistemas de IA com funções GOVERN, MAP, MEASURE e MANAGE.' },
-      { name: 'ISO/IEC 23894', description: 'Guidance on AI risk management - extensão da ISO 31000 para IA.' },
-      { name: 'OWASP LLM Top 10', description: 'Top 10 vulnerabilidades em aplicações com Large Language Models.' },
-      { name: 'MITRE ATLAS', description: 'Adversarial Threat Landscape for AI Systems - táticas e técnicas de ataques a ML.' }
-    ],
-    pillars: [
-      { name: 'Riscos de Modelo', description: 'Drift, degradação, overfitting, underfitting e vulnerabilidades do modelo.' },
-      { name: 'Governança de Dados', description: 'Qualidade, proveniência, viés nos dados de treinamento e validação.' },
-      { name: 'Segurança Adversarial', description: 'Proteção contra prompt injection, jailbreaks, evasion e poisoning attacks.' },
-      { name: 'Ética e Fairness', description: 'Viés algorítmico, explicabilidade, transparência e accountability.' }
-    ]
-  },
-  DEVSECOPS: {
-    title: 'DevSecOps',
-    description: 'Integração de segurança no ciclo de desenvolvimento baseada no NIST SSDF e práticas de Secure Software Development.',
-    frameworks: [
-      { name: 'NIST SSDF', description: 'Secure Software Development Framework - práticas fundamentais para desenvolvimento seguro.' },
-      { name: 'OWASP SAMM', description: 'Software Assurance Maturity Model - modelo de maturidade em segurança de software.' },
-      { name: 'SLSA', description: 'Supply-chain Levels for Software Artifacts - framework para integridade da supply chain.' },
-      { name: 'CIS Software Supply Chain', description: 'Benchmark para segurança da cadeia de suprimentos de software.' }
-    ],
-    pillars: [
-      { name: 'Pipeline CI/CD', description: 'Segurança integrada em build, test, deploy com gates de segurança.' },
-      { name: 'Análise de Código', description: 'SAST, code review, secure coding standards e IDE security plugins.' },
-      { name: 'Gestão de Dependências', description: 'SCA, SBOM, vulnerability management e third-party risk.' },
-      { name: 'Container Security', description: 'Image scanning, runtime protection, K8s security e registry hardening.' }
-    ]
-  }
+  };
 };
 
 // Keywords to identify CSP-related questions
@@ -310,7 +304,7 @@ function getDevSecOpsIndicators(questions: ActiveQuestion[], answers: Map<string
 
 function DomainHelpPopover({ securityDomainId }: { securityDomainId: string }) {
   const { t } = useTranslation();
-  const helpContent = domainHelpContent[securityDomainId] || domainHelpContent.AI_SECURITY;
+  const helpContent = getDomainHelpContent(securityDomainId, t);
 
   return (
     <Popover>
@@ -327,7 +321,7 @@ function DomainHelpPopover({ securityDomainId }: { securityDomainId: string }) {
           </div>
           
           <div>
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">{t('help.referenceFrameworksHeader')}</h5>
+            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">{t('domainHelp.referenceFrameworksHeader')}</h5>
             <div className="space-y-2">
               {helpContent.frameworks.map((fw, idx) => (
                 <div key={idx} className="text-xs">
@@ -339,7 +333,7 @@ function DomainHelpPopover({ securityDomainId }: { securityDomainId: string }) {
           </div>
 
           <div>
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">{t('help.pillarsEvaluated')}</h5>
+            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">{t('domainHelp.pillarsEvaluated')}</h5>
             <div className="grid grid-cols-2 gap-2">
               {helpContent.pillars.map((pillar, idx) => (
                 <div key={idx} className="p-2 rounded-md bg-muted/50">

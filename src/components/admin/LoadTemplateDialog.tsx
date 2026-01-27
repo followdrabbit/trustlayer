@@ -78,13 +78,7 @@ interface LoadTemplateDialogProps {
   ) => void;
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  executive: 'Executivo',
-  operational: 'Operacional',
-  technical: 'Técnico',
-  compliance: 'Compliance',
-  custom: 'Personalizado',
-};
+const CATEGORY_KEYS = ['executive', 'operational', 'technical', 'compliance', 'custom'];
 
 const colorClasses: Record<string, string> = {
   primary: 'bg-primary',
@@ -134,7 +128,7 @@ export function LoadTemplateDialog({
       setTemplates((data as UserTemplate[]) || []);
     } catch (error: any) {
       console.error('Error fetching templates:', error);
-      toast.error('Erro ao carregar templates');
+      toast.error(t('templateDialog.loadError'));
     } finally {
       setIsLoading(false);
     }
@@ -153,10 +147,10 @@ export function LoadTemplateDialog({
       if (selectedTemplate?.id === templateId) {
         setSelectedTemplate(null);
       }
-      toast.success('Template excluído');
+      toast.success(t('templateDialog.templateDeleted'));
     } catch (error: any) {
       console.error('Error deleting template:', error);
-      toast.error('Erro ao excluir template');
+      toast.error(t('templateDialog.deleteError'));
     }
   };
 
@@ -198,8 +192,8 @@ export function LoadTemplateDialog({
       selectedTemplate.color
     );
 
-    toast.success('Template carregado!', {
-      description: `"${selectedTemplate.name}" foi aplicado ao editor`,
+    toast.success(t('templateDialog.templateLoaded'), {
+      description: t('templateDialog.templateLoadedDesc', { name: selectedTemplate.name }),
     });
 
     onOpenChange(false);
@@ -226,10 +220,10 @@ export function LoadTemplateDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FolderOpen className="h-5 w-5 text-primary" />
-            Carregar Template
+            {t('templateDialog.loadTitle')}
           </DialogTitle>
           <DialogDescription>
-            Selecione um template salvo para aplicar ao editor de dashboard.
+            {t('templateDialog.loadDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -237,6 +231,12 @@ export function LoadTemplateDialog({
           {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder={t('templateDialog.searchPlaceholder')}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+            />
             <Input
               placeholder="Buscar templates..."
               value={searchQuery}
@@ -250,11 +250,11 @@ export function LoadTemplateDialog({
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="my-templates" className="gap-2">
                 <Lock className="h-4 w-4" />
-                Meus Templates ({myTemplates.length})
+                {t('templateDialog.myTemplates')} ({myTemplates.length})
               </TabsTrigger>
               <TabsTrigger value="public-templates" className="gap-2">
                 <Globe className="h-4 w-4" />
-                Públicos ({publicTemplates.length})
+                {t('templateDialog.publicTemplates')} ({publicTemplates.length})
               </TabsTrigger>
             </TabsList>
 
@@ -266,7 +266,8 @@ export function LoadTemplateDialog({
                 onSelectTemplate={setSelectedTemplate}
                 onDeleteTemplate={handleDeleteTemplate}
                 currentUserId={currentUserId}
-                emptyMessage="Você ainda não tem templates salvos"
+                emptyMessage={t('templateDialog.noTemplatesYet')}
+                t={t}
               />
             </TabsContent>
 
@@ -278,7 +279,8 @@ export function LoadTemplateDialog({
                 onSelectTemplate={setSelectedTemplate}
                 onDeleteTemplate={handleDeleteTemplate}
                 currentUserId={currentUserId}
-                emptyMessage="Nenhum template público disponível"
+                emptyMessage={t('templateDialog.noPublicTemplates')}
+                t={t}
               />
             </TabsContent>
           </Tabs>
@@ -286,11 +288,11 @@ export function LoadTemplateDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t('common.cancel')}
           </Button>
           <Button onClick={handleLoadTemplate} disabled={!selectedTemplate}>
             <Download className="h-4 w-4 mr-2" />
-            Carregar Template
+            {t('templateDialog.loadTemplate')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -306,6 +308,7 @@ function TemplateList({
   onDeleteTemplate,
   currentUserId,
   emptyMessage,
+  t,
 }: {
   templates: UserTemplate[];
   isLoading: boolean;
@@ -314,6 +317,7 @@ function TemplateList({
   onDeleteTemplate: (id: string) => void;
   currentUserId: string | null;
   emptyMessage: string;
+  t: (key: string, options?: any) => string;
 }) {
   if (isLoading) {
     return (
@@ -379,7 +383,7 @@ function TemplateList({
                   )}
                   <div className="flex items-center gap-2 mt-2 flex-wrap">
                     <Badge variant="outline" className="text-[10px]">
-                      {CATEGORY_LABELS[template.category] || template.category}
+                      {t(`templateDialog.categories.${template.category}`, template.category)}
                     </Badge>
                     <Badge variant="secondary" className="text-[10px] gap-1">
                       <Layers className="h-2.5 w-2.5" />
@@ -391,7 +395,7 @@ function TemplateList({
                     </Badge>
                     {template.usage_count > 0 && (
                       <Badge variant="secondary" className="text-[10px]">
-                        {template.usage_count}× usado
+                        {t('templateDialog.usedCount', { count: template.usage_count })}
                       </Badge>
                     )}
                   </div>
@@ -406,7 +410,7 @@ function TemplateList({
                       </span>
                     </TooltipTrigger>
                     <TooltipContent>
-                      Criado em {format(new Date(template.created_at), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                      {t('templateDialog.createdAt', { date: format(new Date(template.created_at), "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) })}
                     </TooltipContent>
                   </Tooltip>
                   
@@ -431,7 +435,7 @@ function TemplateList({
                           }}
                         >
                           <Trash2 className="h-4 w-4 mr-2" />
-                          Excluir
+                          {t('common.delete')}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

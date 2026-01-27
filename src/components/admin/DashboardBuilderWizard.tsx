@@ -27,12 +27,12 @@ interface DashboardBuilderWizardProps {
   isComplete?: boolean;
 }
 
-const defaultStepLabels = [
-  'Template',
-  'Configuração',
-  'Componentes',
-  'Preview',
-  'Acesso',
+const getDefaultStepLabels = (t: (key: string, options?: Record<string, unknown>) => string) => [
+  t('wizardSteps.template'),
+  t('wizardSteps.configuration'),
+  t('wizardSteps.components'),
+  t('wizardSteps.preview'),
+  t('wizardSteps.access'),
 ];
 
 const stepIcons: Record<number, React.ElementType> = {
@@ -47,11 +47,12 @@ export function DashboardBuilderWizard({
   currentStep,
   totalSteps,
   onStepChange,
-  stepLabels = defaultStepLabels,
+  stepLabels,
   isComplete = false,
 }: DashboardBuilderWizardProps) {
   const { t } = useTranslation();
   const progress = ((currentStep + 1) / totalSteps) * 100;
+  const labels = stepLabels || getDefaultStepLabels(t);
 
   return (
     <div className="space-y-4">
@@ -68,7 +69,7 @@ export function DashboardBuilderWizard({
 
       {/* Step Indicators */}
       <div className="flex items-center justify-between gap-2 overflow-x-auto pb-2">
-        {stepLabels.slice(0, totalSteps).map((label, index) => {
+        {labels.slice(0, totalSteps).map((label, index) => {
           const StepIcon = stepIcons[index] || Settings2;
           const isActive = index === currentStep;
           const isCompleted = index < currentStep || isComplete;
