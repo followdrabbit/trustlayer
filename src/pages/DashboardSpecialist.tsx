@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Wrench, Download, Lock } from 'lucide-react';
 import { DomainSwitcher } from '@/components/DomainSwitcher';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
+
 import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { domains, maturityLevels } from '@/lib/dataset';
@@ -708,12 +708,6 @@ export default function DashboardSpecialist() {
   if (!settings.dashboard_specialist_enabled) {
     return (
       <div className="space-y-6">
-        <PageBreadcrumb 
-          items={[
-            { label: t('dashboard.dashboards'), href: '/dashboard' },
-            { label: t('navigation.specialist'), icon: Wrench }
-          ]} 
-        />
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
@@ -740,13 +734,6 @@ export default function DashboardSpecialist() {
         isTransitioning && "opacity-50 scale-[0.99] blur-[1px]"
       )}
     >
-      {/* Breadcrumb */}
-      <PageBreadcrumb 
-        items={[
-          { label: t('dashboard.dashboards'), href: '/dashboard' },
-          { label: t('navigation.specialist'), icon: Wrench }
-        ]} 
-      />
 
       {/* Header with Domain Switcher and Framework Selector */}
       <DashboardHeader

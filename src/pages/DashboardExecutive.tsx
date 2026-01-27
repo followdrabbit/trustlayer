@@ -7,7 +7,7 @@ import { ExecutiveDashboard } from '@/components/ExecutiveDashboard';
 import MaturityTrendChart from '@/components/MaturityTrendChart';
 import { PeriodComparisonCard } from '@/components/dashboard';
 import { DomainSwitcher } from '@/components/DomainSwitcher';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
+
 import { cn } from '@/lib/utils';
 import { Briefcase, Lock } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -48,12 +48,6 @@ export default function DashboardExecutive() {
   if (!settings.dashboard_executive_enabled) {
     return (
       <div className="space-y-6">
-        <PageBreadcrumb 
-          items={[
-            { label: t('dashboard.dashboards'), href: '/dashboard' },
-            { label: t('navigation.executive'), icon: Briefcase }
-          ]} 
-        />
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
@@ -79,13 +73,6 @@ export default function DashboardExecutive() {
         isTransitioning && "opacity-50 scale-[0.99] blur-[1px]"
       )}
     >
-      {/* Breadcrumb */}
-      <PageBreadcrumb 
-        items={[
-          { label: t('dashboard.dashboards'), href: '/dashboard' },
-          { label: t('navigation.executive'), icon: Briefcase }
-        ]} 
-      />
 
       <ExecutiveDashboard
         metrics={metrics}

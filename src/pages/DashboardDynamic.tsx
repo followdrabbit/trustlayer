@@ -7,7 +7,7 @@ import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { getDashboardWithComponents, CustomDashboard } from '@/lib/dashboardConfig';
 import { DynamicComponentRenderer } from '@/components/dashboard/DynamicComponentRenderer';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
+
 import { DomainSwitcher } from '@/components/DomainSwitcher';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -140,12 +140,6 @@ export default function DashboardDynamic() {
   if (error || !dashboard) {
     return (
       <div className="space-y-6">
-        <PageBreadcrumb 
-          items={[
-            { label: t('dashboard.dashboards'), href: '/dashboard' },
-            { label: t('common.error'), icon: LayoutDashboard }
-          ]} 
-        />
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
@@ -172,12 +166,6 @@ export default function DashboardDynamic() {
   if (isDashboardDisabledByAdmin()) {
     return (
       <div className="space-y-6">
-        <PageBreadcrumb 
-          items={[
-            { label: t('dashboard.dashboards'), href: '/dashboard' },
-            { label: dashboard.name, icon: IconComponent }
-          ]} 
-        />
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
@@ -220,13 +208,6 @@ export default function DashboardDynamic() {
         isTransitioning && "opacity-50 scale-[0.99] blur-[1px]"
       )}
     >
-      {/* Breadcrumb */}
-      <PageBreadcrumb 
-        items={[
-          { label: t('dashboard.dashboards'), href: '/dashboard' },
-          { label: dashboard.name, icon: IconComponent }
-        ]} 
-      />
 
       {/* Header */}
       <DashboardHeader

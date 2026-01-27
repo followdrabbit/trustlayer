@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
 import { AppBranding, useBranding } from '@/components/AppBranding';
 import {
   ClipboardCheck,
@@ -14,17 +13,12 @@ import {
   ArrowRight,
   PlayCircle,
   Sparkles,
-  Home as HomeIcon,
 } from 'lucide-react';
 
 export default function Home() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { appName } = useBranding();
-
-  const breadcrumbItems = [
-    { label: t('navigation.home'), icon: HomeIcon }
-  ];
 
   const features = [
     {
@@ -87,8 +81,6 @@ export default function Home() {
 
   return (
     <div className="flex flex-col gap-8 sm:gap-12 py-4 sm:py-8">
-      {/* Breadcrumb */}
-      <PageBreadcrumb items={breadcrumbItems} className="mb-2" />
 
       {/* Hero Section */}
       <section className="text-center space-y-4 sm:space-y-6 py-6 sm:py-12 px-2">

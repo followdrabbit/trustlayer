@@ -17,7 +17,7 @@ import {
   NistFunctionHelp 
 } from '@/components/HelpTooltip';
 import { ExecutiveDashboard } from '@/components/ExecutiveDashboard';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
+
 import { getAllCustomQuestions, getDisabledQuestions, getEnabledFrameworks, getSelectedFrameworks, setSelectedFrameworks, getAllCustomFrameworks } from '@/lib/database';
 import { frameworks as defaultFrameworks, Framework, getQuestionFrameworkIds } from '@/lib/frameworks';
 import { LayoutDashboard } from 'lucide-react';
@@ -258,12 +258,6 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb */}
-      <PageBreadcrumb 
-        items={[
-          { label: t('navigation.dashboard'), icon: LayoutDashboard }
-        ]} 
-      />
 
       {/* Header with Persona Selector */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
