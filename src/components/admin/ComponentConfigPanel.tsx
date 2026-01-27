@@ -87,22 +87,22 @@ const componentIcons: Record<DashboardComponentType, React.ElementType> = {
 
 // Size presets for quick sizing
 const SIZE_PRESETS = [
-  { label: '1×1', width: 1, height: 1, icon: '▪' },
-  { label: '2×1', width: 2, height: 1, icon: '▬' },
-  { label: '1×2', width: 1, height: 2, icon: '▮' },
-  { label: '2×2', width: 2, height: 2, icon: '■' },
-  { label: 'Full', width: 0, height: 1, icon: '━' }, // 0 = full width
+  { labelKey: 'admin.dashboards.config.sizePreset.1x1', label: '1×1', width: 1, height: 1, icon: '▪' },
+  { labelKey: 'admin.dashboards.config.sizePreset.2x1', label: '2×1', width: 2, height: 1, icon: '▬' },
+  { labelKey: 'admin.dashboards.config.sizePreset.1x2', label: '1×2', width: 1, height: 2, icon: '▮' },
+  { labelKey: 'admin.dashboards.config.sizePreset.2x2', label: '2×2', width: 2, height: 2, icon: '■' },
+  { labelKey: 'admin.dashboards.config.sizePreset.full', label: 'Full', width: 0, height: 1, icon: '━' }, // 0 = full width
 ];
 
-// Color options for component accent
-const ACCENT_COLORS = [
-  { value: 'default', label: 'Padrão', class: 'bg-primary' },
-  { value: 'blue', label: 'Azul', class: 'bg-primary' },
-  { value: 'green', label: 'Verde', class: 'bg-success' },
-  { value: 'orange', label: 'Laranja', class: 'bg-warning' },
-  { value: 'purple', label: 'Roxo', class: 'bg-accent' },
-  { value: 'red', label: 'Vermelho', class: 'bg-destructive' },
-  { value: 'cyan', label: 'Ciano', class: 'bg-secondary' },
+// Color options for component accent - i18n keys
+const ACCENT_COLOR_KEYS = [
+  { value: 'default', labelKey: 'admin.dashboards.config.colors.default', class: 'bg-primary' },
+  { value: 'blue', labelKey: 'admin.dashboards.config.colors.blue', class: 'bg-primary' },
+  { value: 'green', labelKey: 'admin.dashboards.config.colors.green', class: 'bg-success' },
+  { value: 'orange', labelKey: 'admin.dashboards.config.colors.orange', class: 'bg-warning' },
+  { value: 'purple', labelKey: 'admin.dashboards.config.colors.purple', class: 'bg-accent' },
+  { value: 'red', labelKey: 'admin.dashboards.config.colors.red', class: 'bg-destructive' },
+  { value: 'cyan', labelKey: 'admin.dashboards.config.colors.cyan', class: 'bg-secondary' },
 ];
 
 export function ComponentConfigPanel({
@@ -120,17 +120,17 @@ export function ComponentConfigPanel({
         <CardHeader className="py-3 px-4 border-b">
           <CardTitle className="text-sm flex items-center gap-2">
             <Settings2 className="h-4 w-4" />
-            {t('admin.dashboards.config.title', 'Configuração')}
+            {t('admin.dashboardsPanel.config.title')}
           </CardTitle>
         </CardHeader>
         <CardContent className="flex-1 flex items-center justify-center p-6">
           <div className="text-center text-muted-foreground">
             <Settings2 className="h-12 w-12 mx-auto mb-3 opacity-20" />
             <p className="text-sm font-medium">
-              {t('admin.dashboards.config.noSelection', 'Nenhum componente selecionado')}
+              {t('admin.dashboardsPanel.config.noSelection')}
             </p>
             <p className="text-xs mt-1">
-              {t('admin.dashboards.config.selectHint', 'Clique em um componente para configurá-lo')}
+              {t('admin.dashboardsPanel.config.selectHint')}
             </p>
           </div>
         </CardContent>
@@ -195,7 +195,7 @@ export function ComponentConfigPanel({
                 <div className="flex items-center gap-2">
                   <Palette className="h-4 w-4 text-muted-foreground" />
                   <span className="font-medium text-sm">
-                    {t('admin.dashboards.config.appearance', 'Aparência')}
+                    {t('admin.dashboardsPanel.config.appearance')}
                   </span>
                 </div>
                 {expandedSections.includes('appearance') ? (
@@ -215,7 +215,7 @@ export function ComponentConfigPanel({
                 <div className="space-y-2">
                   <Label className="text-xs flex items-center gap-1.5">
                     <Type className="h-3 w-3" />
-                    {t('admin.dashboards.config.customTitle', 'Título personalizado')}
+                    {t('admin.dashboardsPanel.config.customTitle')}
                   </Label>
                   <Input
                     value={component.title || ''}
@@ -229,7 +229,7 @@ export function ComponentConfigPanel({
                 <div className="flex items-center justify-between">
                   <Label className="text-xs flex items-center gap-1.5">
                     {component.isVisible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-                    {t('admin.dashboards.config.visible', 'Visível no dashboard')}
+                    {t('admin.dashboardsPanel.config.visible')}
                   </Label>
                   <Switch
                     checked={component.isVisible}
@@ -240,10 +240,10 @@ export function ComponentConfigPanel({
                 {/* Accent Color */}
                 <div className="space-y-2">
                   <Label className="text-xs">
-                    {t('admin.dashboards.config.accentColor', 'Cor de destaque')}
+                    {t('admin.dashboardsPanel.config.accentColor')}
                   </Label>
                   <div className="flex flex-wrap gap-1.5">
-                    {ACCENT_COLORS.map((color) => (
+                    {ACCENT_COLOR_KEYS.map((color) => (
                       <Tooltip key={color.value}>
                         <TooltipTrigger asChild>
                           <button
@@ -257,7 +257,7 @@ export function ComponentConfigPanel({
                             onClick={() => handleConfigChange('accentColor', color.value)}
                           />
                         </TooltipTrigger>
-                        <TooltipContent side="bottom">{color.label}</TooltipContent>
+                        <TooltipContent side="bottom">{t(`admin.dashboardsPanel.config.colors.${color.value}`)}</TooltipContent>
                       </Tooltip>
                     ))}
                   </div>
@@ -278,7 +278,7 @@ export function ComponentConfigPanel({
                 <div className="flex items-center gap-2">
                   <Maximize2 className="h-4 w-4 text-muted-foreground" />
                   <span className="font-medium text-sm">
-                    {t('admin.dashboards.config.size', 'Tamanho')}
+                    {t('admin.dashboardsPanel.config.size')}
                   </span>
                 </div>
                 {expandedSections.includes('size') ? (
@@ -297,7 +297,7 @@ export function ComponentConfigPanel({
                 {/* Size Presets */}
                 <div className="space-y-2">
                   <Label className="text-xs">
-                    {t('admin.dashboards.config.quickSizes', 'Tamanhos rápidos')}
+                    {t('admin.dashboardsPanel.config.quickSizes')}
                   </Label>
                   <div className="flex gap-1.5">
                     {SIZE_PRESETS.map((preset) => (
@@ -318,7 +318,7 @@ export function ComponentConfigPanel({
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          {preset.width === 0 ? 'Largura total' : `${preset.width} × ${preset.height}`}
+                          {preset.width === 0 ? t('admin.dashboardsPanel.config.fullWidth') : `${preset.width} × ${preset.height}`}
                         </TooltipContent>
                       </Tooltip>
                     ))}
@@ -329,7 +329,7 @@ export function ComponentConfigPanel({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs">
-                      {t('admin.dashboards.config.width', 'Largura')}
+                      {t('admin.dashboardsPanel.config.width')}
                     </Label>
                     <Badge variant="outline" className="text-[10px]">
                       {component.width} / {layoutColumns}
@@ -349,7 +349,7 @@ export function ComponentConfigPanel({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs">
-                      {t('admin.dashboards.config.height', 'Altura')}
+                      {t('admin.dashboardsPanel.config.height')}
                     </Label>
                     <Badge variant="outline" className="text-[10px]">
                       {component.height}
@@ -380,7 +380,7 @@ export function ComponentConfigPanel({
                 <div className="flex items-center gap-2">
                   <Activity className="h-4 w-4 text-muted-foreground" />
                   <span className="font-medium text-sm">
-                    {t('admin.dashboards.config.data', 'Dados')}
+                    {t('admin.dashboardsPanel.config.data')}
                   </span>
                 </div>
                 {expandedSections.includes('data') ? (
@@ -401,7 +401,7 @@ export function ComponentConfigPanel({
                   <>
                     <div className="space-y-2">
                       <Label className="text-xs">
-                        {t('admin.dashboards.config.kpiMetric', 'Métrica a exibir')}
+                        {t('admin.dashboardsPanel.config.kpiMetric')}
                       </Label>
                       <Select
                         value={(component.config.metric as string) || 'overall_score'}
@@ -411,17 +411,17 @@ export function ComponentConfigPanel({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="overall_score">Score Geral</SelectItem>
-                          <SelectItem value="maturity_level">Nível de Maturidade</SelectItem>
-                          <SelectItem value="coverage">Cobertura</SelectItem>
-                          <SelectItem value="critical_gaps">Gaps Críticos</SelectItem>
-                          <SelectItem value="evidence_readiness">Prontidão de Evidências</SelectItem>
+                          <SelectItem value="overall_score">{t('admin.dashboardsPanel.config.metrics.overallScore')}</SelectItem>
+                          <SelectItem value="maturity_level">{t('admin.dashboardsPanel.config.metrics.maturityLevel')}</SelectItem>
+                          <SelectItem value="coverage">{t('admin.dashboardsPanel.config.metrics.coverage')}</SelectItem>
+                          <SelectItem value="critical_gaps">{t('admin.dashboardsPanel.config.metrics.criticalGaps')}</SelectItem>
+                          <SelectItem value="evidence_readiness">{t('admin.dashboardsPanel.config.metrics.evidenceReadiness')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="flex items-center justify-between">
                       <Label className="text-xs">
-                        {t('admin.dashboards.config.showTrend', 'Mostrar tendência')}
+                        {t('admin.dashboardsPanel.config.showTrend')}
                       </Label>
                       <Switch
                         checked={(component.config.showTrend as boolean) ?? true}
@@ -436,7 +436,7 @@ export function ComponentConfigPanel({
                   <>
                     <div className="flex items-center justify-between">
                       <Label className="text-xs">
-                        {t('admin.dashboards.config.showLegend', 'Mostrar legenda')}
+                        {t('admin.dashboardsPanel.config.showLegend')}
                       </Label>
                       <Switch
                         checked={(component.config.showLegend as boolean) ?? true}
@@ -445,7 +445,7 @@ export function ComponentConfigPanel({
                     </div>
                     <div className="flex items-center justify-between">
                       <Label className="text-xs">
-                        {t('admin.dashboards.config.showGrid', 'Mostrar grid')}
+                        {t('admin.dashboardsPanel.config.showGrid')}
                       </Label>
                       <Switch
                         checked={(component.config.showGrid as boolean) ?? true}
@@ -454,7 +454,7 @@ export function ComponentConfigPanel({
                     </div>
                     <div className="flex items-center justify-between">
                       <Label className="text-xs">
-                        {t('admin.dashboards.config.animate', 'Animações')}
+                        {t('admin.dashboardsPanel.config.animate')}
                       </Label>
                       <Switch
                         checked={(component.config.animate as boolean) ?? true}
@@ -469,7 +469,7 @@ export function ComponentConfigPanel({
                   <>
                     <div className="space-y-2">
                       <Label className="text-xs">
-                        {t('admin.dashboards.config.itemsToShow', 'Itens a exibir')}
+                        {t('admin.dashboardsPanel.config.itemsToShow')}
                       </Label>
                       <Select
                         value={String((component.config.maxItems as number) || 5)}
@@ -479,16 +479,16 @@ export function ComponentConfigPanel({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="3">3 itens</SelectItem>
-                          <SelectItem value="5">5 itens</SelectItem>
-                          <SelectItem value="10">10 itens</SelectItem>
-                          <SelectItem value="15">15 itens</SelectItem>
+                          <SelectItem value="3">{t('admin.dashboards.config.items', { count: 3 })}</SelectItem>
+                          <SelectItem value="5">{t('admin.dashboards.config.items', { count: 5 })}</SelectItem>
+                          <SelectItem value="10">{t('admin.dashboards.config.items', { count: 10 })}</SelectItem>
+                          <SelectItem value="15">{t('admin.dashboards.config.items', { count: 15 })}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="flex items-center justify-between">
                       <Label className="text-xs">
-                        {t('admin.dashboards.config.showPriority', 'Mostrar prioridade')}
+                        {t('admin.dashboardsPanel.config.showPriority')}
                       </Label>
                       <Switch
                         checked={(component.config.showPriority as boolean) ?? true}
@@ -503,7 +503,7 @@ export function ComponentConfigPanel({
                   <div className="flex items-start gap-2">
                     <Info className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-0.5" />
                     <p className="text-[10px] text-muted-foreground">
-                      {t('admin.dashboards.config.dataHint', 'Os dados serão carregados automaticamente do assessment ativo quando o dashboard for visualizado.')}
+                      {t('admin.dashboardsPanel.config.dataHint')}
                     </p>
                   </div>
                 </div>
@@ -517,7 +517,7 @@ export function ComponentConfigPanel({
       <div className="p-3 border-t bg-muted/30 shrink-0">
         <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
           <Sparkles className="h-3 w-3" />
-          <span>As alterações são aplicadas automaticamente</span>
+          <span>{t('admin.dashboardsPanel.config.autoSave')}</span>
         </div>
       </div>
     </Card>

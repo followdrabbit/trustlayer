@@ -380,7 +380,7 @@ function DroppableCanvasArea({
                 <Target className="h-8 w-8" />
               </motion.div>
               <p className="font-medium text-sm">
-                {t('admin.dashboards.canvas.dropHere', 'Solte aqui para adicionar')}
+                {t('admin.dashboardsPanel.canvas.dropHere')}
               </p>
             </div>
           </motion.div>

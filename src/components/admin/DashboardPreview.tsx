@@ -207,19 +207,19 @@ function FilterBarPreview({
       {filtersConfig.showDomainSwitcher && (
         <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-card border text-xs">
           <Layers className="h-3 w-3 text-muted-foreground" />
-          <span className="text-muted-foreground">Domínio</span>
+          <span className="text-muted-foreground">{t('admin.dashboardsPanel.preview.domain')}</span>
         </div>
       )}
       {filtersConfig.showFrameworkSelector && (
         <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-card border text-xs">
           <Filter className="h-3 w-3 text-muted-foreground" />
-          <span className="text-muted-foreground">Frameworks</span>
+          <span className="text-muted-foreground">{t('admin.dashboardsPanel.preview.frameworks')}</span>
         </div>
       )}
       {filtersConfig.showExport && (
         <div className="ml-auto flex items-center gap-1.5 px-2 py-1 rounded bg-card border text-xs">
           <span className="text-muted-foreground">
-            Exportar {filtersConfig.exportFormat?.toUpperCase() || 'HTML'}
+            {t('admin.dashboardsPanel.preview.export')} {filtersConfig.exportFormat?.toUpperCase() || 'HTML'}
           </span>
         </div>
       )}
@@ -254,7 +254,7 @@ export function DashboardPreview({
       <CardHeader className={cn("py-3 border-b", colorClass)}>
         <CardTitle className="text-sm flex items-center gap-2">
           <Activity className="h-4 w-4" />
-          {name || t('admin.dashboards.preview.untitled', 'Dashboard sem nome')}
+          {name || t('admin.dashboardsPanel.preview.untitled')}
         </CardTitle>
       </CardHeader>
       <CardContent className="p-3">
@@ -264,7 +264,7 @@ export function DashboardPreview({
           <div className="flex flex-col items-center justify-center py-8 text-center border-2 border-dashed rounded-lg">
             <Activity className="h-8 w-8 text-muted-foreground/30 mb-2" />
             <p className="text-sm text-muted-foreground">
-              {t('admin.dashboards.preview.noComponents', 'Adicione componentes para visualizar o preview')}
+              {t('admin.dashboardsPanel.preview.noComponents')}
             </p>
           </div>
         ) : (
@@ -282,8 +282,8 @@ export function DashboardPreview({
         )}
         
         <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-          <span>{layoutConfig.columns} colunas • gap {layoutConfig.gap}px</span>
-          <span>{visibleComponents.length} componentes visíveis</span>
+          <span>{t('admin.dashboardsPanel.preview.layoutInfo', { columns: layoutConfig.columns, gap: layoutConfig.gap })}</span>
+          <span>{t('admin.dashboardsPanel.preview.visibleComponents', { count: visibleComponents.length })}</span>
         </div>
       </CardContent>
     </Card>
