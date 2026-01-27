@@ -18,12 +18,14 @@ import {
   Save,
   X,
   Eye,
+  Copy,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -53,10 +55,11 @@ interface ThemeCardProps {
   onSelect: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  onClone?: () => void;
   previewMode: 'light' | 'dark';
 }
 
-function ThemeCard({ theme, isActive, onSelect, onEdit, onDelete, previewMode }: ThemeCardProps) {
+function ThemeCard({ theme, isActive, onSelect, onEdit, onDelete, onClone, previewMode }: ThemeCardProps) {
   const { t } = useTranslation();
   const CategoryIcon = categoryIcons[theme.category];
   const colors = previewMode === 'dark' ? theme.dark : theme.light;
@@ -118,30 +121,68 @@ function ThemeCard({ theme, isActive, onSelect, onEdit, onDelete, previewMode }:
               </p>
             </div>
             
-            {theme.category === 'custom' && (
-              <div className="flex gap-1 shrink-0">
-                {onEdit && (
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="h-7 w-7"
-                    onClick={(e) => { e.stopPropagation(); onEdit(); }}
-                  >
-                    <Edit3 className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-                {onDelete && (
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="h-7 w-7 text-destructive hover:text-destructive"
-                    onClick={(e) => { e.stopPropagation(); onDelete(); }}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-            )}
+            <div className="flex gap-1 shrink-0">
+              {/* Clone button - available for all themes */}
+              {onClone && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-7 w-7"
+                        onClick={(e) => { e.stopPropagation(); onClone(); }}
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {t('themes.cloneTheme', 'Clone theme')}
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+              {/* Edit button - only for custom themes */}
+              {theme.category === 'custom' && onEdit && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-7 w-7"
+                        onClick={(e) => { e.stopPropagation(); onEdit(); }}
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {t('themes.editTheme', 'Edit theme')}
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+              {/* Delete button - only for custom themes */}
+              {theme.category === 'custom' && onDelete && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-7 w-7 text-destructive hover:text-destructive"
+                        onClick={(e) => { e.stopPropagation(); onDelete(); }}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {t('themes.deleteTheme', 'Delete theme')}
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+            </div>
           </div>
 
           <Badge variant="secondary" className="mt-2 text-xs">
@@ -298,8 +339,20 @@ export function ThemeManagementPanel() {
     setIsCreating(false);
   };
 
+  // Clone a theme (works for both predefined and custom themes)
+  const handleCloneTheme = (theme: ThemeDefinition) => {
+    const cloneName = t('themes.cloneOf', 'Copy of {{name}}', { name: theme.name });
+    setEditingTheme(null);
+    setEditorName(cloneName);
+    setEditorDescription(theme.description);
+    setEditorBaseTheme(theme.id);
+    setEditorLightColors({ ...theme.light });
+    setEditorDarkColors({ ...theme.dark });
+    setIsCreating(true);
+  };
+
   const handleBaseThemeChange = (baseId: string) => {
-    const base = predefinedThemes.find(t => t.id === baseId);
+    const base = allThemes.find(t => t.id === baseId) || predefinedThemes.find(t => t.id === baseId);
     if (base) {
       setEditorBaseTheme(baseId);
       setEditorLightColors({ ...base.light });
@@ -321,8 +374,13 @@ export function ThemeManagementPanel() {
       return;
     }
 
-    const baseTheme = predefinedThemes.find(t => t.id === editorBaseTheme)!;
+    // Find the base theme from all available themes (predefined + custom)
+    const baseTheme = allThemes.find(t => t.id === editorBaseTheme) || predefinedThemes[0];
     const themeId = editingTheme?.id || `custom-${Date.now()}`;
+
+    // Build complete color sets by merging edited colors on top of base theme
+    const completeLightColors = { ...baseTheme.light, ...editorLightColors };
+    const completeDarkColors = { ...baseTheme.dark, ...editorDarkColors };
 
     const newTheme: ThemeDefinition = {
       id: themeId,
@@ -330,12 +388,12 @@ export function ThemeManagementPanel() {
       description: editorDescription || t('themes.customThemeDesc', 'Custom theme created by admin'),
       category: 'custom',
       previewColors: {
-        primary: (editorLightColors.primary || baseTheme.light.primary).split(' ')[0],
-        secondary: (editorLightColors.secondary || baseTheme.light.secondary).split(' ')[0],
-        accent: (editorLightColors.accent || baseTheme.light.accent).split(' ')[0],
+        primary: completeLightColors.primary.split(' ')[0],
+        secondary: completeLightColors.secondary.split(' ')[0],
+        accent: completeLightColors.accent.split(' ')[0],
       },
-      light: { ...baseTheme.light, ...editorLightColors } as ThemeColors,
-      dark: { ...baseTheme.dark, ...editorDarkColors } as ThemeColors,
+      light: completeLightColors as ThemeColors,
+      dark: completeDarkColors as ThemeColors,
     };
 
     const success = await saveCustomTheme(newTheme);
@@ -374,8 +432,8 @@ export function ThemeManagementPanel() {
 
   const currentEditorColors = editorMode === 'light' ? editorLightColors : editorDarkColors;
   const updateCurrentColor = editorMode === 'light' ? updateLightColor : updateDarkColor;
-  const baseTheme = predefinedThemes.find(t => t.id === editorBaseTheme)!;
-  const baseColors = editorMode === 'light' ? baseTheme.light : baseTheme.dark;
+  const baseThemeForEditor = allThemes.find(t => t.id === editorBaseTheme) || predefinedThemes[0];
+  const baseColors = editorMode === 'light' ? baseThemeForEditor.light : baseThemeForEditor.dark;
 
   if (loading) {
     return (
@@ -469,6 +527,7 @@ export function ThemeManagementPanel() {
                 theme={theme}
                 isActive={activeThemeId === theme.id}
                 onSelect={() => handleSelectTheme(theme.id)}
+                onClone={() => handleCloneTheme(theme)}
                 onEdit={theme.category === 'custom' ? () => openEditor(theme) : undefined}
                 onDelete={theme.category === 'custom' ? () => setShowDeleteDialog(theme.id) : undefined}
                 previewMode={previewMode}
