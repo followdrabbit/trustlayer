@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAnswersStore } from '@/lib/stores';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 export function SecurityDomainSelector({ onDomainSelected }: SecurityDomainSelectorProps) {
+  const { t } = useTranslation();
   const { selectedSecurityDomain, setSelectedSecurityDomain } = useAnswersStore();
   const { settings, loading: settingsLoading } = useSystemSettings();
   const [domains, setDomains] = useState<SecurityDomain[]>(DEFAULT_SECURITY_DOMAINS);
@@ -82,7 +84,7 @@ export function SecurityDomainSelector({ onDomainSelected }: SecurityDomainSelec
       <div className="flex items-center justify-center h-64">
         <div className="text-center space-y-3">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm text-muted-foreground">Carregando domínios...</p>
+          <p className="text-sm text-muted-foreground">{t('loadingStates.loadingDomains')}</p>
         </div>
       </div>
     );

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ interface FieldChange {
 }
 
 export function VersionComparisonView({ versions, onRevert, reverting }: VersionComparisonViewProps) {
+  const { t } = useTranslation();
   const [selectedVersionIds, setSelectedVersionIds] = useState<string[]>([]);
   const [expandedFields, setExpandedFields] = useState<Set<string>>(new Set());
 
@@ -225,7 +227,7 @@ export function VersionComparisonView({ versions, onRevert, reverting }: Version
             <div className="space-y-3 pr-4">
               {changeTimeline.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                  Nenhuma alteração entre as versões selecionadas
+                  {t('versionComparison.noChanges')}
                 </p>
               ) : (
                 changeTimeline.map(fieldChange => (

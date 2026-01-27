@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -73,6 +74,7 @@ export function CardActionButtons({
   withBorder = true,
   size = 'sm'
 }: CardActionButtonsProps) {
+  const { t } = useTranslation();
   const visibleActions = actions.filter(a => !a.hidden);
 
   if (visibleActions.length === 0) return null;
@@ -122,16 +124,16 @@ export function CardActionButtons({
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                {action.confirmTitle || 'Confirmar ação'}
+                {action.confirmTitle || t('common.confirmAction')}
               </AlertDialogTitle>
               <AlertDialogDescription>
-                {action.confirmDescription || 'Tem certeza que deseja continuar?'}
+                {action.confirmDescription || t('common.confirmContinue')}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
               <AlertDialogAction onClick={action.onClick}>
-                {action.confirmActionLabel || 'Confirmar'}
+                {action.confirmActionLabel || t('common.confirm')}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

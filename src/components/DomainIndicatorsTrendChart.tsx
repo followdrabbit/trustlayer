@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AreaChart,
   Area,
@@ -143,6 +144,7 @@ function calculateIndicatorFromDomainMetrics(
 }
 
 export function DomainIndicatorsTrendChart({ securityDomainId, className }: DomainIndicatorsTrendChartProps) {
+  const { t } = useTranslation();
   const [snapshots, setSnapshots] = useState<MaturitySnapshot[]>([]);
   const [loading, setLoading] = useState(true);
   const [daysBack, setDaysBack] = useState<string>('90');
@@ -211,7 +213,7 @@ export function DomainIndicatorsTrendChart({ securityDomainId, className }: Doma
     return (
       <Card className={cn("p-6", className)}>
         <div className="flex items-center justify-center h-48">
-          <p className="text-muted-foreground">Carregando tendências...</p>
+          <p className="text-muted-foreground">{t('loadingStates.loadingTrends')}</p>
         </div>
       </Card>
     );

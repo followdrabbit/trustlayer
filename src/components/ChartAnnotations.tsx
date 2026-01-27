@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { format, parseISO } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptBR, enUS, es } from 'date-fns/locale';
 import { Plus, Trash2, Edit2, X, Check, Flag, Calendar, AlertTriangle, Rocket, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,16 +42,27 @@ interface ChartAnnotationsProps {
   onAnnotationsChange?: (annotations: ChartAnnotation[]) => void;
 }
 
-// Annotation types with CSS variable colors for theme compatibility
-const annotationTypes = [
-  { value: 'milestone', label: 'Marco', icon: Flag, color: 'hsl(var(--primary))' },
-  { value: 'audit', label: 'Auditoria', icon: FileText, color: 'hsl(var(--accent))' },
-  { value: 'event', label: 'Evento', icon: Calendar, color: 'hsl(var(--success))' },
-  { value: 'release', label: 'Release', icon: Rocket, color: 'hsl(var(--warning))' },
-  { value: 'incident', label: 'Incidente', icon: AlertTriangle, color: 'hsl(var(--destructive))' },
-];
+// Annotation type keys for i18n
+const ANNOTATION_TYPE_KEYS = ['milestone', 'audit', 'event', 'release', 'incident'] as const;
+
+const ANNOTATION_ICONS = {
+  milestone: Flag,
+  audit: FileText,
+  event: Calendar,
+  release: Rocket,
+  incident: AlertTriangle,
+};
+
+const ANNOTATION_COLORS = {
+  milestone: 'hsl(var(--primary))',
+  audit: 'hsl(var(--accent))',
+  event: 'hsl(var(--success))',
+  release: 'hsl(var(--warning))',
+  incident: 'hsl(var(--destructive))',
+};
 
 export default function ChartAnnotations({ securityDomainId, onAnnotationsChange }: ChartAnnotationsProps) {
+  const { t, i18n } = useTranslation();
   const [annotations, setAnnotations] = useState<ChartAnnotation[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -61,6 +73,24 @@ export default function ChartAnnotations({ securityDomainId, onAnnotationsChange
   const [formTitle, setFormTitle] = useState('');
   const [formDescription, setFormDescription] = useState('');
   const [formType, setFormType] = useState<string>('milestone');
+
+  // Get locale for date-fns
+  const getDateLocale = () => {
+    switch (i18n.language) {
+      case 'es-ES': return es;
+      case 'en-US': return enUS;
+      default: return ptBR;
+    }
+  };
+
+  // Build annotation types with i18n labels
+  const annotationTypes = useMemo(() => 
+    ANNOTATION_TYPE_KEYS.map(key => ({
+      value: key,
+      label: t(`chartAnnotations.types.${key}`),
+      icon: ANNOTATION_ICONS[key],
+      color: ANNOTATION_COLORS[key],
+    })), [t]);
 
   useEffect(() => {
     loadAnnotations();
@@ -74,7 +104,7 @@ export default function ChartAnnotations({ securityDomainId, onAnnotationsChange
       onAnnotationsChange?.(data);
     } catch (error) {
       console.error('Error loading annotations:', error);
-      toast.error('Erro ao carregar anotações');
+      toast.error(t('chartAnnotations.toast.loadError'));
     } finally {
       setLoading(false);
     }
@@ -103,7 +133,7 @@ export default function ChartAnnotations({ securityDomainId, onAnnotationsChange
 
   const handleSave = async () => {
     if (!formDate || !formTitle.trim()) {
-      toast.error('Data e título são obrigatórios');
+      toast.error(t('common.error'));
       return;
     }
 
@@ -120,10 +150,10 @@ export default function ChartAnnotations({ securityDomainId, onAnnotationsChange
     try {
       if (editingId) {
         await updateChartAnnotation(editingId, annotationData);
-        toast.success('Anotação atualizada');
+        toast.success(t('chartAnnotations.toast.updated'));
       } else {
         await createChartAnnotation(annotationData);
-        toast.success('Anotação criada');
+        toast.success(t('chartAnnotations.toast.created'));
       }
       
       setDialogOpen(false);
@@ -131,18 +161,18 @@ export default function ChartAnnotations({ securityDomainId, onAnnotationsChange
       await loadAnnotations();
     } catch (error) {
       console.error('Error saving annotation:', error);
-      toast.error('Erro ao salvar anotação');
+      toast.error(t('chartAnnotations.toast.saveError'));
     }
   };
 
   const handleDelete = async (id: string) => {
     try {
       await deleteChartAnnotation(id);
-      toast.success('Anotação removida');
+      toast.success(t('chartAnnotations.toast.deleted'));
       await loadAnnotations();
     } catch (error) {
       console.error('Error deleting annotation:', error);
-      toast.error('Erro ao remover anotação');
+      toast.error(t('chartAnnotations.toast.deleteError'));
     }
   };
 
@@ -153,23 +183,23 @@ export default function ChartAnnotations({ securityDomainId, onAnnotationsChange
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-medium text-muted-foreground">Marcos e Anotações</h4>
+        <h4 className="text-sm font-medium text-muted-foreground">{t('chartAnnotations.title')}</h4>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button variant="outline" size="sm" onClick={() => handleOpenDialog()}>
               <Plus className="h-4 w-4 mr-1" />
-              Adicionar
+              {t('chartAnnotations.add')}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
               <DialogTitle>
-                {editingId ? 'Editar Anotação' : 'Nova Anotação'}
+                {editingId ? t('common.edit') : t('common.add')}
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 pt-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium">Data</label>
+                <label className="text-sm font-medium">{t('chartAnnotations.form.date')}</label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -180,7 +210,7 @@ export default function ChartAnnotations({ securityDomainId, onAnnotationsChange
                       )}
                     >
                       <Calendar className="mr-2 h-4 w-4" />
-                      {formDate ? format(formDate, 'PPP', { locale: ptBR }) : 'Selecione a data'}
+                      {formDate ? format(formDate, 'PPP', { locale: getDateLocale() }) : t('chartAnnotations.form.selectDate')}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0 bg-popover" align="start">
@@ -189,14 +219,14 @@ export default function ChartAnnotations({ securityDomainId, onAnnotationsChange
                       selected={formDate}
                       onSelect={setFormDate}
                       initialFocus
-                      locale={ptBR}
+                      locale={getDateLocale()}
                     />
                   </PopoverContent>
                 </Popover>
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">Tipo</label>
+                <label className="text-sm font-medium">{t('chartAnnotations.form.type')}</label>
                 <Select value={formType} onValueChange={setFormType}>
                   <SelectTrigger>
                     <SelectValue />
@@ -218,31 +248,31 @@ export default function ChartAnnotations({ securityDomainId, onAnnotationsChange
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">Título</label>
+                <label className="text-sm font-medium">{t('chartAnnotations.form.title')}</label>
                 <Input
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
-                  placeholder="Ex: Auditoria SOC 2"
+                  placeholder={t('chartAnnotations.form.titlePlaceholder')}
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">Descrição (opcional)</label>
+                <label className="text-sm font-medium">{t('chartAnnotations.form.description')}</label>
                 <Textarea
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
-                  placeholder="Detalhes adicionais..."
+                  placeholder={t('chartAnnotations.form.descriptionPlaceholder')}
                   rows={3}
                 />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <Button variant="outline" onClick={() => setDialogOpen(false)}>
-                  Cancelar
+                  {t('common.cancel')}
                 </Button>
                 <Button onClick={handleSave}>
                   <Check className="h-4 w-4 mr-1" />
-                  Salvar
+                  {t('common.save')}
                 </Button>
               </div>
             </div>
@@ -251,10 +281,10 @@ export default function ChartAnnotations({ securityDomainId, onAnnotationsChange
       </div>
 
       {loading ? (
-        <p className="text-sm text-muted-foreground">Carregando...</p>
+        <p className="text-sm text-muted-foreground">{t('chartAnnotations.loading')}</p>
       ) : annotations.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nenhuma anotação. Clique em "Adicionar" para marcar datas importantes.
+          {t('chartAnnotations.empty')}
         </p>
       ) : (
         <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">

@@ -44,7 +44,13 @@
     "or": "o",
     "status": "Estado",
     "page": "Página",
-    "month": "Mes"
+    "month": "Mes",
+    "creating": "Creando...",
+    "deleting": "Eliminando...",
+    "saving": "Guardando...",
+    "saveAndClose": "Guardar y Cerrar",
+    "confirmAction": "Confirmar acción",
+    "confirmContinue": "¿Está seguro de que desea continuar?"
   },
   "auth": {
     "login": "Iniciar Sesión",
@@ -3280,5 +3286,49 @@
   "validation": {
     "invalidEmail": "Email inválido",
     "nameTooShort": "Nombre muy corto"
+  },
+  "chartAnnotations": {
+    "title": "Hitos y Anotaciones",
+    "add": "Agregar",
+    "loading": "Cargando...",
+    "empty": "Sin anotaciones. Haga clic en \"Agregar\" para marcar fechas importantes.",
+    "types": {
+      "milestone": "Hito",
+      "audit": "Auditoría",
+      "event": "Evento",
+      "release": "Lanzamiento",
+      "incident": "Incidente"
+    },
+    "form": {
+      "date": "Fecha",
+      "selectDate": "Seleccionar fecha",
+      "type": "Tipo",
+      "title": "Título",
+      "titlePlaceholder": "Ej: Lanzamiento v2.0",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Descripción opcional del hito"
+    },
+    "toast": {
+      "created": "Anotación creada",
+      "updated": "Anotación actualizada",
+      "deleted": "Anotación eliminada",
+      "loadError": "Error al cargar anotaciones",
+      "saveError": "Error al guardar anotación",
+      "deleteError": "Error al eliminar anotación"
+    }
+  },
+  "loadingStates": {
+    "loadingDomains": "Cargando dominios...",
+    "loadingTrends": "Cargando tendencias...",
+    "loadingVersions": "Cargando versiones...",
+    "loadingComparison": "Cargando comparación..."
+  },
+  "versionComparison": {
+    "noChanges": "Sin cambios entre las versiones seleccionadas",
+    "versions": "{{count}} versiones"
+  },
+  "gaps": {
+    "noCriticalGaps": "No se identificaron gaps críticos",
+    "noGapsWithFilters": "No se encontraron gaps con los filtros aplicados"
   }
 }
