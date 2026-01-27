@@ -3234,5 +3234,51 @@
     "usedCount": "Usado {{count}}x",
     "createdAt": "Criado em {{date}}",
     "cols": "cols"
+  },
+  "featureLabels": {
+    "ai_enabled": "Assistente IA",
+    "siem_enabled": "Integração SIEM",
+    "voice_enabled": "Síntese de Voz",
+    "stt_enabled": "Reconhecimento de Fala",
+    "export_xlsx_enabled": "Exportação XLSX",
+    "export_html_enabled": "Exportação HTML",
+    "export_pdf_enabled": "Exportação PDF",
+    "custom_frameworks_enabled": "Frameworks Personalizados",
+    "custom_questions_enabled": "Perguntas Personalizadas",
+    "domain_ai_security_enabled": "Domínio AI Security",
+    "domain_cloud_security_enabled": "Domínio Cloud Security",
+    "domain_devsecops_enabled": "Domínio DevSecOps"
+  },
+  "periodComparison": {
+    "title": "Comparação de Períodos",
+    "description": "Visualize a evolução entre dois períodos",
+    "insufficientData": "Dados insuficientes para comparação",
+    "insufficientDataDesc": "São necessários snapshots históricos para visualizar a evolução.",
+    "currentPeriod": "Período Atual",
+    "previousPeriod": "Período Anterior",
+    "custom": "Personalizado",
+    "last7days": "Últimos 7 dias",
+    "last30days": "Últimos 30 dias",
+    "last90days": "Últimos 90 dias",
+    "previous7days": "7 dias anteriores",
+    "previous30days": "30 dias anteriores",
+    "previous90days": "90 dias anteriores",
+    "period": "Período",
+    "days7": "7 dias",
+    "days30": "30 dias",
+    "days90": "90 dias",
+    "maturity": "Maturidade",
+    "coverage": "Cobertura",
+    "evidence": "Evidências",
+    "noGaps": "Sem Gaps",
+    "dataPoints": "{{count}} pontos",
+    "vs": "vs"
+  },
+  "sidebar": {
+    "manageDomains": "Gerenciar Domínios"
+  },
+  "validation": {
+    "invalidEmail": "Email inválido",
+    "nameTooShort": "Nome muito curto"
   }
 }

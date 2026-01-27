@@ -67,9 +67,10 @@ interface CreateUserDialogProps {
   onUserCreated: () => void;
 }
 
-const createUserSchema = z.object({
-  email: z.string().email('Email inválido').max(255),
-  display_name: z.string().min(2, 'Nome muito curto').max(100).optional(),
+// Schema is created inside component to use i18n
+const getCreateUserSchema = (t: (key: string) => string) => z.object({
+  email: z.string().email(t('validation.invalidEmail')).max(255),
+  display_name: z.string().min(2, t('validation.nameTooShort')).max(100).optional(),
   organization: z.string().max(100).optional(),
   role: z.enum(['admin', 'moderator', 'user']),
   generate_password: z.boolean(),
@@ -77,7 +78,7 @@ const createUserSchema = z.object({
   access_profile_ids: z.array(z.string()),
 });
 
-type CreateUserFormData = z.infer<typeof createUserSchema>;
+type CreateUserFormData = z.infer<ReturnType<typeof getCreateUserSchema>>;
 
 export function CreateUserDialog({
   open,
@@ -93,6 +94,8 @@ export function CreateUserDialog({
     temporary_password?: string;
   } | null>(null);
   const [copiedPassword, setCopiedPassword] = useState(false);
+
+  const createUserSchema = getCreateUserSchema(t);
 
   const form = useForm<CreateUserFormData>({
     resolver: zodResolver(createUserSchema),

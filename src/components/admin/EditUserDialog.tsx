@@ -82,15 +82,16 @@ interface EditUserDialogProps {
   onUserUpdated: () => void;
 }
 
-const editUserSchema = z.object({
-  display_name: z.string().min(2, 'Nome muito curto').max(100).optional(),
+// Schema is created inside component to use i18n
+const getEditUserSchema = (t: (key: string) => string) => z.object({
+  display_name: z.string().min(2, t('validation.nameTooShort')).max(100).optional(),
   organization: z.string().max(100).optional(),
   role: z.enum(['admin', 'moderator', 'user']),
   access_profile_ids: z.array(z.string()),
   is_active: z.boolean(),
 });
 
-type EditUserFormData = z.infer<typeof editUserSchema>;
+type EditUserFormData = z.infer<ReturnType<typeof getEditUserSchema>>;
 
 export function EditUserDialog({
   open,
@@ -102,6 +103,8 @@ export function EditUserDialog({
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
+  const editUserSchema = getEditUserSchema(t);
+
   const form = useForm<EditUserFormData>({
     resolver: zodResolver(editUserSchema),
     defaultValues: {
