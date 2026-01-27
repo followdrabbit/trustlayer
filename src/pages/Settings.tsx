@@ -3,11 +3,9 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AdminPageSkeleton } from '@/components/admin/AdminPageSkeleton';
 
-// Helper to determine skeleton variant based on path
+// Helper to determine skeleton variant based on path (user preferences only)
 function getSkeletonVariant(pathname: string): 'usage' | 'content' | 'ai' | 'siem' | 'users' | 'audit' | 'system' {
   if (pathname.includes('/settings/voice')) return 'ai';
-  if (pathname.includes('/settings/domains')) return 'content';
-  if (pathname.includes('/settings/metrics')) return 'content';
   return 'usage';
 }
 

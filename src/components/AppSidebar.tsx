@@ -419,7 +419,7 @@ export function AppSidebar() {
                     })}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
-                      onClick={() => handleNavigate('/settings')}
+                      onClick={() => handleNavigate('/admin/content')}
                       className="cursor-pointer gap-3 min-h-[44px]"
                     >
                       <Settings className="h-4 w-4" />
