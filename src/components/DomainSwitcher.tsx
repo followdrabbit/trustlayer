@@ -69,16 +69,18 @@ const customIconMap: Record<string, React.ComponentType<{ className?: string }>>
   database: Database,
 };
 
-// Color map for custom domains
+// Color map for custom domains - Using semantic theme tokens for theme compatibility
 const customColorMap: Record<string, { bg: string; text: string; border: string }> = {
-  blue: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/30' },
-  green: { bg: 'bg-green-500/10', text: 'text-green-600 dark:text-green-400', border: 'border-green-500/30' },
-  purple: { bg: 'bg-purple-500/10', text: 'text-purple-600 dark:text-purple-400', border: 'border-purple-500/30' },
-  orange: { bg: 'bg-orange-500/10', text: 'text-orange-600 dark:text-orange-400', border: 'border-orange-500/30' },
-  red: { bg: 'bg-red-500/10', text: 'text-red-600 dark:text-red-400', border: 'border-red-500/30' },
-  cyan: { bg: 'bg-cyan-500/10', text: 'text-cyan-600 dark:text-cyan-400', border: 'border-cyan-500/30' },
-  pink: { bg: 'bg-pink-500/10', text: 'text-pink-600 dark:text-pink-400', border: 'border-pink-500/30' },
-  yellow: { bg: 'bg-yellow-500/10', text: 'text-yellow-600 dark:text-yellow-400', border: 'border-yellow-500/30' },
+  // Theme-aware primary color (adapts to current theme)
+  primary: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/30' },
+  blue: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/30' },
+  green: { bg: 'bg-success/20', text: 'text-success', border: 'border-success/30' },
+  purple: { bg: 'bg-accent/50', text: 'text-accent-foreground', border: 'border-accent' },
+  orange: { bg: 'bg-warning/20', text: 'text-warning', border: 'border-warning/30' },
+  red: { bg: 'bg-destructive/20', text: 'text-destructive', border: 'border-destructive/30' },
+  cyan: { bg: 'bg-secondary', text: 'text-secondary-foreground', border: 'border-secondary' },
+  pink: { bg: 'bg-accent/50', text: 'text-accent-foreground', border: 'border-accent' },
+  yellow: { bg: 'bg-warning/20', text: 'text-warning', border: 'border-warning/30' },
 };
 
 type UnifiedDomain = {
