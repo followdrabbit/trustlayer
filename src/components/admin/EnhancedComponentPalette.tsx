@@ -18,7 +18,6 @@ import {
   ChevronDown,
   ChevronUp,
   Sparkles,
-  Info,
   Search,
   Star,
   StarOff,
@@ -102,22 +101,6 @@ const categoryConfig: Record<string, {
   },
 };
 
-const componentDescriptions: Record<DashboardComponentType, string> = {
-  kpi_card: 'Exibe métricas numéricas em destaque',
-  chart_bar: 'Gráfico de barras para comparações',
-  chart_line: 'Gráfico de linhas para tendências',
-  chart_pie: 'Gráfico de pizza para proporções',
-  chart_radar: 'Gráfico radar para múltiplas dimensões',
-  chart_area: 'Gráfico de área para volumes',
-  gaps_list: 'Lista de gaps e vulnerabilidades',
-  roadmap_grid: 'Roadmap de melhorias',
-  framework_selector: 'Seletor de frameworks',
-  domain_switcher: 'Alternador de domínios',
-  period_comparison: 'Comparação entre períodos',
-  maturity_trend: 'Tendência de maturidade',
-  domain_indicators: 'Indicadores por domínio',
-};
-
 // Group components by category
 const componentsByCategory = Object.entries(COMPONENT_TYPE_METADATA).reduce(
   (acc, [type, meta]) => {
@@ -144,6 +127,11 @@ export function EnhancedComponentPalette({
   const [expandedCategories, setExpandedCategories] = useState<string[]>(['favorites', 'kpi', 'chart']);
   const [hoveredComponent, setHoveredComponent] = useState<DashboardComponentType | null>(null);
 
+  // Get description for component type
+  const getComponentDescription = useCallback((type: DashboardComponentType) => {
+    return t(`componentPalette.descriptions.${type}`, type);
+  }, [t]);
+
   // Filter components based on search
   const filteredComponents = useMemo(() => {
     if (!searchQuery.trim()) return null;
@@ -151,7 +139,7 @@ export function EnhancedComponentPalette({
     const query = searchQuery.toLowerCase();
     return allComponentTypes.filter(type => {
       const meta = COMPONENT_TYPE_METADATA[type];
-      const description = componentDescriptions[type];
+      const description = getComponentDescription(type);
       return (
         type.toLowerCase().includes(query) ||
         t(meta.labelKey, type).toLowerCase().includes(query) ||
@@ -159,7 +147,7 @@ export function EnhancedComponentPalette({
         meta.category.toLowerCase().includes(query)
       );
     });
-  }, [searchQuery, t]);
+  }, [searchQuery, t, getComponentDescription]);
 
   const toggleCategory = useCallback((category: string) => {
     setExpandedCategories((prev) =>
@@ -237,13 +225,16 @@ export function EnhancedComponentPalette({
                         </button>
                       </TooltipTrigger>
                       <TooltipContent side="left">
-                        {isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                        {isFavorite 
+                          ? t('componentPalette.removeFromFavorites')
+                          : t('componentPalette.addToFavorites')
+                        }
                       </TooltipContent>
                     </Tooltip>
                   )}
                 </div>
                 <p className="text-[10px] text-muted-foreground line-clamp-2 mt-0.5">
-                  {componentDescriptions[type]}
+                  {getComponentDescription(type)}
                 </p>
                 <div className="flex items-center gap-1 mt-1.5">
                   <Badge variant="outline" className="text-[8px] px-1 h-4">
@@ -281,7 +272,7 @@ export function EnhancedComponentPalette({
               </TooltipTrigger>
               <TooltipContent side="bottom">
                 <p className="font-medium">{t(meta.labelKey, type)}</p>
-                <p className="text-xs text-muted-foreground">{componentDescriptions[type]}</p>
+                <p className="text-xs text-muted-foreground">{getComponentDescription(type)}</p>
               </TooltipContent>
             </Tooltip>
           );
@@ -297,7 +288,7 @@ export function EnhancedComponentPalette({
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-primary" />
           <h4 className="font-medium text-sm">
-            {t('admin.dashboards.palette.title', 'Paleta de Componentes')}
+            {t('componentPalette.title')}
           </h4>
         </div>
         
@@ -306,7 +297,7 @@ export function EnhancedComponentPalette({
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('admin.dashboards.palette.search', 'Buscar componentes...')}
+            placeholder={t('componentPalette.search')}
             className="h-8 pl-8 text-sm"
           />
         </div>
@@ -327,7 +318,7 @@ export function EnhancedComponentPalette({
                   <div className="flex items-center gap-2">
                     <Search className="h-3.5 w-3.5 text-muted-foreground" />
                     <span className="text-xs text-muted-foreground">
-                      {filteredComponents.length} resultado(s)
+                      {t('componentPalette.searchResults', { count: filteredComponents.length })}
                     </span>
                   </div>
                   <div className="grid gap-2">
@@ -341,7 +332,9 @@ export function EnhancedComponentPalette({
                   className="text-center py-8"
                 >
                   <Search className="h-8 w-8 mx-auto text-muted-foreground/30 mb-2" />
-                  <p className="text-sm text-muted-foreground">Nenhum componente encontrado</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t('componentPalette.noResults')}
+                  </p>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -366,7 +359,9 @@ export function EnhancedComponentPalette({
                     >
                       <div className="flex items-center gap-2">
                         <Star className="h-4 w-4 text-warning fill-warning" />
-                        <span className="font-medium text-sm">Favoritos</span>
+                        <span className="font-medium text-sm">
+                          {t('componentPalette.favorites')}
+                        </span>
                         <Badge variant="secondary" className="text-[10px]">
                           {favorites.length}
                         </Badge>
@@ -406,7 +401,9 @@ export function EnhancedComponentPalette({
                     >
                       <div className="flex items-center gap-2">
                         <Clock className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium text-sm">Usados recentemente</span>
+                        <span className="font-medium text-sm">
+                          {t('componentPalette.recentlyUsed')}
+                        </span>
                         <Badge variant="secondary" className="text-[10px]">
                           {recentlyUsed.length}
                         </Badge>
@@ -484,16 +481,11 @@ export function EnhancedComponentPalette({
         </div>
       </ScrollArea>
 
-      {/* Footer Hint */}
-      <div className="p-3 border-t">
-        <div className="p-2 rounded-lg bg-muted/50 border border-dashed">
-          <div className="flex items-start gap-2">
-            <Info className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-            <p className="text-xs text-muted-foreground">
-              {t('admin.dashboards.palette.dragHint', 'Arraste ou clique em um componente para adicioná-lo ao canvas.')}
-            </p>
-          </div>
-        </div>
+      {/* Footer with hints */}
+      <div className="p-3 border-t bg-muted/30">
+        <p className="text-[10px] text-muted-foreground text-center">
+          {t('canvasEditor.canvas.emptyHint')}
+        </p>
       </div>
     </div>
   );

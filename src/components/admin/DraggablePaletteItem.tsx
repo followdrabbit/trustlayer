@@ -118,7 +118,7 @@ export function PaletteItemDragOverlay({ type }: { type: DashboardComponentType 
         <p className="text-xs text-muted-foreground">{meta.defaultWidth}×{meta.defaultHeight}</p>
       </div>
       <Badge variant="default" className="ml-auto">
-        Soltar no canvas
+        {t('canvasEditor.canvas.dropHere')}
       </Badge>
     </div>
   );

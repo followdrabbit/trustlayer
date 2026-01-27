@@ -2915,5 +2915,123 @@
       "processingError": "Error al procesar archivo CSV",
       "missingFields": "Campos faltantes en archivo: {{fields}}"
     }
+  },
+  "canvasEditor": {
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "remove": "Eliminar",
+    "hidden": "Oculto",
+    "undone": "Deshecho",
+    "redone": "Rehecho",
+    "changeReverted": "Cambio revertido",
+    "changeReapplied": "Cambio reaplicado",
+    "toolbar": {
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "snapToGrid": "Ajustar a la Cuadrícula",
+      "showGrid": "Mostrar Cuadrícula",
+      "showSnapLines": "Líneas de Alineación",
+      "minimap": "Minimapa",
+      "zoomIn": "Aumentar Zoom",
+      "zoomOut": "Reducir Zoom",
+      "resetZoom": "Restablecer Zoom",
+      "palette": "Paleta",
+      "alignLeft": "Alinear a la Izquierda",
+      "alignCenter": "Centrar Horizontalmente",
+      "alignRight": "Alinear a la Derecha",
+      "alignTop": "Alinear Arriba",
+      "alignMiddle": "Centrar Verticalmente",
+      "alignBottom": "Alinear Abajo",
+      "distributeHorizontally": "Distribuir Horizontalmente",
+      "distributeVertically": "Distribuir Verticalmente"
+    },
+    "canvas": {
+      "dropHere": "Suelte aquí para añadir",
+      "empty": "Lienzo vacío",
+      "emptyHint": "Arrastre componentes desde la paleta lateral para comenzar"
+    },
+    "componentCount": "{{count}} componente(s)"
+  },
+  "componentPalette": {
+    "title": "Paleta de Componentes",
+    "search": "Buscar componentes...",
+    "searchResults": "{{count}} resultado(s)",
+    "noResults": "No se encontraron componentes",
+    "favorites": "Favoritos",
+    "recentlyUsed": "Usados Recientemente",
+    "addToFavorites": "Añadir a favoritos",
+    "removeFromFavorites": "Quitar de favoritos",
+    "selectTag": "Seleccione una etiqueta",
+    "allTagsApplied": "Todas las etiquetas ya fueron aplicadas",
+    "descriptions": {
+      "kpi_card": "Muestra métricas numéricas de forma destacada",
+      "chart_bar": "Gráfico de barras para comparaciones",
+      "chart_line": "Gráfico de líneas para tendencias",
+      "chart_pie": "Gráfico circular para proporciones",
+      "chart_radar": "Gráfico radar para múltiples dimensiones",
+      "chart_area": "Gráfico de área para volúmenes",
+      "gaps_list": "Lista de brechas y vulnerabilidades",
+      "roadmap_grid": "Hoja de ruta de mejoras",
+      "framework_selector": "Selector de frameworks",
+      "domain_switcher": "Alternador de dominios",
+      "period_comparison": "Comparación entre períodos",
+      "maturity_trend": "Tendencia de madurez",
+      "domain_indicators": "Indicadores por dominio"
+    }
+  },
+  "integrations": {
+    "title": "Integraciones",
+    "aiProviders": {
+      "title": "Proveedores de IA",
+      "description": "Configure los proveedores de IA para el asistente inteligente"
+    },
+    "securityIntegrations": {
+      "title": "Integraciones de Seguridad",
+      "description": "Conéctese a sistemas SIEM y otras herramientas de seguridad"
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Configure webhooks para recibir notificaciones de eventos del sistema",
+      "addNew": "Añadir Nuevo Webhook"
+    },
+    "status": {
+      "connected": "Conectado",
+      "disconnected": "Desconectado",
+      "error": "Error"
+    },
+    "actions": {
+      "configure": "Configurar",
+      "toggleEnabled": "Integración {{status}}",
+      "enabled": "activada",
+      "disabled": "desactivada"
+    },
+    "dialog": {
+      "title": "Configurar {{name}}",
+      "description": "Configure las credenciales y opciones para esta integración",
+      "apiKey": "API Key",
+      "endpoint": "Endpoint URL (opcional)",
+      "model": "Modelo",
+      "selectModel": "Seleccione un modelo",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saveSuccess": "Configuración guardada exitosamente"
+    },
+    "descriptions": {
+      "openai": "Integración con GPT-4 y otros modelos OpenAI para el asistente de IA",
+      "anthropic": "Integración con Claude para análisis avanzado de seguridad",
+      "siem": "Envío de logs de auditoría a sistemas SIEM externos",
+      "webhook": "Notificaciones via webhook para eventos del sistema"
+    }
+  },
+  "versionTags": {
+    "title": "Etiquetas",
+    "add": "Añadir",
+    "selectTag": "Seleccione una etiqueta",
+    "allTagsApplied": "Todas las etiquetas ya fueron aplicadas",
+    "noTagsApplied": "Ninguna etiqueta aplicada",
+    "tagAdded": "Etiqueta añadida",
+    "tagRemoved": "Etiqueta eliminada",
+    "addError": "Error al añadir etiqueta",
+    "removeError": "Error al eliminar etiqueta"
   }
 }

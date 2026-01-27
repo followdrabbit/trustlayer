@@ -49,7 +49,7 @@ export function DroppableCanvas({ children, layoutColumns, isEmpty, isOver }: Dr
                 <Target className="h-8 w-8" />
               </motion.div>
               <p className="font-medium text-sm">
-                {t('admin.dashboards.canvas.dropHere', 'Solte aqui para adicionar')}
+                {t('canvasEditor.canvas.dropHere')}
               </p>
             </div>
           </motion.div>
@@ -61,10 +61,10 @@ export function DroppableCanvas({ children, layoutColumns, isEmpty, isOver }: Dr
         <div className="h-full flex flex-col items-center justify-center p-8">
           <Plus className="h-12 w-12 text-muted-foreground/30 mb-4" />
           <h3 className="text-lg font-medium text-muted-foreground mb-2">
-            {t('admin.dashboards.canvas.empty', 'Canvas vazio')}
+            {t('canvasEditor.canvas.empty')}
           </h3>
           <p className="text-sm text-muted-foreground/70 text-center max-w-xs">
-            {t('admin.dashboards.canvas.emptyHint', 'Arraste componentes da paleta lateral ou clique para adicionar')}
+            {t('canvasEditor.canvas.emptyHint')}
           </p>
         </div>
       ) : (
