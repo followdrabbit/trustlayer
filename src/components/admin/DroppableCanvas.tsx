@@ -49,7 +49,7 @@ export function DroppableCanvas({ children, layoutColumns, isEmpty, isOver }: Dr
                 <Target className="h-8 w-8" />
               </motion.div>
               <p className="font-medium text-sm">
-                {t('canvasEditor.canvas.dropHere')}
+                {t('admin.dashboardsPanel.canvas.dropHere')}
               </p>
             </div>
           </motion.div>

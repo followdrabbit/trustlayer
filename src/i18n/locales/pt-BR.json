@@ -1428,6 +1428,68 @@
     "totalQuestions": "Total de questões",
     "dashboards": "Dashboards",
     "dashboardsDesc": "Crie e configure dashboards personalizados para diferentes personas",
+    "dashboardsPanel": {
+      "config": {
+        "title": "Configuração",
+        "noSelection": "Nenhum componente selecionado",
+        "selectHint": "Clique em um componente para configurá-lo",
+        "appearance": "Aparência",
+        "customTitle": "Título personalizado",
+        "visible": "Visível no dashboard",
+        "accentColor": "Cor de destaque",
+        "size": "Tamanho",
+        "quickSizes": "Tamanhos rápidos",
+        "fullWidth": "Largura total",
+        "width": "Largura",
+        "height": "Altura",
+        "data": "Dados",
+        "kpiMetric": "Métrica a exibir",
+        "showTrend": "Mostrar tendência",
+        "showLegend": "Mostrar legenda",
+        "showGrid": "Mostrar grid",
+        "animate": "Animações",
+        "itemsToShow": "Itens a exibir",
+        "showPriority": "Mostrar prioridade",
+        "dataHint": "Os dados serão carregados automaticamente do assessment ativo quando o dashboard for visualizado.",
+        "autoSave": "As alterações são aplicadas automaticamente",
+        "items": "{{count}} itens",
+        "sizePreset": {
+          "1x1": "1×1",
+          "2x1": "2×1",
+          "1x2": "1×2",
+          "2x2": "2×2",
+          "full": "Largura total"
+        },
+        "colors": {
+          "default": "Padrão",
+          "blue": "Azul",
+          "green": "Verde",
+          "orange": "Laranja",
+          "purple": "Roxo",
+          "red": "Vermelho",
+          "cyan": "Ciano"
+        },
+        "metrics": {
+          "overallScore": "Score Geral",
+          "maturityLevel": "Nível de Maturidade",
+          "coverage": "Cobertura",
+          "criticalGaps": "Gaps Críticos",
+          "evidenceReadiness": "Prontidão de Evidências"
+        }
+      },
+      "preview": {
+        "untitled": "Dashboard sem nome",
+        "noComponents": "Adicione componentes para visualizar o preview",
+        "domain": "Domínio",
+        "frameworks": "Frameworks",
+        "export": "Exportar",
+        "layoutInfo": "{{columns}} colunas • gap {{gap}}px",
+        "visibleComponents": "{{count}} componentes visíveis"
+      },
+      "canvas": {
+        "dropHere": "Solte aqui para adicionar"
+      }
+    },
     "branding": {
       "title": "Identidade Visual",
       "appName": "Nome da Aplicação",
