@@ -32,6 +32,7 @@ import {
   AdminOverview,
   AdminUsage,
   AdminContent,
+  AdminData,
   AdminAI,
   AdminSIEM,
   AdminUsers,
@@ -116,6 +117,7 @@ function AppContent() {
             <Route path="usage" element={<AdminUsage />} />
             <Route path="dashboards" element={<AdminDashboards />} />
             <Route path="content" element={<AdminContent />} />
+            <Route path="data" element={<AdminData />} />
             <Route path="ai" element={<AdminAI />} />
             <Route path="siem" element={<AdminSIEM />} />
             <Route path="users" element={<AdminUsers />} />

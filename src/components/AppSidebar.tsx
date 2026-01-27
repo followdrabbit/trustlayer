@@ -180,6 +180,7 @@ export function AppSidebar() {
     { path: '/admin', label: t('admin.overview', 'Visão Geral'), icon: Shield, description: t('admin.overviewDesc', 'Painel principal') },
     { path: '/admin/usage', label: t('admin.usage', 'Uso'), icon: BarChart3, description: t('admin.usageDesc', 'Estatísticas e métricas') },
     { path: '/admin/dashboards', label: t('admin.dashboards', 'Dashboards'), icon: LayoutDashboard, description: t('admin.dashboardsDesc', 'Personalizar dashboards') },
+    { path: '/admin/data', label: t('admin.data.title', 'Dados'), icon: Database, description: t('admin.data.description', 'Coleções e métricas') },
     { path: '/admin/content', label: t('admin.content', 'Conteúdo'), icon: BookMarked, description: t('admin.contentDesc', 'Domínios e frameworks') },
     { path: '/admin/ai', label: t('admin.ai', 'Assistente IA'), icon: Bot, description: t('admin.aiDesc', 'Provedores de IA') },
     { path: '/admin/siem', label: t('admin.siem', 'SIEM'), icon: Server, description: t('admin.siemDesc', 'Integrações SIEM') },

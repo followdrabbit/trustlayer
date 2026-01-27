@@ -1,6 +1,7 @@
 export { default as AdminOverview } from './AdminOverview';
 export { default as AdminUsage } from './AdminUsage';
 export { default as AdminContent } from './AdminContent';
+export { default as AdminData } from './AdminData';
 export { default as AdminAI } from './AdminAI';
 export { default as AdminSIEM } from './AdminSIEM';
 export { default as AdminUsers } from './AdminUsers';

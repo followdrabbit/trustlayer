@@ -1426,6 +1426,14 @@
     "availableFrameworks": "Available frameworks",
     "questions": "Questions",
     "totalQuestions": "Total questions",
+    "data": {
+      "title": "Data Management",
+      "description": "Configure collections, domains, metrics and import integrations",
+      "collections": "Collections",
+      "domains": "Domains",
+      "metrics": "Metrics",
+      "integrations": "Integrations"
+    },
     "dashboards": "Dashboards",
     "dashboardsDesc": "Create and configure custom dashboards for different personas",
     "dashboardsPanel": {

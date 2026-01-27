@@ -1426,6 +1426,14 @@
     "availableFrameworks": "Frameworks disponíveis",
     "questions": "Questões",
     "totalQuestions": "Total de questões",
+    "data": {
+      "title": "Gestão de Dados",
+      "description": "Configure coleções, domínios, métricas e integrações de importação",
+      "collections": "Coleções",
+      "domains": "Domínios",
+      "metrics": "Métricas",
+      "integrations": "Integrações"
+    },
     "dashboards": "Dashboards",
     "dashboardsDesc": "Crie e configure dashboards personalizados para diferentes personas",
     "dashboardsPanel": {

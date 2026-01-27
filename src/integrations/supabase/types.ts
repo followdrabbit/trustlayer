@@ -398,6 +398,59 @@ export type Database = {
         }
         Relationships: []
       }
+      collection_api_keys: {
+        Row: {
+          collection_id: string
+          created_at: string | null
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          permissions: Json
+          updated_at: string | null
+        }
+        Insert: {
+          collection_id: string
+          created_at?: string | null
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          permissions?: Json
+          updated_at?: string | null
+        }
+        Update: {
+          collection_id?: string
+          created_at?: string | null
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          permissions?: Json
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collection_api_keys_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "data_collections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       control_assessments: {
         Row: {
           actual_value: Json | null
@@ -867,47 +920,68 @@ export type Database = {
       }
       data_collections: {
         Row: {
+          api_key_hash: string | null
           collection_type: string | null
           created_at: string | null
           description: string | null
           domain_id: string | null
           id: string
+          import_config: Json | null
           is_enabled: boolean | null
+          last_import_at: string | null
+          last_import_record_count: number | null
+          last_import_status: string | null
           last_sync_at: string | null
           name: string
           record_count: number | null
+          s3_config: Json | null
           schema: Json | null
           settings: Json | null
+          sync_schedule: string | null
           updated_at: string | null
           user_id: string
         }
         Insert: {
+          api_key_hash?: string | null
           collection_type?: string | null
           created_at?: string | null
           description?: string | null
           domain_id?: string | null
           id?: string
+          import_config?: Json | null
           is_enabled?: boolean | null
+          last_import_at?: string | null
+          last_import_record_count?: number | null
+          last_import_status?: string | null
           last_sync_at?: string | null
           name: string
           record_count?: number | null
+          s3_config?: Json | null
           schema?: Json | null
           settings?: Json | null
+          sync_schedule?: string | null
           updated_at?: string | null
           user_id: string
         }
         Update: {
+          api_key_hash?: string | null
           collection_type?: string | null
           created_at?: string | null
           description?: string | null
           domain_id?: string | null
           id?: string
+          import_config?: Json | null
           is_enabled?: boolean | null
+          last_import_at?: string | null
+          last_import_record_count?: number | null
+          last_import_status?: string | null
           last_sync_at?: string | null
           name?: string
           record_count?: number | null
+          s3_config?: Json | null
           schema?: Json | null
           settings?: Json | null
+          sync_schedule?: string | null
           updated_at?: string | null
           user_id?: string
         }
@@ -930,7 +1004,10 @@ export type Database = {
           external_id: string | null
           external_source: string | null
           id: string
+          import_log_id: string | null
           score: number | null
+          source_file_path: string | null
+          source_row_number: number | null
           status: string | null
           tags: string[] | null
           updated_at: string | null
@@ -944,7 +1021,10 @@ export type Database = {
           external_id?: string | null
           external_source?: string | null
           id?: string
+          import_log_id?: string | null
           score?: number | null
+          source_file_path?: string | null
+          source_row_number?: number | null
           status?: string | null
           tags?: string[] | null
           updated_at?: string | null
@@ -958,7 +1038,10 @@ export type Database = {
           external_id?: string | null
           external_source?: string | null
           id?: string
+          import_log_id?: string | null
           score?: number | null
+          source_file_path?: string | null
+          source_row_number?: number | null
           status?: string | null
           tags?: string[] | null
           updated_at?: string | null
@@ -970,6 +1053,13 @@ export type Database = {
             columns: ["collection_id"]
             isOneToOne: false
             referencedRelation: "data_collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "data_records_import_log_id_fkey"
+            columns: ["import_log_id"]
+            isOneToOne: false
+            referencedRelation: "import_logs"
             referencedColumns: ["id"]
           },
         ]
@@ -1156,6 +1246,62 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      import_logs: {
+        Row: {
+          collection_id: string
+          completed_at: string | null
+          created_at: string | null
+          error_count: number | null
+          errors: Json | null
+          file_name: string | null
+          id: string
+          import_type: string
+          metadata: Json | null
+          record_count: number | null
+          started_at: string | null
+          status: string
+          triggered_by: string | null
+        }
+        Insert: {
+          collection_id: string
+          completed_at?: string | null
+          created_at?: string | null
+          error_count?: number | null
+          errors?: Json | null
+          file_name?: string | null
+          id?: string
+          import_type: string
+          metadata?: Json | null
+          record_count?: number | null
+          started_at?: string | null
+          status?: string
+          triggered_by?: string | null
+        }
+        Update: {
+          collection_id?: string
+          completed_at?: string | null
+          created_at?: string | null
+          error_count?: number | null
+          errors?: Json | null
+          file_name?: string | null
+          id?: string
+          import_type?: string
+          metadata?: Json | null
+          record_count?: number | null
+          started_at?: string | null
+          status?: string
+          triggered_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_logs_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "data_collections"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       maturity_snapshots: {
         Row: {
@@ -1426,6 +1572,60 @@ export type Database = {
           subcat_id?: string | null
           tags?: string[] | null
           version_number?: number
+        }
+        Relationships: []
+      }
+      s3_integrations: {
+        Row: {
+          access_key_encrypted: string | null
+          bucket_name: string
+          created_at: string | null
+          created_by: string | null
+          endpoint_url: string | null
+          id: string
+          is_enabled: boolean | null
+          last_sync_at: string | null
+          last_sync_status: string | null
+          name: string
+          prefix_path: string | null
+          provider: string
+          region: string | null
+          secret_key_encrypted: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          access_key_encrypted?: string | null
+          bucket_name: string
+          created_at?: string | null
+          created_by?: string | null
+          endpoint_url?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          last_sync_at?: string | null
+          last_sync_status?: string | null
+          name: string
+          prefix_path?: string | null
+          provider?: string
+          region?: string | null
+          secret_key_encrypted?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          access_key_encrypted?: string | null
+          bucket_name?: string
+          created_at?: string | null
+          created_by?: string | null
+          endpoint_url?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          last_sync_at?: string | null
+          last_sync_status?: string | null
+          name?: string
+          prefix_path?: string | null
+          provider?: string
+          region?: string | null
+          secret_key_encrypted?: string | null
+          updated_at?: string | null
         }
         Relationships: []
       }
