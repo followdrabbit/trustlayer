@@ -58,13 +58,7 @@ const TEMPLATE_COLORS = [
   'primary', 'blue', 'green', 'orange', 'purple', 'red', 'cyan', 'pink',
 ];
 
-const TEMPLATE_CATEGORIES = [
-  { value: 'executive', label: 'Executivo' },
-  { value: 'operational', label: 'Operacional' },
-  { value: 'technical', label: 'Técnico' },
-  { value: 'compliance', label: 'Compliance' },
-  { value: 'custom', label: 'Personalizado' },
-];
+const TEMPLATE_CATEGORY_KEYS = ['executive', 'operational', 'technical', 'compliance', 'custom'];
 
 export function SaveTemplateDialog({
   open,
@@ -90,7 +84,7 @@ export function SaveTemplateDialog({
 
   const handleSave = async () => {
     if (!formData.name.trim()) {
-      toast.error('Nome obrigatório', { description: 'Informe um nome para o template' });
+      toast.error(t('templateDialog.templateNameRequired'), { description: t('templateDialog.templateNameRequiredDesc') });
       return;
     }
 
@@ -98,7 +92,7 @@ export function SaveTemplateDialog({
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        toast.error('Erro de autenticação', { description: 'Faça login para salvar templates' });
+        toast.error(t('templateDialog.authError'), { description: t('templateDialog.authErrorDesc') });
         return;
       }
 
@@ -138,8 +132,8 @@ export function SaveTemplateDialog({
 
       if (error) throw error;
 
-      toast.success('Template salvo!', {
-        description: `"${formData.name}" foi salvo com sucesso`,
+      toast.success(t('templateDialog.templateSaved'), {
+        description: t('templateDialog.templateSavedDesc', { name: formData.name }),
       });
       
       onOpenChange(false);
@@ -156,7 +150,7 @@ export function SaveTemplateDialog({
       });
     } catch (error: any) {
       console.error('Error saving template:', error);
-      toast.error('Erro ao salvar', { description: error.message });
+      toast.error(t('templateDialog.saveError'), { description: error.message });
     } finally {
       setIsSaving(false);
     }
@@ -168,33 +162,33 @@ export function SaveTemplateDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <LayoutTemplate className="h-5 w-5 text-primary" />
-            Salvar como Template
+            {t('templateDialog.saveTitle')}
           </DialogTitle>
           <DialogDescription>
-            Salve o layout atual como um template reutilizável para criar novos dashboards rapidamente.
+            {t('templateDialog.saveDescription')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           {/* Name */}
           <div className="space-y-2">
-            <Label htmlFor="template-name">Nome do Template *</Label>
+            <Label htmlFor="template-name">{t('templateDialog.templateName')} *</Label>
             <Input
               id="template-name"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="Ex: Dashboard Executivo Completo"
+              placeholder={t('templateDialog.templateNamePlaceholder')}
             />
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <Label htmlFor="template-description">Descrição</Label>
+            <Label htmlFor="template-description">{t('templateDialog.templateDescription')}</Label>
             <Textarea
               id="template-description"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Descreva o propósito e uso deste template..."
+              placeholder={t('templateDialog.templateDescriptionPlaceholder')}
               rows={2}
             />
           </div>
@@ -203,19 +197,19 @@ export function SaveTemplateDialog({
           <div className="space-y-2">
             <Label className="flex items-center gap-2">
               <Tag className="h-4 w-4" />
-              Categoria
+              {t('templateDialog.category')}
             </Label>
             <Select
               value={formData.category}
               onValueChange={(value) => setFormData({ ...formData, category: value })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Selecione uma categoria" />
+                <SelectValue placeholder={t('templateDialog.selectCategory')} />
               </SelectTrigger>
               <SelectContent>
-                {TEMPLATE_CATEGORIES.map((cat) => (
-                  <SelectItem key={cat.value} value={cat.value}>
-                    {cat.label}
+                {TEMPLATE_CATEGORY_KEYS.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    {t(`templateDialog.categories.${cat}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -227,7 +221,7 @@ export function SaveTemplateDialog({
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
                 <Palette className="h-4 w-4" />
-                Ícone
+                {t('templateDialog.icon')}
               </Label>
               <div className="flex flex-wrap gap-1.5">
                 {TEMPLATE_ICONS.slice(0, 5).map((icon) => (
@@ -249,7 +243,7 @@ export function SaveTemplateDialog({
             </div>
 
             <div className="space-y-2">
-              <Label>Cor</Label>
+              <Label>{t('templateDialog.color')}</Label>
               <div className="flex flex-wrap gap-1.5">
                 {TEMPLATE_COLORS.slice(0, 5).map((color) => (
                   <button
@@ -283,12 +277,12 @@ export function SaveTemplateDialog({
               )}
               <div>
                 <p className="text-sm font-medium">
-                  {formData.isPublic ? 'Template Público' : 'Template Privado'}
+                  {formData.isPublic ? t('templateDialog.publicTemplate') : t('templateDialog.privateTemplate')}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {formData.isPublic
-                    ? 'Outros usuários poderão usar este template'
-                    : 'Apenas você terá acesso a este template'}
+                    ? t('templateDialog.publicDescription')
+                    : t('templateDialog.privateDescription')}
                 </p>
               </div>
             </div>
@@ -300,29 +294,29 @@ export function SaveTemplateDialog({
 
           {/* Preview info */}
           <div className="p-3 rounded-lg border bg-card">
-            <p className="text-xs text-muted-foreground mb-2">Conteúdo do template:</p>
+            <p className="text-xs text-muted-foreground mb-2">{t('templateDialog.templateContent')}</p>
             <div className="flex flex-wrap gap-2">
-              <Badge variant="outline">{components.length} componentes</Badge>
-              <Badge variant="outline">{layoutConfig.columns} colunas</Badge>
-              <Badge variant="secondary">Gap: {layoutConfig.gap}</Badge>
+              <Badge variant="outline">{components.length} {t('templateDialog.components')}</Badge>
+              <Badge variant="outline">{layoutConfig.columns} {t('templateDialog.columns')}</Badge>
+              <Badge variant="secondary">{t('templateDialog.gap')}: {layoutConfig.gap}</Badge>
             </div>
           </div>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t('common.cancel')}
           </Button>
           <Button onClick={handleSave} disabled={isSaving}>
             {isSaving ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Salvando...
+                {t('templateDialog.saving')}
               </>
             ) : (
               <>
                 <Save className="h-4 w-4 mr-2" />
-                Salvar Template
+                {t('templateDialog.saveTemplate')}
               </>
             )}
           </Button>
