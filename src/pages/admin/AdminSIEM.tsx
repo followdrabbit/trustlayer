@@ -15,7 +15,7 @@ export default function AdminSIEM() {
           icon={Server}
           title={t('siem.title', 'Integrações SIEM')}
           description={t('admin.siemDescFull', 'Integrações com sistemas SIEM e monitoramento de eventos')}
-          iconClassName="text-orange-600 bg-orange-500/10 dark:text-orange-400"
+          iconClassName="text-warning bg-warning/20"
         />
       </StaggerItem>
       <StaggerItem>

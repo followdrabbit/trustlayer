@@ -41,12 +41,13 @@ interface ChartAnnotationsProps {
   onAnnotationsChange?: (annotations: ChartAnnotation[]) => void;
 }
 
+// Annotation types with CSS variable colors for theme compatibility
 const annotationTypes = [
-  { value: 'milestone', label: 'Marco', icon: Flag, color: '#3b82f6' },
-  { value: 'audit', label: 'Auditoria', icon: FileText, color: '#8b5cf6' },
-  { value: 'event', label: 'Evento', icon: Calendar, color: '#10b981' },
-  { value: 'release', label: 'Release', icon: Rocket, color: '#f59e0b' },
-  { value: 'incident', label: 'Incidente', icon: AlertTriangle, color: '#ef4444' },
+  { value: 'milestone', label: 'Marco', icon: Flag, color: 'hsl(var(--primary))' },
+  { value: 'audit', label: 'Auditoria', icon: FileText, color: 'hsl(var(--accent))' },
+  { value: 'event', label: 'Evento', icon: Calendar, color: 'hsl(var(--success))' },
+  { value: 'release', label: 'Release', icon: Rocket, color: 'hsl(var(--warning))' },
+  { value: 'incident', label: 'Incidente', icon: AlertTriangle, color: 'hsl(var(--destructive))' },
 ];
 
 export default function ChartAnnotations({ securityDomainId, onAnnotationsChange }: ChartAnnotationsProps) {

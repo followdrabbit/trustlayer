@@ -325,8 +325,8 @@ export function DomainIndicatorsTrendChart({ securityDomainId, className }: Doma
                 <div className="text-[10px] text-muted-foreground truncate">{indicator.label}</div>
                 <div className={cn(
                   "text-sm font-semibold flex items-center justify-center gap-1",
-                  trend.direction === 'up' && "text-green-600",
-                  trend.direction === 'down' && "text-red-600",
+                  trend.direction === 'up' && "text-success",
+                  trend.direction === 'down' && "text-destructive",
                   trend.direction === 'stable' && "text-muted-foreground"
                 )}>
                   {trend.direction === 'up' && <TrendingUp className="h-3 w-3" />}

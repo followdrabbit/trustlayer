@@ -28,10 +28,10 @@ interface CanvasMinimapProps {
 }
 
 const categoryColors: Record<string, string> = {
-  kpi: 'bg-blue-500',
-  chart: 'bg-green-500',
-  list: 'bg-orange-500',
-  control: 'bg-purple-500',
+  kpi: 'bg-primary',
+  chart: 'bg-success',
+  list: 'bg-warning',
+  control: 'bg-accent',
 };
 
 export function CanvasMinimap({

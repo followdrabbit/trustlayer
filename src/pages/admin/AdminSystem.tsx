@@ -15,7 +15,7 @@ export default function AdminSystem() {
           icon={Settings2}
           title={t('admin.systemTitle', 'Configurações do Sistema')}
           description={t('admin.systemDescFull', 'Configurações gerais, segurança, webhooks e feature flags')}
-          iconClassName="text-slate-600 bg-slate-500/10 dark:text-slate-400"
+          iconClassName="text-muted-foreground bg-muted"
         />
       </StaggerItem>
       <StaggerItem>

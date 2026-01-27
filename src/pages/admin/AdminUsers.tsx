@@ -14,7 +14,7 @@ export default function AdminUsers() {
           icon={Users}
           title={t('admin.usersTitle', 'Gestão de Usuários')}
           description={t('admin.usersDescFull', 'Gerencie usuários, papéis e permissões de acesso')}
-          iconClassName="text-cyan-600 bg-cyan-500/10 dark:text-cyan-400"
+          iconClassName="text-secondary-foreground bg-secondary"
         />
       </StaggerItem>
       <StaggerItem>

@@ -300,8 +300,8 @@ export default function Assessment() {
                 </span>
                 <span className={cn(
                   "text-xs px-2 py-0.5 rounded-full font-medium",
-                  metrics.coverage === 1 ? "bg-green-100 text-green-700" :
-                  metrics.coverage >= 0.5 ? "bg-yellow-100 text-yellow-700" :
+                  metrics.coverage === 1 ? "bg-success/20 text-success" :
+                  metrics.coverage >= 0.5 ? "bg-warning/20 text-warning" :
                   "bg-muted text-muted-foreground"
                 )}>
                   {Math.round(metrics.coverage * 100)}%
@@ -402,10 +402,10 @@ export default function Assessment() {
                       variant="outline" 
                       className={cn(
                         "text-[10px] uppercase",
-                        subcat.criticality === 'Critical' && "border-red-300 text-red-700 bg-red-50 dark:bg-red-950 dark:text-red-300",
-                        subcat.criticality === 'High' && "border-orange-300 text-orange-700 bg-orange-50 dark:bg-orange-950 dark:text-orange-300",
-                        subcat.criticality === 'Medium' && "border-blue-300 text-blue-700 bg-blue-50 dark:bg-blue-950 dark:text-blue-300",
-                        subcat.criticality === 'Low' && "border-gray-300 text-gray-600 bg-gray-50 dark:bg-gray-800 dark:text-gray-300"
+                        subcat.criticality === 'Critical' && "border-destructive/30 text-destructive bg-destructive/10",
+                        subcat.criticality === 'High' && "border-warning/30 text-warning bg-warning/10",
+                        subcat.criticality === 'Medium' && "border-primary/30 text-primary bg-primary/10",
+                        subcat.criticality === 'Low' && "border-muted text-muted-foreground bg-muted"
                       )}
                     >
                       {subcat.criticality === 'Critical' ? t('assessment.critical') :
@@ -436,9 +436,9 @@ export default function Assessment() {
                             "group rounded-lg border bg-card transition-all duration-200",
                             "hover:shadow-md scroll-mt-52",
                             hasResponse ? "border-l-4" : "border-l-4 border-l-muted",
-                            answerStatus === 'answered' && "border-l-green-500",
-                            answerStatus === 'partial' && "border-l-yellow-500",
-                            answerStatus === 'negative' && "border-l-red-400",
+                            answerStatus === 'answered' && "border-l-success",
+                            answerStatus === 'partial' && "border-l-warning",
+                            answerStatus === 'negative' && "border-l-destructive",
                             highlightedQuestionId === q.questionId && "ring-2 ring-primary ring-offset-2 animate-pulse"
                           )}
                         >
@@ -448,10 +448,10 @@ export default function Assessment() {
                               <div className={cn(
                                 "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium flex-shrink-0",
                                 hasResponse 
-                                  ? answerStatus === 'answered' ? "bg-green-100 text-green-700" :
-                                    answerStatus === 'partial' ? "bg-yellow-100 text-yellow-700" :
-                                    answerStatus === 'negative' ? "bg-red-100 text-red-700" :
-                                    "bg-gray-100 text-gray-600"
+                                  ? answerStatus === 'answered' ? "bg-success/20 text-success" :
+                                    answerStatus === 'partial' ? "bg-warning/20 text-warning" :
+                                    answerStatus === 'negative' ? "bg-destructive/20 text-destructive" :
+                                    "bg-muted text-muted-foreground"
                                   : "bg-muted text-muted-foreground"
                               )}>
                                 {idx + 1}
@@ -491,10 +491,10 @@ export default function Assessment() {
                                         "py-2.5 px-3 text-sm font-medium rounded-lg border-2 transition-all duration-150",
                                         "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50",
                                         answer?.response === opt.value 
-                                          ? opt.value === 'Sim' ? "border-green-500 bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300" :
-                                            opt.value === 'Parcial' ? "border-yellow-500 bg-yellow-50 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-300" :
-                                            opt.value === 'Não' ? "border-red-500 bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300" :
-                                            "border-gray-400 bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                                          ? opt.value === 'Sim' ? "border-success bg-success/10 text-success" :
+                                            opt.value === 'Parcial' ? "border-warning bg-warning/10 text-warning" :
+                                            opt.value === 'Não' ? "border-destructive bg-destructive/10 text-destructive" :
+                                            "border-muted-foreground bg-muted text-muted-foreground"
                                           : "border-transparent bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
                                       )}
                                     >

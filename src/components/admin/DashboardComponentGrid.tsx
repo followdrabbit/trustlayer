@@ -97,10 +97,10 @@ function SortableComponentItem({
   };
 
   const categoryColors: Record<string, string> = {
-    kpi: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
-    chart: 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20',
-    list: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20',
-    control: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
+    kpi: 'bg-primary/10 text-primary border-primary/20',
+    chart: 'bg-success/20 text-success border-success/30',
+    list: 'bg-warning/20 text-warning border-warning/30',
+    control: 'bg-accent/50 text-accent-foreground border-accent',
   };
 
   return (

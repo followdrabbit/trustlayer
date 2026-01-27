@@ -26,8 +26,8 @@ interface StatsGridProps {
 const colorClasses: Record<string, string> = {
   default: 'text-foreground',
   primary: 'text-primary',
-  success: 'text-green-600 dark:text-green-400',
-  warning: 'text-amber-600 dark:text-amber-400',
+  success: 'text-success',
+  warning: 'text-warning',
   destructive: 'text-destructive',
   muted: 'text-muted-foreground',
 };
@@ -35,8 +35,8 @@ const colorClasses: Record<string, string> = {
 const iconBgClasses: Record<string, string> = {
   default: 'bg-muted',
   primary: 'bg-primary/10',
-  success: 'bg-green-100 dark:bg-green-900/30',
-  warning: 'bg-amber-100 dark:bg-amber-900/30',
+  success: 'bg-success/20',
+  warning: 'bg-warning/20',
   destructive: 'bg-destructive/10',
   muted: 'bg-muted/50',
 };
@@ -139,7 +139,7 @@ export function StatsGrid({
                   {stat.trend && (
                     <div className={cn(
                       "text-xs mt-1 flex items-center gap-1",
-                      stat.trend.isPositive ? "text-green-600" : "text-red-600"
+                      stat.trend.isPositive ? "text-success" : "text-destructive"
                     )}>
                       <span>{stat.trend.isPositive ? '↑' : '↓'}</span>
                       <span>{Math.abs(stat.trend.value)}%</span>

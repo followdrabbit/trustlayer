@@ -52,24 +52,25 @@ const componentIcons: Record<DashboardComponentType, React.ElementType> = {
   domain_indicators: Activity,
 };
 
+// Color mapping - Using semantic theme tokens
 const colorClasses: Record<string, string> = {
   primary: 'bg-primary/10 border-primary/20 text-primary',
-  blue: 'bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400',
-  green: 'bg-green-500/10 border-green-500/20 text-green-600 dark:text-green-400',
-  purple: 'bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400',
-  orange: 'bg-orange-500/10 border-orange-500/20 text-orange-600 dark:text-orange-400',
-  red: 'bg-destructive/10 border-destructive/20 text-destructive',
-  yellow: 'bg-yellow-500/10 border-yellow-500/20 text-yellow-600 dark:text-yellow-400',
-  pink: 'bg-pink-500/10 border-pink-500/20 text-pink-600 dark:text-pink-400',
-  cyan: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-600 dark:text-cyan-400',
-  indigo: 'bg-indigo-500/10 border-indigo-500/20 text-indigo-600 dark:text-indigo-400',
+  blue: 'bg-primary/10 border-primary/20 text-primary',
+  green: 'bg-success/20 border-success/30 text-success',
+  purple: 'bg-accent/50 border-accent text-accent-foreground',
+  orange: 'bg-warning/20 border-warning/30 text-warning',
+  red: 'bg-destructive/20 border-destructive/30 text-destructive',
+  yellow: 'bg-warning/20 border-warning/30 text-warning',
+  pink: 'bg-accent/50 border-accent text-accent-foreground',
+  cyan: 'bg-secondary border-secondary text-secondary-foreground',
+  indigo: 'bg-accent/50 border-accent text-accent-foreground',
 };
 
 const categoryColors: Record<string, string> = {
-  kpi: 'bg-blue-500/20 text-blue-600 dark:text-blue-400',
-  chart: 'bg-green-500/20 text-green-600 dark:text-green-400',
-  list: 'bg-orange-500/20 text-orange-600 dark:text-orange-400',
-  control: 'bg-purple-500/20 text-purple-600 dark:text-purple-400',
+  kpi: 'bg-primary/20 text-primary',
+  chart: 'bg-success/20 text-success',
+  list: 'bg-warning/20 text-warning',
+  control: 'bg-accent/50 text-accent-foreground',
 };
 
 // Mock visualization for each category
