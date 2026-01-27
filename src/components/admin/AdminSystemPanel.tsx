@@ -221,10 +221,10 @@ export function AdminSystemPanel() {
 
       await Promise.all(upsertPromises);
       setSettings(settingsToSave);
-      toast.success('Configurações salvas com sucesso');
+      toast.success(t('admin.system.saveSuccess'));
     } catch (error) {
       console.error('Error saving settings:', error);
-      toast.error('Erro ao salvar configurações');
+      toast.error(t('admin.system.saveError'));
     } finally {
       setSaving(false);
     }
@@ -329,10 +329,10 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Globe className="h-5 w-5" />
-            Configurações Gerais
+            {t('admin.system.generalSettings')}
           </CardTitle>
           <CardDescription>
-            Configurações básicas do sistema
+            {t('admin.system.generalSettingsDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -499,7 +499,7 @@ export function AdminSystemPanel() {
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="default_language">Idioma Padrão</Label>
+              <Label htmlFor="default_language">{t('admin.system.defaultLanguage')}</Label>
               <Select 
                 value={settings.default_language} 
                 onValueChange={(value) => updateSetting('default_language', value)}
@@ -516,7 +516,7 @@ export function AdminSystemPanel() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="app_description">Descrição</Label>
+              <Label htmlFor="app_description">{t('admin.system.description')}</Label>
               <Textarea
                 id="app_description"
                 value={settings.app_description}
@@ -530,9 +530,9 @@ export function AdminSystemPanel() {
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Modo de Manutenção</Label>
+              <Label>{t('admin.system.maintenanceMode')}</Label>
               <p className="text-sm text-muted-foreground">
-                Quando ativado, apenas administradores podem acessar o sistema
+                {t('admin.system.maintenanceModeDesc')}
               </p>
             </div>
             <Switch
@@ -548,18 +548,18 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5" />
-            Segurança e Autenticação
+            {t('admin.system.securityAuth')}
           </CardTitle>
           <CardDescription>
-            Configurações de segurança e controle de acesso
+            {t('admin.system.securityAuthDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Permitir Cadastro</Label>
+              <Label>{t('admin.system.allowSignup')}</Label>
               <p className="text-sm text-muted-foreground">
-                Permitir que novos usuários se cadastrem
+                {t('admin.system.allowSignupDesc')}
               </p>
             </div>
             <Switch
@@ -572,9 +572,9 @@ export function AdminSystemPanel() {
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Verificação de Email</Label>
+              <Label>{t('admin.system.emailVerification')}</Label>
               <p className="text-sm text-muted-foreground">
-                Exigir verificação de email para novos usuários
+                {t('admin.system.emailVerificationDesc')}
               </p>
             </div>
             <Switch
@@ -587,7 +587,7 @@ export function AdminSystemPanel() {
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="max_login_attempts">Máximo de Tentativas de Login</Label>
+              <Label htmlFor="max_login_attempts">{t('admin.system.maxLoginAttempts')}</Label>
               <Input
                 id="max_login_attempts"
                 type="number"
@@ -599,7 +599,7 @@ export function AdminSystemPanel() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="session_timeout">Timeout de Sessão (horas)</Label>
+              <Label htmlFor="session_timeout">{t('admin.system.sessionTimeout')}</Label>
               <Input
                 id="session_timeout"
                 type="number"
@@ -618,10 +618,10 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ToggleLeft className="h-5 w-5" />
-            Recursos do Sistema
+            {t('admin.system.systemFeatures')}
           </CardTitle>
           <CardDescription>
-            Habilite ou desabilite recursos para todos os usuários. Quando desabilitado, o recurso aparecerá como indisponível para os usuários.
+            {t('admin.system.systemFeaturesDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -629,10 +629,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Bot className="h-4 w-4" />
-                Assistente de IA
+                {t('admin.system.aiAssistant')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Habilitar o assistente de IA para todos os usuários
+                {t('admin.system.aiAssistantDesc')}
               </p>
             </div>
             <Switch
@@ -647,10 +647,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Volume2 className="h-4 w-4" />
-                Síntese de Voz (TTS)
+                {t('admin.system.voiceTTS')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Permitir que usuários utilizem síntese de voz
+                {t('admin.system.voiceTTSDesc')}
               </p>
             </div>
             <Switch
@@ -665,10 +665,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Mic className="h-4 w-4" />
-                Reconhecimento de Voz (STT)
+                {t('admin.system.voiceSTT')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Permitir que usuários utilizem reconhecimento de voz
+                {t('admin.system.voiceSTTDesc')}
               </p>
             </div>
             <Switch
@@ -683,10 +683,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Server className="h-4 w-4" />
-                Integração SIEM
+                {t('admin.system.siemIntegration')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Habilitar integrações com sistemas SIEM
+                {t('admin.system.siemIntegrationDesc')}
               </p>
             </div>
             <Switch
@@ -702,10 +702,10 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Download className="h-5 w-5" />
-            Controles de Exportação
+            {t('admin.system.exportControls')}
           </CardTitle>
           <CardDescription>
-            Configure quais formatos de exportação estão disponíveis para os usuários
+            {t('admin.system.exportControlsDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -713,10 +713,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <FileSpreadsheet className="h-4 w-4" />
-                Exportação XLSX
+                {t('admin.system.exportXLSX')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Permitir exportação de dados em formato Excel
+                {t('admin.system.exportXLSXDesc')}
               </p>
             </div>
             <Switch
@@ -731,10 +731,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <FileText className="h-4 w-4" />
-                Exportação HTML
+                {t('admin.system.exportHTML')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Permitir exportação de relatórios em formato HTML
+                {t('admin.system.exportHTMLDesc')}
               </p>
             </div>
             <Switch
@@ -749,10 +749,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <FilePlus className="h-4 w-4" />
-                Exportação PDF
+                {t('admin.system.exportPDF')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Permitir exportação de relatórios em formato PDF
+                {t('admin.system.exportPDFDesc')}
               </p>
             </div>
             <Switch
@@ -768,10 +768,10 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <LayoutDashboard className="h-5 w-5" />
-            Acesso aos Dashboards
+            {t('admin.system.dashboardAccess')}
           </CardTitle>
           <CardDescription>
-            Controle quais dashboards estão disponíveis para os usuários
+            {t('admin.system.dashboardAccessDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -779,10 +779,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Users className="h-4 w-4" />
-                Dashboard Executivo
+                {t('admin.system.dashboardExecutive')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Visão consolidada para executivos e diretores
+                {t('admin.system.dashboardExecutiveDesc')}
               </p>
             </div>
             <Switch
@@ -797,10 +797,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Shield className="h-4 w-4" />
-                Dashboard GRC
+                {t('admin.system.dashboardGRC')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Visão detalhada para equipe de GRC
+                {t('admin.system.dashboardGRCDesc')}
               </p>
             </div>
             <Switch
@@ -815,10 +815,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Gauge className="h-4 w-4" />
-                Dashboard Especialista
+                {t('admin.system.dashboardSpecialist')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Visão técnica para especialistas em segurança
+                {t('admin.system.dashboardSpecialistDesc')}
               </p>
             </div>
             <Switch
@@ -834,10 +834,10 @@ export function AdminSystemPanel() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5" />
-            Domínios de Segurança
+            {t('admin.system.securityDomains')}
           </CardTitle>
           <CardDescription>
-            Controle quais domínios de segurança estão disponíveis para os usuários. Desabilitar um domínio impede que usuários iniciem novas avaliações nele.
+            {t('admin.system.securityDomainsDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -845,10 +845,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Bot className="h-4 w-4 text-[hsl(var(--chart-5))]" />
-                AI Security
+                {t('admin.system.domainAISecurity')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Segurança de IA: riscos de modelo, dados, runtime e governança
+                {t('admin.system.domainAISecurityDesc')}
               </p>
             </div>
             <Switch
@@ -863,10 +863,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Server className="h-4 w-4 text-[hsl(var(--chart-1))]" />
-                Cloud Security
+                {t('admin.system.domainCloudSecurity')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Segurança em nuvem: responsabilidade compartilhada, identidade e postura
+                {t('admin.system.domainCloudSecurityDesc')}
               </p>
             </div>
             <Switch
@@ -881,10 +881,10 @@ export function AdminSystemPanel() {
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
                 <Layers className="h-4 w-4 text-success" />
-                DevSecOps
+                {t('admin.system.domainDevSecOps')}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Segurança de desenvolvimento: AppSec, InfraSec, CI/CD e Pipeline Security
+                {t('admin.system.domainDevSecOpsDesc')}
               </p>
             </div>
             <Switch
@@ -1104,7 +1104,7 @@ export function AdminSystemPanel() {
           ) : (
             <Save className="h-4 w-4 mr-2" />
           )}
-          Salvar Configurações
+          {t('common.saveChanges')}
         </Button>
       </div>
     </div>
