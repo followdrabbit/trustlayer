@@ -138,7 +138,7 @@ function SchemaFieldForm({ field, index, onChange, onRemove }: SchemaFieldFormPr
           <div className="space-y-1">
             <Label className="text-xs">{t('dataCollections.schema.type', 'Tipo')}</Label>
             <Select 
-              value={field.type} 
+              value={field.type || 'text'} 
               onValueChange={(v) => onChange(index, { ...field, type: v as FieldDefinition['type'] })}
             >
               <SelectTrigger className="h-8 text-sm">
@@ -822,7 +822,7 @@ export function DataCollectionsPanel({ selectedDomainId }: DataCollectionsPanelP
                 <div className="grid gap-2">
                   <Label>{t('dataCollections.form.type', 'Tipo')}</Label>
                   <Select 
-                    value={formData.collection_type} 
+                    value={formData.collection_type || 'manual'} 
                     onValueChange={(v) => setFormData(prev => ({ ...prev, collection_type: v }))}
                   >
                     <SelectTrigger>
