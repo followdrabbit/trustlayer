@@ -8,6 +8,7 @@ import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { domains, maturityLevels } from '@/lib/dataset';
 import { frameworkCategoryLabels, frameworkCategoryColors, FrameworkCategoryId } from '@/lib/frameworkCategories';
+import { getResponseChartColor, getCriticalityChartColor, CHART_HSL_COLORS } from '@/lib/colorTokens';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from 'recharts';
 import { cn } from '@/lib/utils';
 import MaturityTrendChart from '@/components/MaturityTrendChart';
@@ -123,13 +124,13 @@ export default function DashboardSpecialist() {
     dist['Não respondido'] = allQuestions - answers.size;
 
     return [
-      { name: 'Sim', value: dist.Sim, color: 'hsl(142, 71%, 45%)', responseKey: 'Sim' },
-      { name: 'Parcial', value: dist.Parcial, color: 'hsl(45, 93%, 47%)', responseKey: 'Parcial' },
-      { name: 'Não', value: dist.Não, color: 'hsl(0, 72%, 51%)', responseKey: 'Não' },
-      { name: 'N/A', value: dist.NA, color: 'hsl(220, 9%, 46%)', responseKey: 'NA' },
-      { name: 'Pendente', value: dist['Não respondido'], color: 'hsl(220, 15%, 80%)', responseKey: 'Não respondido' },
+      { name: t('responses.yes'), value: dist.Sim, color: getResponseChartColor('sim'), responseKey: 'Sim' },
+      { name: t('responses.partial'), value: dist.Parcial, color: getResponseChartColor('parcial'), responseKey: 'Parcial' },
+      { name: t('responses.no'), value: dist.Não, color: getResponseChartColor('não'), responseKey: 'Não' },
+      { name: t('responses.na'), value: dist.NA, color: getResponseChartColor('na'), responseKey: 'NA' },
+      { name: t('responses.pending'), value: dist['Não respondido'], color: getResponseChartColor('pending'), responseKey: 'Não respondido' },
     ].filter(d => d.value > 0);
-  }, [answers, metrics.totalQuestions]);
+  }, [answers, metrics.totalQuestions, t]);
 
   // Selected response type details for modal
   const selectedResponseDetails = useMemo(() => {
@@ -212,17 +213,12 @@ export default function DashboardSpecialist() {
       'Não respondido': criticalityGaps.filter(g => g.response === 'Não respondido').length,
     };
 
-    // Get color
-    const colorMap: Record<string, string> = {
-      'Critical': 'hsl(0, 72%, 51%)',
-      'High': 'hsl(25, 95%, 53%)',
-      'Medium': 'hsl(217, 91%, 60%)',
-      'Low': 'hsl(220, 9%, 46%)',
-    };
+    // Get color using semantic tokens
+    const getColor = (crit: string) => getCriticalityChartColor(crit.toLowerCase());
 
     return {
       criticality: selectedCriticality,
-      color: colorMap[selectedCriticality] || 'hsl(220, 9%, 46%)',
+      color: getColor(selectedCriticality),
       count: criticalityGaps.length,
       percent: allCriticalGaps.length > 0 ? (criticalityGaps.length / allCriticalGaps.length) * 100 : 0,
       gaps: criticalityGaps,
@@ -713,12 +709,12 @@ export default function DashboardSpecialist() {
             <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
               <Lock className="h-8 w-8 text-muted-foreground" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">Dashboard Desabilitado</h3>
+            <h3 className="text-lg font-semibold mb-2">{t('dashboardDisabled.title')}</h3>
             <p className="text-muted-foreground max-w-md mb-6">
-              O Dashboard Especialista foi desabilitado pelo administrador do sistema. Entre em contato com o administrador para mais informações.
+              {t('dashboardDisabled.specialistMessage')}
             </p>
             <Button onClick={() => navigate('/dashboard/executive')} variant="outline">
-              Ir para Dashboard Executivo
+              {t('dashboardDisabled.goToExecutive')}
             </Button>
           </CardContent>
         </Card>

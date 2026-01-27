@@ -531,3 +531,52 @@ export function getVoiceQualityColors(quality: number) {
 export function getDomainStatusColors(status: string) {
   return DOMAIN_STATUS_COLORS[status as keyof typeof DOMAIN_STATUS_COLORS] || DOMAIN_STATUS_COLORS.incomplete;
 }
+
+// Chart HSL colors - use for Recharts and other chart libraries that need raw HSL values
+// These use CSS variables to respect the current theme
+export const CHART_HSL_COLORS = {
+  success: 'hsl(var(--success))',
+  warning: 'hsl(var(--warning))',
+  destructive: 'hsl(var(--destructive))',
+  muted: 'hsl(var(--muted-foreground))',
+  mutedLight: 'hsl(var(--muted))',
+  primary: 'hsl(var(--primary))',
+  chart1: 'hsl(var(--chart-1))',
+  chart2: 'hsl(var(--chart-2))',
+  chart3: 'hsl(var(--chart-3))',
+  chart4: 'hsl(var(--chart-4))',
+  chart5: 'hsl(var(--chart-5))',
+} as const;
+
+// Response chart colors - use for pie charts showing response distribution
+export const RESPONSE_CHART_COLORS = {
+  sim: CHART_HSL_COLORS.success,
+  yes: CHART_HSL_COLORS.success,
+  parcial: CHART_HSL_COLORS.warning,
+  partial: CHART_HSL_COLORS.warning,
+  não: CHART_HSL_COLORS.destructive,
+  no: CHART_HSL_COLORS.destructive,
+  na: CHART_HSL_COLORS.muted,
+  pending: CHART_HSL_COLORS.mutedLight,
+  'não respondido': CHART_HSL_COLORS.mutedLight,
+} as const;
+
+// Criticality chart colors - use for bar/pie charts showing criticality distribution
+export const CRITICALITY_CHART_COLORS = {
+  critical: CHART_HSL_COLORS.destructive,
+  high: CHART_HSL_COLORS.warning,
+  medium: CHART_HSL_COLORS.primary,
+  low: CHART_HSL_COLORS.muted,
+} as const;
+
+// Helper function to get response chart color
+export function getResponseChartColor(response: string): string {
+  const normalized = response.toLowerCase();
+  return RESPONSE_CHART_COLORS[normalized as keyof typeof RESPONSE_CHART_COLORS] || CHART_HSL_COLORS.muted;
+}
+
+// Helper function to get criticality chart color
+export function getCriticalityChartColor(criticality: string): string {
+  const normalized = criticality.toLowerCase();
+  return CRITICALITY_CHART_COLORS[normalized as keyof typeof CRITICALITY_CHART_COLORS] || CHART_HSL_COLORS.muted;
+}

@@ -2028,7 +2028,25 @@
     "saveLanguage": "Erro ao salvar idioma",
     "loginError": "Ocorreu um erro ao fazer login",
     "signupError": "Ocorreu um erro ao criar conta",
-    "resetError": "Ocorreu um erro ao enviar o email de recuperação"
+    "resetError": "Ocorreu um erro ao enviar o email de recuperação",
+    "exportDisabledByAdmin": "Exportação desabilitada pelo administrador",
+    "saveVoiceSettings": "Erro ao salvar configuração de voz",
+    "saveSTTSettings": "Erro ao salvar configuração de STT",
+    "createDomain": "Erro ao criar domínio",
+    "updateDomain": "Erro ao atualizar domínio",
+    "deleteDomain": "Erro ao excluir domínio",
+    "createCollection": "Erro ao criar coleção",
+    "updateCollection": "Erro ao atualizar coleção",
+    "deleteCollection": "Erro ao excluir coleção",
+    "createMetric": "Erro ao criar métrica",
+    "updateMetric": "Erro ao atualizar métrica",
+    "deleteMetric": "Erro ao excluir métrica",
+    "saveProvider": "Erro ao salvar provedor",
+    "deleteProvider": "Erro ao excluir provedor",
+    "exportReport": "Erro ao exportar relatório",
+    "removeQuestion": "Erro ao remover pergunta",
+    "loadVersionHistory": "Erro ao carregar histórico de versões",
+    "processFile": "Erro ao processar arquivo"
   },
   "settingsSearch": {
     "placeholder": "Buscar configurações...",
@@ -2524,10 +2542,6 @@
   },
   "placeholders": {
     "selectLanguage": "Selecionar idioma"
-  },
-  "errors": {
-    "saveLanguage": "Erro ao salvar idioma",
-    "generic": "Ocorreu um erro"
   },
   "templateDialog": {
     "saveTitle": "Salvar como Template",
@@ -3411,5 +3425,17 @@
     "badge": "Preview ao vivo",
     "addComponentsHint": "Adicione componentes para ver o preview",
     "componentsCount": "{{count}} componentes"
+  },
+  "demoAccount": {
+    "title": "Conta Demo para Testes",
+    "description": "Use as credenciais abaixo para acessar"
+  },
+  "responses": {
+    "yes": "Sim",
+    "partial": "Parcial",
+    "no": "Não",
+    "na": "N/A",
+    "notAnswered": "Não respondido",
+    "pending": "Pendente"
   }
 }

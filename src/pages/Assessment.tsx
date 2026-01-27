@@ -173,7 +173,7 @@ export default function Assessment() {
 
   const handleExport = async () => {
     if (!settings.export_xlsx_enabled) {
-      toast.error('Exportação desabilitada pelo administrador');
+      toast.error(t('errors.exportDisabledByAdmin'));
       return;
     }
     const blob = await exportAnswersToXLSX(answers);
