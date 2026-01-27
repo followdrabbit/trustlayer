@@ -41,15 +41,13 @@ import {
   AdminDashboards,
 } from "./pages/admin";
 
-// Settings sub-pages
+// Settings sub-pages (user preferences only - admin features like Domains/Metrics are in Admin section)
 import {
   SettingsOverview,
   SettingsAppearance,
   SettingsVoice,
   SettingsNotifications,
   SettingsAssessment,
-  SettingsDomains,
-  SettingsMetrics,
 } from "./pages/settings";
 
 const queryClient = new QueryClient();
@@ -95,15 +93,13 @@ function AppContent() {
           <Route path="dashboard/grc" element={<DashboardGRC />} />
           <Route path="dashboard/specialist" element={<DashboardSpecialist />} />
           <Route path="dashboard/:dashboardKey" element={<DashboardDynamic />} />
-          {/* Settings routes with nested pages */}
+          {/* Settings routes with nested pages (user preferences only) */}
           <Route path="settings" element={<Settings />}>
             <Route index element={<SettingsOverview />} />
             <Route path="appearance" element={<SettingsAppearance />} />
             <Route path="voice" element={<SettingsVoice />} />
             <Route path="notifications" element={<SettingsNotifications />} />
             <Route path="assessment" element={<SettingsAssessment />} />
-            <Route path="domains" element={<SettingsDomains />} />
-            <Route path="metrics" element={<SettingsMetrics />} />
           </Route>
           <Route path="profile" element={<Profile />} />
           

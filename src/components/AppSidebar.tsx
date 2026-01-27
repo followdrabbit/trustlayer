@@ -33,8 +33,6 @@ import {
   Palette,
   Volume2,
   Bell,
-  Folder,
-  Calculator,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -189,15 +187,13 @@ export function AppSidebar() {
     { path: '/admin/system', label: t('admin.system', 'Sistema'), icon: Settings2, description: t('admin.systemDesc', 'Configurações gerais') },
   ];
 
-  // Settings submenu items
+  // Settings submenu items (user preferences only - admin features are in Admin section)
   const settingsSubItems = [
     { path: '/settings', label: t('settings.overview', 'Visão Geral'), icon: Settings, description: t('settings.overviewDesc', 'Painel de preferências') },
     { path: '/settings/appearance', label: t('profile.appearance', 'Aparência'), icon: Palette, description: t('profile.appearanceDescription', 'Tema e idioma') },
     { path: '/settings/voice', label: t('profile.voiceSettings', 'Voz'), icon: Volume2, description: t('profile.voiceSettingsDescription', 'Síntese e reconhecimento') },
     { path: '/settings/notifications', label: t('profile.notificationPreferences', 'Notificações'), icon: Bell, description: t('profile.notificationDescription', 'Alertas e comunicações') },
     { path: '/settings/assessment', label: t('settings.myAssessment', 'Avaliação'), icon: ClipboardCheck, description: t('settings.myAssessmentDesc', 'Preferências de avaliação') },
-    { path: '/settings/domains', label: t('settings.customDomains.tabLabel', 'Domínios'), icon: Folder, description: t('settings.customDomains.tabDescription', 'Domínios customizados') },
-    { path: '/settings/metrics', label: t('customMetrics.title', 'Métricas'), icon: Calculator, description: t('customMetrics.description', 'Indicadores personalizados') },
   ];
 
   useEffect(() => {
