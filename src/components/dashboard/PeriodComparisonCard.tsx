@@ -148,11 +148,11 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
 
     const currentLabel = preset === 'custom' 
       ? `${format(currentRange.start, 'dd/MM', { locale: ptBR })} - ${format(currentRange.end, 'dd/MM', { locale: ptBR })}`
-      : preset === '7days' ? 'Últimos 7 dias' : preset === '30days' ? 'Últimos 30 dias' : 'Últimos 90 dias';
+      : preset === '7days' ? t('periodComparison.last7days') : preset === '30days' ? t('periodComparison.last30days') : t('periodComparison.last90days');
     
     const previousLabel = preset === 'custom'
       ? `${format(previousRange.start, 'dd/MM', { locale: ptBR })} - ${format(previousRange.end, 'dd/MM', { locale: ptBR })}`
-      : preset === '7days' ? '7 dias anteriores' : preset === '30days' ? '30 dias anteriores' : '90 dias anteriores';
+      : preset === '7days' ? t('periodComparison.previous7days') : preset === '30days' ? t('periodComparison.previous30days') : t('periodComparison.previous90days');
 
     const current = getMetrics(currentRange, currentLabel);
     const previous = getMetrics(previousRange, previousLabel);
@@ -165,16 +165,16 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
     };
 
     const barData = [
-      { metric: 'Maturidade', current: current.score, previous: previous.score },
-      { metric: 'Cobertura', current: current.coverage, previous: previous.coverage },
-      { metric: 'Evidências', current: current.evidence, previous: previous.evidence }
+      { metric: t('periodComparison.maturity'), current: current.score, previous: previous.score },
+      { metric: t('periodComparison.coverage'), current: current.coverage, previous: previous.coverage },
+      { metric: t('periodComparison.evidence'), current: current.evidence, previous: previous.evidence }
     ];
 
     const radarData = [
-      { metric: 'Maturidade', current: current.score, previous: previous.score, fullMark: 100 },
-      { metric: 'Cobertura', current: current.coverage, previous: previous.coverage, fullMark: 100 },
-      { metric: 'Evidências', current: current.evidence, previous: previous.evidence, fullMark: 100 },
-      { metric: 'Sem Gaps', current: Math.max(0, 100 - current.gaps * 10), previous: Math.max(0, 100 - previous.gaps * 10), fullMark: 100 }
+      { metric: t('periodComparison.maturity'), current: current.score, previous: previous.score, fullMark: 100 },
+      { metric: t('periodComparison.coverage'), current: current.coverage, previous: previous.coverage, fullMark: 100 },
+      { metric: t('periodComparison.evidence'), current: current.evidence, previous: previous.evidence, fullMark: 100 },
+      { metric: t('periodComparison.noGaps'), current: Math.max(0, 100 - current.gaps * 10), previous: Math.max(0, 100 - previous.gaps * 10), fullMark: 100 }
     ];
 
     return { currentPeriod: current, previousPeriod: previous, variation: var_, barData, radarData };
@@ -206,9 +206,9 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
       <Card className={cn("p-6", className)}>
         <div className="flex flex-col items-center justify-center h-[300px] text-center">
           <TrendingUp className="h-12 w-12 text-muted-foreground/50 mb-4" />
-          <p className="text-muted-foreground mb-2">Dados insuficientes para comparação</p>
+          <p className="text-muted-foreground mb-2">{t('periodComparison.insufficientData')}</p>
           <p className="text-sm text-muted-foreground">
-            São necessários snapshots históricos para visualizar a evolução.
+            {t('periodComparison.insufficientDataDesc')}
           </p>
         </div>
       </Card>
@@ -222,23 +222,23 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
         <div>
           <h3 className="font-semibold flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-primary" />
-            Comparação de Períodos
+            {t('periodComparison.title')}
           </h3>
           <p className="text-sm text-muted-foreground mt-1">
-            Visualize a evolução entre dois períodos
+            {t('periodComparison.description')}
           </p>
         </div>
         
         <div className="flex items-center gap-2">
           <Select value={preset} onValueChange={(v) => setPreset(v as ComparisonPreset)}>
             <SelectTrigger className="w-[160px]">
-              <SelectValue placeholder="Período" />
+              <SelectValue placeholder={t('periodComparison.period')} />
             </SelectTrigger>
             <SelectContent className="bg-popover">
-              <SelectItem value="7days">7 dias</SelectItem>
-              <SelectItem value="30days">30 dias</SelectItem>
-              <SelectItem value="90days">90 dias</SelectItem>
-              <SelectItem value="custom">Personalizado</SelectItem>
+              <SelectItem value="7days">{t('periodComparison.days7')}</SelectItem>
+              <SelectItem value="30days">{t('periodComparison.days30')}</SelectItem>
+              <SelectItem value="90days">{t('periodComparison.days90')}</SelectItem>
+              <SelectItem value="custom">{t('periodComparison.custom')}</SelectItem>
             </SelectContent>
           </Select>
 
@@ -270,7 +270,7 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
           <div className="space-y-2">
             <label className="text-sm font-medium flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-primary" />
-              Período Atual
+              {t('periodComparison.currentPeriod')}
             </label>
             <div className="flex gap-2">
               <Popover>
@@ -312,7 +312,7 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
           <div className="space-y-2">
             <label className="text-sm font-medium flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-muted-foreground/50" />
-              Período Anterior
+              {t('periodComparison.previousPeriod')}
             </label>
             <div className="flex gap-2">
               <Popover>
@@ -357,13 +357,13 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
         <div className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-full bg-primary" />
           <span>{currentPeriod.label}</span>
-          <span className="text-muted-foreground">({currentPeriod.dataPoints} pontos)</span>
+          <span className="text-muted-foreground">({t('periodComparison.dataPoints', { count: currentPeriod.dataPoints })})</span>
         </div>
-        <span className="text-muted-foreground">vs</span>
+        <span className="text-muted-foreground">{t('periodComparison.vs')}</span>
         <div className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-full bg-muted-foreground/50" />
           <span>{previousPeriod.label}</span>
-          <span className="text-muted-foreground">({previousPeriod.dataPoints} pontos)</span>
+          <span className="text-muted-foreground">({t('periodComparison.dataPoints', { count: previousPeriod.dataPoints })})</span>
         </div>
       </div>
 
@@ -413,12 +413,12 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
           {/* Score */}
           <div className="p-4 rounded-lg border bg-card">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-muted-foreground">Maturidade</span>
+              <span className="text-sm text-muted-foreground">{t('periodComparison.maturity')}</span>
               <TrendIndicator value={variation?.score || 0} />
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-bold">{currentPeriod.score}%</span>
-              <span className="text-xs text-muted-foreground">vs {previousPeriod.score}%</span>
+              <span className="text-xs text-muted-foreground">{t('periodComparison.vs')} {previousPeriod.score}%</span>
             </div>
             <div className={cn(
               "text-sm font-medium mt-1",
@@ -431,12 +431,12 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
           {/* Coverage */}
           <div className="p-4 rounded-lg border bg-card">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-muted-foreground">Cobertura</span>
+              <span className="text-sm text-muted-foreground">{t('periodComparison.coverage')}</span>
               <TrendIndicator value={variation?.coverage || 0} />
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-bold">{currentPeriod.coverage}%</span>
-              <span className="text-xs text-muted-foreground">vs {previousPeriod.coverage}%</span>
+              <span className="text-xs text-muted-foreground">{t('periodComparison.vs')} {previousPeriod.coverage}%</span>
             </div>
             <div className={cn(
               "text-sm font-medium mt-1",
@@ -449,12 +449,12 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
           {/* Evidence */}
           <div className="p-4 rounded-lg border bg-card">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-muted-foreground">Evidências</span>
+              <span className="text-sm text-muted-foreground">{t('periodComparison.evidence')}</span>
               <TrendIndicator value={variation?.evidence || 0} />
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-bold">{currentPeriod.evidence}%</span>
-              <span className="text-xs text-muted-foreground">vs {previousPeriod.evidence}%</span>
+              <span className="text-xs text-muted-foreground">{t('periodComparison.vs')} {previousPeriod.evidence}%</span>
             </div>
             <div className={cn(
               "text-sm font-medium mt-1",
@@ -467,12 +467,12 @@ export function PeriodComparisonCard({ className, securityDomainId: propDomainId
           {/* Gaps */}
           <div className="p-4 rounded-lg border bg-card">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-muted-foreground">Gaps Críticos</span>
+              <span className="text-sm text-muted-foreground">{t('dashboard.criticalGaps')}</span>
               <TrendIndicator value={variation?.gaps || 0} inverted />
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-bold">{currentPeriod.gaps}</span>
-              <span className="text-xs text-muted-foreground">vs {previousPeriod.gaps}</span>
+              <span className="text-xs text-muted-foreground">{t('periodComparison.vs')} {previousPeriod.gaps}</span>
             </div>
             <div className={cn(
               "text-sm font-medium mt-1",

@@ -72,21 +72,21 @@ import { toast } from 'sonner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Feature labels for disabled features tooltip
-const FEATURE_LABELS: Record<string, string> = {
-  ai_enabled: 'Assistente IA',
-  siem_enabled: 'Integração SIEM',
-  voice_enabled: 'Síntese de Voz',
-  stt_enabled: 'Reconhecimento de Fala',
-  export_xlsx_enabled: 'Exportação XLSX',
-  export_html_enabled: 'Exportação HTML',
-  export_pdf_enabled: 'Exportação PDF',
-  custom_frameworks_enabled: 'Frameworks Personalizados',
-  custom_questions_enabled: 'Perguntas Personalizadas',
-  domain_ai_security_enabled: 'Domínio AI Security',
-  domain_cloud_security_enabled: 'Domínio Cloud Security',
-  domain_devsecops_enabled: 'Domínio DevSecOps',
-};
+// Feature label keys for disabled features tooltip
+const FEATURE_LABEL_KEYS = [
+  'ai_enabled',
+  'siem_enabled',
+  'voice_enabled',
+  'stt_enabled',
+  'export_xlsx_enabled',
+  'export_html_enabled',
+  'export_pdf_enabled',
+  'custom_frameworks_enabled',
+  'custom_questions_enabled',
+  'domain_ai_security_enabled',
+  'domain_cloud_security_enabled',
+  'domain_devsecops_enabled',
+] as const;
 
 const ICON_COMPONENTS: Record<string, React.ComponentType<{ className?: string }>> = {
   brain: Brain,
@@ -151,8 +151,15 @@ export function AppSidebar() {
     { key: 'domain_cloud_security_enabled', enabled: settings.domain_cloud_security_enabled },
     { key: 'domain_devsecops_enabled', enabled: settings.domain_devsecops_enabled },
   ];
+
+  // Build list of disabled feature labels using i18n
+  const getDisabledFeatures = () => {
+    return featureFlags
+      .filter(f => !f.enabled)
+      .map(f => t(`featureLabels.${f.key}`));
+  };
   
-  const disabledFeatures = featureFlags.filter(f => !f.enabled).map(f => FEATURE_LABELS[f.key]);
+  const disabledFeatures = getDisabledFeatures();
   const disabledFeaturesCount = disabledFeatures.length;
 
   // Close mobile sidebar after navigation
@@ -419,7 +426,7 @@ export function AppSidebar() {
                       className="cursor-pointer gap-3 min-h-[44px]"
                     >
                       <Settings className="h-4 w-4" />
-                      <span className="text-sm">Gerenciar Domínios</span>
+                      <span className="text-sm">{t('sidebar.manageDomains')}</span>
                       <ChevronRight className="h-4 w-4 ml-auto text-muted-foreground" />
                     </DropdownMenuItem>
                   </DropdownMenuContent>
