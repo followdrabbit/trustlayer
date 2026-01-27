@@ -77,19 +77,19 @@ export function MaturityScoreHelp() {
           <p className="font-medium mb-2">{t('help.maturityLevels')}:</p>
           <div className="grid gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-red-500" />
+              <span className="w-3 h-3 rounded-full bg-destructive" />
               <span>{t('help.level0')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-orange-500" />
+              <span className="w-3 h-3 rounded-full bg-warning" />
               <span>{t('help.level1')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-yellow-500" />
+              <span className="w-3 h-3 rounded-full bg-warning/70" />
               <span>{t('help.level2')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-green-500" />
+              <span className="w-3 h-3 rounded-full bg-success" />
               <span>{t('help.level3')}</span>
             </div>
           </div>
@@ -110,9 +110,9 @@ export function CoverageHelp() {
           <p className="font-medium mb-1">{t('help.formula')}:</p>
           <p className="font-mono text-sm">{t('help.coverageFormula')}</p>
         </div>
-        <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
-          <p className="font-medium text-amber-700 dark:text-amber-400 mb-1">{t('help.important')}:</p>
-          <p className="text-amber-700 dark:text-amber-300">
+        <div className="p-3 bg-warning/10 dark:bg-warning/20 border border-warning/30 dark:border-warning/40 rounded-lg">
+          <p className="font-medium text-warning mb-1">{t('help.important')}:</p>
+          <p className="text-warning">
             {t('help.coverageNote')}
           </p>
         </div>
@@ -132,9 +132,9 @@ export function EvidenceReadinessHelp() {
           <p className="font-medium mb-1">{t('help.scoreImpact')}</p>
           <p>{t('help.evidenceImpact')}</p>
         </div>
-        <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="font-medium text-blue-700 dark:text-blue-400 mb-1">{t('help.forAudits')}:</p>
-          <p className="text-blue-700 dark:text-blue-300">
+        <div className="p-3 bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40 rounded-lg">
+          <p className="font-medium text-primary mb-1">{t('help.forAudits')}:</p>
+          <p className="text-primary">
             {t('help.evidenceAudit')}
           </p>
         </div>
@@ -186,9 +186,9 @@ export function DomainCriticalGapsHelp({ securityDomainId = 'AI_SECURITY' }: Dom
           <p className="font-medium mb-1">{t('help.prioritizationMethodology')}:</p>
           <p className="text-sm">{t('help.gapsOrderedBy')}</p>
         </div>
-        <div className="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg">
-          <p className="font-medium text-red-700 dark:text-red-400 mb-2">{t('help.specificRisks')}:</p>
-          <ul className="list-disc list-inside space-y-1 text-red-700 dark:text-red-300 text-sm">
+        <div className="p-3 bg-destructive/10 dark:bg-destructive/20 border border-destructive/30 dark:border-destructive/40 rounded-lg">
+          <p className="font-medium text-destructive mb-2">{t('help.specificRisks')}:</p>
+          <ul className="list-disc list-inside space-y-1 text-destructive text-sm">
             {getRisks().map((riskKey) => (
               <li key={riskKey}>{t(riskKey)}</li>
             ))}
@@ -255,9 +255,9 @@ export function DomainRoadmapHelp({ securityDomainId = 'AI_SECURITY' }: DomainRo
             </div>
           ))}
         </div>
-        <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="font-medium text-blue-700 dark:text-blue-400 mb-1">{t('help.tip')}:</p>
-          <p className="text-blue-700 dark:text-blue-300 text-sm">
+        <div className="p-3 bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40 rounded-lg">
+          <p className="font-medium text-primary mb-1">{t('help.tip')}:</p>
+          <p className="text-primary text-sm">
             {t('help.roadmapTip')}
           </p>
         </div>
@@ -371,9 +371,9 @@ export function FrameworkCategoryHelp() {
             <p className="text-sm">{t('help.technicalFocusDesc')}</p>
           </div>
         </div>
-        <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="font-medium text-blue-700 dark:text-blue-400 mb-1">{t('help.tip')}:</p>
-          <p className="text-blue-700 dark:text-blue-300">
+        <div className="p-3 bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40 rounded-lg">
+          <p className="font-medium text-primary mb-1">{t('help.tip')}:</p>
+          <p className="text-primary">
             {t('help.frameworkBadgeTip')}
           </p>
         </div>
@@ -390,29 +390,29 @@ export function CriticalityLevelsHelp() {
       <div className="space-y-3">
         <p><strong>{t('help.criticalityTitle')}</strong> {t('help.criticalityDesc')}</p>
         <div className="space-y-2">
-          <div className="flex items-center gap-3 p-2 rounded bg-red-50 dark:bg-red-950/30">
-            <span className="w-3 h-3 rounded-full bg-red-500 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-destructive/10 dark:bg-destructive/20">
+            <span className="w-3 h-3 rounded-full bg-destructive flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.criticalLevel')}:</span>
               <span className="text-sm ml-1">{t('help.criticalLevelDesc')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-2 rounded bg-orange-50 dark:bg-orange-950/30">
-            <span className="w-3 h-3 rounded-full bg-orange-500 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-warning/10 dark:bg-warning/20">
+            <span className="w-3 h-3 rounded-full bg-warning flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.highLevel')}:</span>
               <span className="text-sm ml-1">{t('help.highLevelDesc')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-2 rounded bg-blue-50 dark:bg-blue-950/30">
-            <span className="w-3 h-3 rounded-full bg-blue-500 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-primary/10 dark:bg-primary/20">
+            <span className="w-3 h-3 rounded-full bg-primary flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.mediumLevel')}:</span>
               <span className="text-sm ml-1">{t('help.mediumLevelDesc')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-2 rounded bg-gray-50 dark:bg-gray-950/30">
-            <span className="w-3 h-3 rounded-full bg-gray-400 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-muted dark:bg-muted">
+            <span className="w-3 h-3 rounded-full bg-muted-foreground/50 flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.lowLevel')}:</span>
               <span className="text-sm ml-1">{t('help.lowLevelDesc')}</span>
@@ -435,26 +435,26 @@ export function HeatmapHelp() {
           <p className="font-medium mb-2">{t('help.colorInterpretation')}:</p>
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-4 rounded bg-red-500" />
+              <div className="w-8 h-4 rounded bg-destructive" />
               <span className="text-sm">{t('help.controlNonExistent')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-4 rounded bg-orange-500" />
+              <div className="w-8 h-4 rounded bg-warning" />
               <span className="text-sm">{t('help.controlInitial')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-4 rounded bg-yellow-500" />
+              <div className="w-8 h-4 rounded bg-warning/70" />
               <span className="text-sm">{t('help.controlDefined')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-4 rounded bg-green-500" />
+              <div className="w-8 h-4 rounded bg-success" />
               <span className="text-sm">{t('help.controlManaged')}</span>
             </div>
           </div>
         </div>
-        <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="font-medium text-blue-700 dark:text-blue-400 mb-1">{t('help.tip')}:</p>
-          <p className="text-blue-700 dark:text-blue-300">
+        <div className="p-3 bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40 rounded-lg">
+          <p className="font-medium text-primary mb-1">{t('help.tip')}:</p>
+          <p className="text-primary">
             {t('help.heatmapTip')}
           </p>
         </div>
@@ -488,9 +488,9 @@ export function OwnershipHelp() {
             <p className="text-sm">{t('help.ownerLegalDesc')}</p>
           </div>
         </div>
-        <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
-          <p className="font-medium text-amber-700 dark:text-amber-400 mb-1">{t('help.important')}:</p>
-          <p className="text-amber-700 dark:text-amber-300">
+        <div className="p-3 bg-warning/10 dark:bg-warning/20 border border-warning/30 dark:border-warning/40 rounded-lg">
+          <p className="font-medium text-warning mb-1">{t('help.important')}:</p>
+          <p className="text-warning">
             {t('help.ownershipTip')}
           </p>
         </div>
@@ -520,36 +520,36 @@ export function DomainResponseDistributionHelp({ securityDomainId = 'AI_SECURITY
       <div className="space-y-3">
         <p><strong>{t('help.responseDistributionTitle')}</strong> {t('help.responseDistributionDesc')}</p>
         <div className="space-y-2">
-          <div className="flex items-center gap-3 p-2 rounded bg-green-50 dark:bg-green-950/30">
-            <span className="w-3 h-3 rounded-full bg-green-500 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-success/10 dark:bg-success/20">
+            <span className="w-3 h-3 rounded-full bg-success flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.responseYes')}:</span>
               <span className="text-sm ml-1">{t('help.responseYesDesc')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-2 rounded bg-yellow-50 dark:bg-yellow-950/30">
-            <span className="w-3 h-3 rounded-full bg-yellow-500 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-warning/10 dark:bg-warning/20">
+            <span className="w-3 h-3 rounded-full bg-warning flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.responsePartial')}:</span>
               <span className="text-sm ml-1">{t('help.responsePartialDesc')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-2 rounded bg-red-50 dark:bg-red-950/30">
-            <span className="w-3 h-3 rounded-full bg-red-500 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-destructive/10 dark:bg-destructive/20">
+            <span className="w-3 h-3 rounded-full bg-destructive flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.responseNo')}:</span>
               <span className="text-sm ml-1">{t('help.responseNoDesc')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-2 rounded bg-gray-50 dark:bg-gray-950/30">
-            <span className="w-3 h-3 rounded-full bg-gray-400 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-muted dark:bg-muted">
+            <span className="w-3 h-3 rounded-full bg-muted-foreground/50 flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.responseNA')}:</span>
               <span className="text-sm ml-1">{t('help.responseNADesc')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-2 rounded bg-gray-50 dark:bg-gray-950/30">
-            <span className="w-3 h-3 rounded-full bg-gray-300 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-muted dark:bg-muted">
+            <span className="w-3 h-3 rounded-full bg-muted-foreground/30 flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.responsePending')}:</span>
               <span className="text-sm ml-1">{t('help.responsePendingDesc')}</span>
@@ -606,29 +606,29 @@ export function DomainRiskDistributionHelp({ securityDomainId = 'AI_SECURITY' }:
       <div className="space-y-3">
         <p><strong>{t(getTitleKey())}:</strong> {t(getDescKey())}</p>
         <div className="space-y-2">
-          <div className="flex items-center gap-3 p-2 rounded bg-red-50 dark:bg-red-950/30">
-            <span className="w-3 h-3 rounded-full bg-red-500 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-destructive/10 dark:bg-destructive/20">
+            <span className="w-3 h-3 rounded-full bg-destructive flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.criticalLevel')}:</span>
               <span className="text-sm ml-1">{t('help.severeImpact')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-2 rounded bg-orange-50 dark:bg-orange-950/30">
-            <span className="w-3 h-3 rounded-full bg-orange-500 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-warning/10 dark:bg-warning/20">
+            <span className="w-3 h-3 rounded-full bg-warning flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.highLevel')}:</span>
               <span className="text-sm ml-1">{t('help.significantRisk')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-2 rounded bg-blue-50 dark:bg-blue-950/30">
-            <span className="w-3 h-3 rounded-full bg-blue-500 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-primary/10 dark:bg-primary/20">
+            <span className="w-3 h-3 rounded-full bg-primary flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.mediumLevel')}:</span>
               <span className="text-sm ml-1">{t('help.moderateImpact')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-2 rounded bg-gray-50 dark:bg-gray-950/30">
-            <span className="w-3 h-3 rounded-full bg-gray-400 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-2 rounded bg-muted dark:bg-muted">
+            <span className="w-3 h-3 rounded-full bg-muted-foreground/50 flex-shrink-0" />
             <div>
               <span className="font-medium">{t('help.lowLevel')}:</span>
               <span className="text-sm ml-1">{t('help.limitedImpact')}</span>
@@ -689,9 +689,9 @@ export function DomainFrameworkCoverageHelp({ securityDomainId = 'AI_SECURITY' }
             <li><strong>{t('help.coverageMetric')}:</strong> {t('help.coverageMetricDesc')}</li>
           </ul>
         </div>
-        <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="font-medium text-blue-700 dark:text-blue-400 mb-1">{t('help.tip')}:</p>
-          <p className="text-blue-700 dark:text-blue-300">
+        <div className="p-3 bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40 rounded-lg">
+          <p className="font-medium text-primary mb-1">{t('help.tip')}:</p>
+          <p className="text-primary">
             {t('help.frameworkBadgeHeaderTip')}
           </p>
         </div>
@@ -740,9 +740,9 @@ export function DomainMetricsHelpAware({ securityDomainId = 'AI_SECURITY' }: Dom
             <li><strong>{t('help.domainGaps')}:</strong> {t('help.gapsWithLowScore')}</li>
           </ul>
         </div>
-        <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="font-medium text-blue-700 dark:text-blue-400 mb-1">{t('help.tip')}:</p>
-          <p className="text-blue-700 dark:text-blue-300">
+        <div className="p-3 bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40 rounded-lg">
+          <p className="font-medium text-primary mb-1">{t('help.tip')}:</p>
+          <p className="text-primary">
             {t('help.domainClickTip')}
           </p>
         </div>
@@ -766,9 +766,9 @@ export function DomainMetricsHelp() {
             <li><strong>{t('help.domainGaps')}:</strong> {t('help.gapsWithLowScore')}</li>
           </ul>
         </div>
-        <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="font-medium text-blue-700 dark:text-blue-400 mb-1">{t('help.tip')}:</p>
-          <p className="text-blue-700 dark:text-blue-300">
+        <div className="p-3 bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40 rounded-lg">
+          <p className="font-medium text-primary mb-1">{t('help.tip')}:</p>
+          <p className="text-primary">
             {t('help.domainClickTip')}
           </p>
         </div>

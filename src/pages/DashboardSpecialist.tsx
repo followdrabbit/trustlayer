@@ -765,7 +765,7 @@ export default function DashboardSpecialist() {
           variant={criticalityFilter === 'Critical' ? 'default' : 'outline'}
           className={cn(
             "cursor-pointer transition-all duration-200 hover:scale-105",
-            criticalityFilter !== 'Critical' && "bg-red-50 text-red-700 hover:bg-red-100 border-red-300"
+            criticalityFilter !== 'Critical' && "bg-destructive/10 text-destructive hover:bg-destructive/20 border-destructive/30"
           )}
           onClick={() => setCriticalityFilter('Critical')}
         >
@@ -775,7 +775,7 @@ export default function DashboardSpecialist() {
           variant={criticalityFilter === 'High' ? 'default' : 'outline'}
           className={cn(
             "cursor-pointer transition-all duration-200 hover:scale-105",
-            criticalityFilter !== 'High' && "bg-orange-50 text-orange-700 hover:bg-orange-100 border-orange-300"
+            criticalityFilter !== 'High' && "bg-warning/20 text-warning hover:bg-warning/30 border-warning/30"
           )}
           onClick={() => setCriticalityFilter('High')}
         >
@@ -786,7 +786,7 @@ export default function DashboardSpecialist() {
           variant={responseFilter === 'Não respondido' ? 'default' : 'outline'}
           className={cn(
             "cursor-pointer transition-all duration-200 hover:scale-105",
-            responseFilter !== 'Não respondido' && "bg-gray-50 text-gray-700 hover:bg-gray-100 border-gray-300"
+            responseFilter !== 'Não respondido' && "bg-muted text-muted-foreground hover:bg-muted/80 border-border"
           )}
           onClick={() => setResponseFilter(responseFilter === 'Não respondido' ? 'all' : 'Não respondido')}
         >
@@ -796,7 +796,7 @@ export default function DashboardSpecialist() {
           variant={responseFilter === 'Não' ? 'default' : 'outline'}
           className={cn(
             "cursor-pointer transition-all duration-200 hover:scale-105",
-            responseFilter !== 'Não' && "bg-red-50 text-red-700 hover:bg-red-100 border-red-300"
+            responseFilter !== 'Não' && "bg-destructive/10 text-destructive hover:bg-destructive/20 border-destructive/30"
           )}
           onClick={() => setResponseFilter(responseFilter === 'Não' ? 'all' : 'Não')}
         >
@@ -806,7 +806,7 @@ export default function DashboardSpecialist() {
           variant={responseFilter === 'Parcial' ? 'default' : 'outline'}
           className={cn(
             "cursor-pointer transition-all duration-200 hover:scale-105",
-            responseFilter !== 'Parcial' && "bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-300"
+            responseFilter !== 'Parcial' && "bg-warning/20 text-warning hover:bg-warning/30 border-warning/30"
           )}
           onClick={() => setResponseFilter(responseFilter === 'Parcial' ? 'all' : 'Parcial')}
         >
@@ -973,9 +973,9 @@ export default function DashboardSpecialist() {
                         <td>
                           <span className={cn(
                             "text-xs px-2 py-1 rounded whitespace-nowrap",
-                            gap.response === 'Não respondido' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' :
-                            gap.response === 'Não' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' :
-                            'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300'
+                            gap.response === 'Não respondido' ? 'bg-muted text-muted-foreground' :
+                            gap.response === 'Não' ? 'bg-destructive/10 text-destructive' :
+                            'bg-warning/20 text-warning'
                           )}>
                             {gap.response}
                           </span>
@@ -1424,11 +1424,11 @@ export default function DashboardSpecialist() {
                         key={key} 
                         className={cn(
                           "px-3 py-1 rounded-full text-xs font-medium",
-                          key === 'Sim' && "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-                          key === 'Parcial' && "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
-                          key === 'Não' && "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-                          key === 'NA' && "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-                          key === 'Não respondido' && "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                          key === 'Sim' && "bg-success/10 text-success",
+                          key === 'Parcial' && "bg-warning/20 text-warning",
+                          key === 'Não' && "bg-destructive/10 text-destructive",
+                          key === 'NA' && "bg-muted text-muted-foreground",
+                          key === 'Não respondido' && "bg-muted text-muted-foreground"
                         )}
                       >
                         {key}: {value}
@@ -1459,9 +1459,9 @@ export default function DashboardSpecialist() {
                             </span>
                             <span className={cn(
                               "text-xs px-2 py-0.5 rounded",
-                              gap.response === 'Não' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' :
-                              gap.response === 'Parcial' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' :
-                              'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                              gap.response === 'Não' ? 'bg-destructive/10 text-destructive' :
+                              gap.response === 'Parcial' ? 'bg-warning/20 text-warning' :
+                              'bg-muted text-muted-foreground'
                             )}>
                               {gap.response}
                             </span>
@@ -1502,11 +1502,11 @@ export default function DashboardSpecialist() {
                           <span className="font-mono text-xs text-muted-foreground">{q.questionId}</span>
                           <span className={cn(
                             "text-xs px-2 py-0.5 rounded",
-                            q.response === 'Sim' && "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-                            q.response === 'Parcial' && "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
-                            q.response === 'Não' && "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-                            q.response === 'NA' && "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-                            q.response === 'Não respondido' && "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                            q.response === 'Sim' && "bg-success/10 text-success",
+                            q.response === 'Parcial' && "bg-warning/20 text-warning",
+                            q.response === 'Não' && "bg-destructive/10 text-destructive",
+                            q.response === 'NA' && "bg-muted text-muted-foreground",
+                            q.response === 'Não respondido' && "bg-muted text-muted-foreground"
                           )}>
                             {q.response}
                           </span>
@@ -1746,9 +1746,9 @@ export default function DashboardSpecialist() {
                         key={key} 
                         className={cn(
                           "px-3 py-1 rounded-full text-xs font-medium",
-                          key === 'Não' && "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-                          key === 'Parcial' && "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
-                          key === 'Não respondido' && "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                          key === 'Não' && "bg-destructive/10 text-destructive",
+                          key === 'Parcial' && "bg-warning/20 text-warning",
+                          key === 'Não respondido' && "bg-muted text-muted-foreground"
                         )}
                       >
                         {key}: {value}
@@ -1787,9 +1787,9 @@ export default function DashboardSpecialist() {
                                   <span className="font-mono text-xs text-muted-foreground">{gap.questionId}</span>
                                   <span className={cn(
                                     "text-xs px-2 py-0.5 rounded",
-                                    gap.response === 'Não' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' :
-                                    gap.response === 'Parcial' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' :
-                                    'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                    gap.response === 'Não' ? 'bg-destructive/10 text-destructive' :
+                                    gap.response === 'Parcial' ? 'bg-warning/20 text-warning' :
+                                    'bg-muted text-muted-foreground'
                                   )}>
                                     {gap.response}
                                   </span>
@@ -1903,11 +1903,11 @@ export default function DashboardSpecialist() {
                         key={key} 
                         className={cn(
                           "px-3 py-1 rounded-full text-xs font-medium",
-                          key === 'Sim' && "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-                          key === 'Parcial' && "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
-                          key === 'Não' && "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-                          key === 'NA' && "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-                          key === 'Não respondido' && "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                          key === 'Sim' && "bg-success/10 text-success",
+                          key === 'Parcial' && "bg-warning/20 text-warning",
+                          key === 'Não' && "bg-destructive/10 text-destructive",
+                          key === 'NA' && "bg-muted text-muted-foreground",
+                          key === 'Não respondido' && "bg-muted text-muted-foreground"
                         )}
                       >
                         {key}: {value}
@@ -1969,9 +1969,9 @@ export default function DashboardSpecialist() {
                                     </span>
                                     <span className={cn(
                                       "text-xs px-2 py-0.5 rounded",
-                                      gap.response === 'Não' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' :
-                                      gap.response === 'Parcial' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' :
-                                      'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                      gap.response === 'Não' ? 'bg-destructive/10 text-destructive' :
+                                      gap.response === 'Parcial' ? 'bg-warning/20 text-warning' :
+                                      'bg-muted text-muted-foreground'
                                     )}>
                                       {gap.response}
                                     </span>
@@ -2113,11 +2113,11 @@ export default function DashboardSpecialist() {
                         key={key} 
                         className={cn(
                           "px-3 py-1 rounded-full text-xs font-medium",
-                          key === 'Sim' && "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-                          key === 'Parcial' && "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
-                          key === 'Não' && "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-                          key === 'NA' && "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-                          key === 'Não respondido' && "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                          key === 'Sim' && "bg-success/10 text-success",
+                          key === 'Parcial' && "bg-warning/20 text-warning",
+                          key === 'Não' && "bg-destructive/10 text-destructive",
+                          key === 'NA' && "bg-muted text-muted-foreground",
+                          key === 'Não respondido' && "bg-muted text-muted-foreground"
                         )}
                       >
                         {key}: {value}
@@ -2167,9 +2167,9 @@ export default function DashboardSpecialist() {
                             </span>
                             <span className={cn(
                               "text-xs px-2 py-0.5 rounded",
-                              gap.response === 'Não' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' :
-                              gap.response === 'Parcial' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' :
-                              'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                              gap.response === 'Não' ? 'bg-destructive/10 text-destructive' :
+                              gap.response === 'Parcial' ? 'bg-warning/20 text-warning' :
+                              'bg-muted text-muted-foreground'
                             )}>
                               {gap.response}
                             </span>
@@ -2274,11 +2274,11 @@ export default function DashboardSpecialist() {
                         key={key} 
                         className={cn(
                           "px-3 py-1 rounded-full text-xs font-medium",
-                          key === 'Sim' && "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-                          key === 'Parcial' && "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
-                          key === 'Não' && "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-                          key === 'NA' && "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-                          key === 'Não respondido' && "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                          key === 'Sim' && "bg-success/10 text-success",
+                          key === 'Parcial' && "bg-warning/20 text-warning",
+                          key === 'Não' && "bg-destructive/10 text-destructive",
+                          key === 'NA' && "bg-muted text-muted-foreground",
+                          key === 'Não respondido' && "bg-muted text-muted-foreground"
                         )}
                       >
                         {key}: {value}
@@ -2321,9 +2321,9 @@ export default function DashboardSpecialist() {
                                     </span>
                                     <span className={cn(
                                       "text-xs px-2 py-0.5 rounded",
-                                      gap.response === 'Não' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' :
-                                      gap.response === 'Parcial' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' :
-                                      'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                      gap.response === 'Não' ? 'bg-destructive/10 text-destructive' :
+                                      gap.response === 'Parcial' ? 'bg-warning/20 text-warning' :
+                                      'bg-muted text-muted-foreground'
                                     )}>
                                       {gap.response}
                                     </span>

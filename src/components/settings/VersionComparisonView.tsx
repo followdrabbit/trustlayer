@@ -258,7 +258,7 @@ export function VersionComparisonView({ versions, onRevert, reverting }: Version
                               <p className={cn(
                                 "text-sm break-words",
                                 idx === fieldChange.values.length - 1 
-                                  ? "text-green-600 font-medium" 
+                                  ? "text-success font-medium" 
                                   : "text-muted-foreground line-through"
                               )}>
                                 {v.value || <em className="text-muted-foreground/50">vazio</em>}
@@ -301,7 +301,7 @@ export function VersionComparisonView({ versions, onRevert, reverting }: Version
                           <td className="py-2 pr-4 text-muted-foreground line-through">
                             {diff.oldValue || <em className="text-muted-foreground/50">vazio</em>}
                           </td>
-                          <td className="py-2 text-green-600">
+                          <td className="py-2 text-success">
                             {diff.newValue || <em className="text-muted-foreground/50">vazio</em>}
                           </td>
                         </tr>

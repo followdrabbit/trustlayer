@@ -1244,12 +1244,12 @@ export function QuestionManagement() {
                     <div className="text-xl font-bold">{bulkImportValidation.totalRows}</div>
                     <div className="text-xs text-muted-foreground">{t('settings.questions.import.totalRows')}</div>
                   </div>
-                  <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/20">
-                    <div className="text-xl font-bold text-green-600">{bulkImportValidation.validRows}</div>
+                  <div className="p-3 rounded-lg bg-success/10 border border-success/20">
+                    <div className="text-xl font-bold text-success">{bulkImportValidation.validRows}</div>
                     <div className="text-xs text-muted-foreground">{t('settings.questions.import.validRows')}</div>
                   </div>
-                  <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20">
-                    <div className="text-xl font-bold text-red-600">
+                  <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                    <div className="text-xl font-bold text-destructive">
                       {bulkImportValidation.totalRows - bulkImportValidation.validRows}
                     </div>
                     <div className="text-xs text-muted-foreground">{t('settings.questions.import.withErrors')}</div>
@@ -1258,8 +1258,8 @@ export function QuestionManagement() {
 
                 {/* Column Mapping */}
                 {Object.keys(bulkImportValidation.columnMapping).length > 0 && (
-                  <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                    <div className="flex items-center gap-2 text-blue-600 text-sm font-medium mb-2">
+                  <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
+                    <div className="flex items-center gap-2 text-primary text-sm font-medium mb-2">
                       <CheckCircle2 className="h-4 w-4" />
                       {t('settings.questions.import.detectedColumns')}
                     </div>
@@ -1275,8 +1275,8 @@ export function QuestionManagement() {
 
                 {/* Errors */}
                 {bulkImportValidation.errors.length > 0 && (
-                  <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20">
-                    <div className="flex items-center gap-2 text-red-600 text-sm font-medium mb-2">
+                  <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                    <div className="flex items-center gap-2 text-destructive text-sm font-medium mb-2">
                       <XCircle className="h-4 w-4" />
                       {t('settings.questions.import.errors')} ({bulkImportValidation.errors.length})
                     </div>
@@ -1295,8 +1295,8 @@ export function QuestionManagement() {
 
                 {/* Warnings */}
                 {bulkImportValidation.warnings.length > 0 && (
-                  <div className="p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
-                    <div className="flex items-center gap-2 text-yellow-600 text-sm font-medium mb-2">
+                  <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
+                    <div className="flex items-center gap-2 text-warning text-sm font-medium mb-2">
                       <AlertTriangleIcon className="h-4 w-4" />
                       {t('settings.questions.import.warnings')} ({bulkImportValidation.warnings.length})
                     </div>
@@ -1430,7 +1430,7 @@ export function QuestionManagement() {
                   onClick={handleExportExcel}
                   disabled={!exportDomainId || exporting}
                 >
-                  <FileSpreadsheet className="h-6 w-6 text-green-600" />
+                  <FileSpreadsheet className="h-6 w-6 text-success" />
                   <span className="text-xs">Excel (.xlsx)</span>
                 </Button>
                 <Button
@@ -1439,7 +1439,7 @@ export function QuestionManagement() {
                   onClick={handleExportCSV}
                   disabled={!exportDomainId || exporting}
                 >
-                  <FileSpreadsheet className="h-6 w-6 text-blue-600" />
+                  <FileSpreadsheet className="h-6 w-6 text-primary" />
                   <span className="text-xs">CSV (.csv)</span>
                 </Button>
               </div>
@@ -1548,9 +1548,9 @@ export function QuestionManagement() {
                                   variant="secondary" 
                                   className={cn(
                                     "text-xs",
-                                    version.changeType === 'create' && "bg-green-500/10 text-green-600",
-                                    version.changeType === 'update' && "bg-blue-500/10 text-blue-600",
-                                    version.changeType === 'revert' && "bg-orange-500/10 text-orange-600"
+                                    version.changeType === 'create' && "bg-success/10 text-success",
+                                    version.changeType === 'update' && "bg-primary/10 text-primary",
+                                    version.changeType === 'revert' && "bg-warning/10 text-warning"
                                   )}
                                 >
                                   {CHANGE_TYPE_LABELS[version.changeType]}

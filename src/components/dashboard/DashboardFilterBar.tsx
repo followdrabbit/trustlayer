@@ -27,10 +27,10 @@ interface DashboardFilterBarProps {
 
 const filterVariantClasses = {
   default: '',
-  success: 'bg-green-50 text-green-700 hover:bg-green-100 border-green-300',
-  warning: 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100 border-yellow-300',
-  danger: 'bg-red-50 text-red-700 hover:bg-red-100 border-red-300',
-  neutral: 'bg-gray-100 text-gray-700 hover:bg-gray-200 border-gray-300',
+  success: 'bg-success/10 text-success hover:bg-success/20 border-success/30',
+  warning: 'bg-warning/20 text-warning hover:bg-warning/30 border-warning/30',
+  danger: 'bg-destructive/10 text-destructive hover:bg-destructive/20 border-destructive/30',
+  neutral: 'bg-muted text-muted-foreground hover:bg-muted/80 border-border',
 };
 
 export function DashboardFilterBar({
