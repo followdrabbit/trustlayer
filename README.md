@@ -11,7 +11,7 @@ Uma plataforma completa de governança de segurança multi-domínio para **AI Se
 [![Code Quality](https://img.shields.io/badge/code%20quality-A-brightgreen?logo=codacy&logoColor=white)](https://shield-assess-insight.lovable.app)
 
 <!-- Version & Tech -->
-[![Version](https://img.shields.io/badge/version-1.3.0-blue?logo=semanticrelease&logoColor=white)](https://shield-assess-insight.lovable.app)
+[![Version](https://img.shields.io/badge/version-1.4.0-blue?logo=semanticrelease&logoColor=white)](https://shield-assess-insight.lovable.app)
 [![React](https://img.shields.io/badge/React-18.3.1-61dafb?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646cff?logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -19,7 +19,8 @@ Uma plataforma completa de governança de segurança multi-domínio para **AI Se
 
 <!-- Backend & Infra -->
 [![Supabase](https://img.shields.io/badge/Supabase-Cloud-3ecf8e?logo=supabase&logoColor=white)](https://supabase.com/)
-[![Edge Functions](https://img.shields.io/badge/Edge%20Functions-8-3ecf8e?logo=deno&logoColor=white)](https://supabase.com/docs/guides/functions)
+[![Edge Functions](https://img.shields.io/badge/Edge%20Functions-9-3ecf8e?logo=deno&logoColor=white)](https://supabase.com/docs/guides/functions)
+[![RBAC](https://img.shields.io/badge/RBAC-Role%20Based-orange?logo=shield&logoColor=white)](https://shield-assess-insight.lovable.app)
 
 <!-- License & Community -->
 [![License](https://img.shields.io/badge/license-MIT-blue?logo=opensourceinitiative&logoColor=white)](LICENSE)
@@ -160,6 +161,7 @@ Esta ferramenta permite que organizações avaliem sua postura de segurança em 
 - **SIEM Integration**: Encaminhamento de eventos em JSON, CEF, LEEF, Syslog
 - **Monitoramento de Saúde**: Métricas de latência, taxa de sucesso e status de conexão
 - **Audit Logging**: Logs detalhados com IP, user-agent e geolocalização
+- **S3/MinIO/GCS**: Importação automatizada de dados via object storage
 
 #### 📋 Gestão de Conteúdo
 - **Frameworks Customizáveis**: Adicionar, editar ou desabilitar frameworks
@@ -167,8 +169,23 @@ Esta ferramenta permite que organizações avaliem sua postura de segurança em 
 - **Versionamento**: Histórico de alterações com diff e rollback
 - **Import/Export**: Importação em massa via Excel e exportação de configurações
 
+#### 📊 Gestão de Dados (Admin)
+- **Data Collections**: Coleções genéricas com schema dinâmico e validação
+- **Domínios Customizados**: Criação de domínios de segurança personalizados (admin-only)
+- **Métricas Customizadas**: Definição de KPIs com fórmulas, thresholds e aggregações
+- **Importação via API**: Edge function `data-import` com autenticação por API Key
+- **Baseline Controls**: Controles de segurança vinculados a coleções e domínios
+- **Explicabilidade**: Drill-down dos dados de origem para cada resultado
+
+#### 🔐 Controle de Acesso (RBAC)
+- **Roles Separadas**: Tabela `user_roles` com enum (`admin`, `moderator`, `user`)
+- **Security Definer**: Função `has_role()` para RLS sem recursão
+- **Admin Guard**: Proteção de rotas administrativas via hook `useUserRole`
+- **Segregação de Funcionalidades**: Configurações admin-only vs. usuário comum
+
 #### 🛠️ Painel Administrativo
 - **Gestão de Usuários**: CRUD completo com bulk actions e importação via CSV
+- **Gestão de Dados**: Collections, domínios, métricas e integrações S3
 - **Dashboards Customizáveis**: Builder visual com drag-and-drop e templates
 - **Configurações de Sistema**: Feature toggles, branding e manutenção
 - **Analytics de Uso**: Métricas de engajamento e atividade por usuário
@@ -376,6 +393,7 @@ supabase/
 
 | Tabela | Descrição |
 |--------|-----------|
+| `user_roles` | Roles de usuário (admin, moderator, user) via enum |
 | `security_domains` | Domínios de segurança (AI, Cloud, DevSecOps) |
 | `domains` | Categorias L1 da taxonomia |
 | `subcategories` | Subcategorias L2 da taxonomia |
@@ -401,9 +419,17 @@ supabase/
 | `access_profiles` | Perfis de acesso |
 | `user_access_profiles` | Associação usuário-perfil |
 | `system_settings` | Configurações globais do sistema |
-| `custom_metrics` | Métricas customizadas |
+| `custom_user_domains` | Domínios customizados do usuário (admin) |
+| `custom_metrics` | Métricas customizadas com fórmulas |
+| `metric_snapshots` | Histórico de valores de métricas |
 | `data_collections` | Coleções de dados genéricas |
 | `data_records` | Registros das coleções |
+| `collection_api_keys` | API keys para importação de dados |
+| `import_logs` | Logs de importação de dados |
+| `baseline_controls` | Controles de segurança baseline |
+| `control_assessments` | Avaliações de controles |
+| `bulk_action_logs` | Logs de ações em massa |
+| `dashboard_access_profiles` | Permissões de acesso por dashboard |
 
 ## 🎯 Fluxo de Uso
 
@@ -418,12 +444,15 @@ supabase/
 
 ## 🔒 Segurança
 
-- **Row Level Security (RLS)**: Habilitado em todas as tabelas
-- **Autenticação**: Email/senha com confirmação automática
+- **Row Level Security (RLS)**: Habilitado em todas as tabelas com políticas granulares
+- **RBAC**: Controle de acesso baseado em roles (`user_roles` table + `has_role()` security definer)
+- **Autenticação**: Email/senha com confirmação de email
 - **Rate Limiting**: Proteção contra brute-force no login
 - **Validação de Senha**: Requisitos de complexidade (8+ chars, maiúsculas, números, símbolos)
-- **Auditoria**: Logs detalhados de todas as ações
+- **Auditoria**: Logs detalhados de todas as ações com IP e user-agent
 - **Isolamento Multi-Tenant**: Dados segregados por usuário e domínio
+- **Admin Guard**: Rotas administrativas protegidas por verificação server-side de roles
+- **API Key Auth**: Importação de dados via API keys com hash seguro
 
 ## 🧪 Testes
 
