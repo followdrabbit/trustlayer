@@ -11,7 +11,7 @@ Uma plataforma completa de governança de segurança multi-domínio para **AI Se
 [![Code Quality](https://img.shields.io/badge/code%20quality-A-brightgreen?logo=codacy&logoColor=white)](https://shield-assess-insight.lovable.app)
 
 <!-- Version & Tech -->
-[![Version](https://img.shields.io/badge/version-1.3.0-blue?logo=semanticrelease&logoColor=white)](https://shield-assess-insight.lovable.app)
+[![Version](https://img.shields.io/badge/version-1.4.0-blue?logo=semanticrelease&logoColor=white)](https://shield-assess-insight.lovable.app)
 [![React](https://img.shields.io/badge/React-18.3.1-61dafb?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646cff?logo=vite&logoColor=white)](https://vitejs.dev/)
