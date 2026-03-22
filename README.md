@@ -19,7 +19,8 @@ Uma plataforma completa de governança de segurança multi-domínio para **AI Se
 
 <!-- Backend & Infra -->
 [![Supabase](https://img.shields.io/badge/Supabase-Cloud-3ecf8e?logo=supabase&logoColor=white)](https://supabase.com/)
-[![Edge Functions](https://img.shields.io/badge/Edge%20Functions-8-3ecf8e?logo=deno&logoColor=white)](https://supabase.com/docs/guides/functions)
+[![Edge Functions](https://img.shields.io/badge/Edge%20Functions-9-3ecf8e?logo=deno&logoColor=white)](https://supabase.com/docs/guides/functions)
+[![RBAC](https://img.shields.io/badge/RBAC-Role%20Based-orange?logo=shield&logoColor=white)](https://shield-assess-insight.lovable.app)
 
 <!-- License & Community -->
 [![License](https://img.shields.io/badge/license-MIT-blue?logo=opensourceinitiative&logoColor=white)](LICENSE)
