@@ -444,12 +444,15 @@ supabase/
 
 ## 🔒 Segurança
 
-- **Row Level Security (RLS)**: Habilitado em todas as tabelas
-- **Autenticação**: Email/senha com confirmação automática
+- **Row Level Security (RLS)**: Habilitado em todas as tabelas com políticas granulares
+- **RBAC**: Controle de acesso baseado em roles (`user_roles` table + `has_role()` security definer)
+- **Autenticação**: Email/senha com confirmação de email
 - **Rate Limiting**: Proteção contra brute-force no login
 - **Validação de Senha**: Requisitos de complexidade (8+ chars, maiúsculas, números, símbolos)
-- **Auditoria**: Logs detalhados de todas as ações
+- **Auditoria**: Logs detalhados de todas as ações com IP e user-agent
 - **Isolamento Multi-Tenant**: Dados segregados por usuário e domínio
+- **Admin Guard**: Rotas administrativas protegidas por verificação server-side de roles
+- **API Key Auth**: Importação de dados via API keys com hash seguro
 
 ## 🧪 Testes
 
