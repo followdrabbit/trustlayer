@@ -7,6 +7,38 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.4.0] - 2026-03-22
+
+### Adicionado
+
+#### 🔐 Controle de Acesso Baseado em Roles (RBAC)
+- **Tabela `user_roles`**: Roles separadas com enum `app_role` (admin, moderator, user)
+- **Função `has_role()`**: Security definer para RLS sem recursão
+- **Hook `useUserRole`**: Verificação de roles client-side com `hasRole()` e `hasAnyRole()`
+- **Admin Guard**: Proteção de rotas e componentes admin-only
+
+#### 📊 Gestão de Dados Avançada (Admin)
+- **Domínios Customizados**: Criação de domínios de segurança personalizados (admin-only)
+- **Métricas Customizadas**: KPIs com fórmulas, aggregações, thresholds e snapshots
+- **Baseline Controls**: Controles de segurança vinculados a coleções e domínios
+- **Control Assessments**: Avaliação de controles com evidências
+- **Importação via API**: Edge function `data-import` com autenticação por API Key
+- **API Keys por Coleção**: Gestão de API keys com hash, expiração e permissões
+- **Integrações S3/MinIO/GCS**: Importação automatizada via object storage
+- **Import Logs**: Rastreamento completo de importações com status e erros
+
+#### 🛡️ Segregação Admin vs Usuário
+- **Configurações admin-only**: Domínios, frameworks e questões movidos para painel admin
+- **Tela de Settings simplificada**: Apenas configurações do usuário (aparência, voz, notificações)
+- **RLS granular**: Políticas diferenciadas para admin (CRUD) e usuário (leitura)
+
+### Alterado
+- Bumped version para 1.4.0
+- Edge Functions incrementadas para 9 (adição de `data-import`)
+- Tabelas de banco expandidas de 23 para 35+
+
+---
+
 ## [1.3.0] - 2025-01-27
 
 ### Adicionado
