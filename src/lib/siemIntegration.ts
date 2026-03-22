@@ -227,7 +227,6 @@ export async function testSIEMIntegration(id: string): Promise<{ success: boolea
           osName: 'Test OS',
           createdAt: new Date().toISOString(),
         },
-        userId: (await supabase.auth.getUser()).data.user?.id,
         testMode: true,
         integrationId: id,
       },
