@@ -40,44 +40,44 @@ Uma plataforma completa de governança de segurança multi-domínio para **AI Se
 <div align="center">
 
 ### 🔐 Login - Autenticação Segura
-![Login](docs/screenshots/login.png)
-*Tela de login com credenciais demo pré-preenchidas*
+<img src="docs/screenshots/login.png" alt="Login" width="800" />
+
+*Tela de login com credenciais demo pré-preenchidas para teste rápido*
 
 ---
 
-### 📋 Assessment - Questionário de Avaliação
-![Assessment](src/assets/screenshots/assessment.png)
-*Questionário estruturado por domínios L1/L2 com campos de evidência*
+### 🏠 Home - Visão Geral da Plataforma
+<img src="docs/screenshots/home.png" alt="Home" width="800" />
+
+*Página inicial com navegação lateral, seletor de domínio (AI Security, Cloud, DevSecOps) e KPIs consolidados*
+
+---
+
+### 📋 Assessment - Seleção de Frameworks
+<img src="docs/screenshots/assessment.png" alt="Assessment" width="800" />
+
+*Questionário estruturado com seleção de frameworks por domínio e categorização por criticidade*
 
 ---
 
 ### 📊 Dashboard Executivo
-![Executive Dashboard](src/assets/screenshots/dashboard-executive.png)
-*Visão estratégica com KPIs, gráficos de maturidade e roadmap para CISO*
+<img src="docs/screenshots/dashboard-executive.png" alt="Dashboard Executivo" width="800" />
+
+*Visão estratégica com KPIs de maturidade, gaps críticos, cobertura e indicadores por domínio*
 
 ---
 
-### 📈 Dashboard GRC
-![GRC Dashboard](src/assets/screenshots/dashboard-grc.png)
-*Governança, Riscos e Compliance com cobertura de frameworks e conformidade*
+### ⚙️ Configurações - Preferências do Usuário
+<img src="docs/screenshots/settings.png" alt="Configurações" width="800" />
+
+*Painel de preferências pessoais: aparência, voz, notificações e assessment*
 
 ---
 
-### 🔧 Dashboard Especialista
-![Specialist Dashboard](src/assets/screenshots/dashboard-specialist.png)
-*Detalhes técnicos com métricas por categoria e gaps críticos*
+### 🛡️ Administração - Painel Admin
+<img src="docs/screenshots/admin.png" alt="Administração" width="800" />
 
----
-
-### 🤖 Assistente de IA
-![AI Assistant](src/assets/screenshots/ai-assistant.png)
-*Chat interativo com análise contextual do assessment*
-
----
-
-### ⚙️ Configurações - Gestão de Frameworks
-![Settings Frameworks](src/assets/screenshots/frameworks.png)
-*Gerenciamento de frameworks padrão e customizados*
+*Painel administrativo com gestão de usuários, dashboards, SIEM, conteúdo e configurações do sistema*
 
 </div>
 
