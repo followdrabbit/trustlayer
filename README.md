@@ -161,6 +161,7 @@ Esta ferramenta permite que organizações avaliem sua postura de segurança em 
 - **SIEM Integration**: Encaminhamento de eventos em JSON, CEF, LEEF, Syslog
 - **Monitoramento de Saúde**: Métricas de latência, taxa de sucesso e status de conexão
 - **Audit Logging**: Logs detalhados com IP, user-agent e geolocalização
+- **S3/MinIO/GCS**: Importação automatizada de dados via object storage
 
 #### 📋 Gestão de Conteúdo
 - **Frameworks Customizáveis**: Adicionar, editar ou desabilitar frameworks
@@ -168,8 +169,23 @@ Esta ferramenta permite que organizações avaliem sua postura de segurança em 
 - **Versionamento**: Histórico de alterações com diff e rollback
 - **Import/Export**: Importação em massa via Excel e exportação de configurações
 
+#### 📊 Gestão de Dados (Admin)
+- **Data Collections**: Coleções genéricas com schema dinâmico e validação
+- **Domínios Customizados**: Criação de domínios de segurança personalizados (admin-only)
+- **Métricas Customizadas**: Definição de KPIs com fórmulas, thresholds e aggregações
+- **Importação via API**: Edge function `data-import` com autenticação por API Key
+- **Baseline Controls**: Controles de segurança vinculados a coleções e domínios
+- **Explicabilidade**: Drill-down dos dados de origem para cada resultado
+
+#### 🔐 Controle de Acesso (RBAC)
+- **Roles Separadas**: Tabela `user_roles` com enum (`admin`, `moderator`, `user`)
+- **Security Definer**: Função `has_role()` para RLS sem recursão
+- **Admin Guard**: Proteção de rotas administrativas via hook `useUserRole`
+- **Segregação de Funcionalidades**: Configurações admin-only vs. usuário comum
+
 #### 🛠️ Painel Administrativo
 - **Gestão de Usuários**: CRUD completo com bulk actions e importação via CSV
+- **Gestão de Dados**: Collections, domínios, métricas e integrações S3
 - **Dashboards Customizáveis**: Builder visual com drag-and-drop e templates
 - **Configurações de Sistema**: Feature toggles, branding e manutenção
 - **Analytics de Uso**: Métricas de engajamento e atividade por usuário
