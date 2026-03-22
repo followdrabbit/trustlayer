@@ -393,6 +393,7 @@ supabase/
 
 | Tabela | Descrição |
 |--------|-----------|
+| `user_roles` | Roles de usuário (admin, moderator, user) via enum |
 | `security_domains` | Domínios de segurança (AI, Cloud, DevSecOps) |
 | `domains` | Categorias L1 da taxonomia |
 | `subcategories` | Subcategorias L2 da taxonomia |
@@ -418,9 +419,17 @@ supabase/
 | `access_profiles` | Perfis de acesso |
 | `user_access_profiles` | Associação usuário-perfil |
 | `system_settings` | Configurações globais do sistema |
-| `custom_metrics` | Métricas customizadas |
+| `custom_user_domains` | Domínios customizados do usuário (admin) |
+| `custom_metrics` | Métricas customizadas com fórmulas |
+| `metric_snapshots` | Histórico de valores de métricas |
 | `data_collections` | Coleções de dados genéricas |
 | `data_records` | Registros das coleções |
+| `collection_api_keys` | API keys para importação de dados |
+| `import_logs` | Logs de importação de dados |
+| `baseline_controls` | Controles de segurança baseline |
+| `control_assessments` | Avaliações de controles |
+| `bulk_action_logs` | Logs de ações em massa |
+| `dashboard_access_profiles` | Permissões de acesso por dashboard |
 
 ## 🎯 Fluxo de Uso
 
